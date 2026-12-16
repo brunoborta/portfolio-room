@@ -1,20 +1,11 @@
-import styled, { keyframes } from "styled-components";
+import styled from "styled-components";
 
-const maskPlay = keyframes`
-    0% {
-	-webkit-mask-position: 0% 0;
-	mask-position: 0% 0;
-  }
-  99% {
-	-webkit-mask-position: 100% 0;
-	mask-position: 100% 0;
-  }
-  100% {
-    display: none;
-  }
-`;
-
+// Overlay over the already-rendered room. Blur and wash live in custom
+// properties so the reveal can tween them down to zero.
 export const Container = styled.div`
+  --intro-blur: 14px;
+  --intro-wash: 45%;
+
   position: absolute;
   top: 0;
   left: 0;
@@ -22,14 +13,13 @@ export const Container = styled.div`
   height: 100dvh;
   z-index: 100;
 
-  -webkit-mask: url(/media/nature-sprite.png);
-  mask: url(/media/nature-sprite.png);
-  -webkit-mask-size: 2300% 100%;
-  mask-size: 2300% 100%;
-  -webkit-animation: ${(props) => (props.$isShowRoom ? maskPlay : null)} 1.4s
-    steps(22) forwards;
-  animation: ${(props) => (props.$isShowRoom ? maskPlay : null)} 1.4s steps(22)
-    forwards;
+  background-color: color-mix(
+    in srgb,
+    var(--color-background) var(--intro-wash),
+    transparent
+  );
+  -webkit-backdrop-filter: blur(var(--intro-blur));
+  backdrop-filter: blur(var(--intro-blur));
 `;
 
 export const Wrapper = styled.div`
@@ -48,8 +38,11 @@ export const Wrapper = styled.div`
 `;
 
 export const Sentence = styled.h2`
+  font-family: var(--font-mono);
+  font-weight: 500;
   font-size: 3rem;
   text-align: center;
+  color: var(--color-text);
 
   @media (width <= 1024px) {
     font-size: 2.5rem;
@@ -60,21 +53,13 @@ export const Sentence = styled.h2`
   }
 `;
 
-export const BackgroundVideo = styled.video`
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: -1;
-
-  filter: brightness(140%);
-`;
-
 export const SentenceWrapper = styled.div`
   display: flex;
 `;
 
 export const Cursor = styled(Sentence)`
   visibility: hidden;
+  color: var(--color-text-muted);
 `;
 export const Joke = styled(Sentence)`
   margin-left: 0.8rem;

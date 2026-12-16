@@ -1,18 +1,16 @@
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { gsap } from "gsap";
 import { TextPlugin } from "gsap/TextPlugin";
 
 import {
   Container,
   Sentence,
-  BackgroundVideo,
   Cursor,
   SentenceWrapper,
   Joke,
   Wrapper,
 } from "./styles";
 
-import video from "/media/intro.mp4";
 import FancyButton from "../FancyButton";
 import { useGSAP } from "@gsap/react";
 import { useIntro } from "../../../hooks/useIntro";
@@ -26,11 +24,36 @@ const Intro = () => {
   const buttonRef = useRef();
   const tl = useRef(gsap.timeline());
   const tlButton = useRef(gsap.timeline());
-  const [isShowRoom, setShowRoom] = useState(false);
+  const shakeInterval = useRef();
+  const containerRef = useRef();
+  const wrapperRef = useRef();
   const { setIntroCompleted, loadingCompleted } = useIntro();
 
+  // The text lifts away and the blur drops to zero: the room behind comes
+  // into focus. The overlay is removed once it is fully clear.
   const handleClick = () => {
-    setShowRoom(true);
+    clearInterval(shakeInterval.current);
+    setIntroCompleted(true);
+
+    gsap
+      .timeline()
+      .to(wrapperRef.current, {
+        y: -80,
+        opacity: 0,
+        duration: 0.6,
+        ease: "power2.in",
+      })
+      .to(
+        containerRef.current,
+        {
+          "--intro-blur": "0px",
+          "--intro-wash": "0%",
+          duration: 1.4,
+          ease: "power2.inOut",
+        },
+        "-=0.2"
+      )
+      .set(containerRef.current, { display: "none" });
   };
 
   useGSAP(
@@ -39,7 +62,7 @@ const Intro = () => {
       if (!loadingCompleted) return;
 
       if (buttonRef.current) {
-        setInterval(() => {
+        shakeInterval.current = setInterval(() => {
           tlButton.current
             .to(buttonRef.current, {
               rotateZ: 2,
@@ -203,21 +226,14 @@ const Intro = () => {
           opacity: 1,
           display: "flex",
           duration: 0.7, // Ajustado para 0.7
-          onComplete: () => {
-            // Sinaliza que a intro terminou e Navigation/ToggleMode podem aparecer
-            setIntroCompleted(true);
-          },
         });
     },
     { dependencies: [loadingCompleted] }
   );
 
   return (
-    <Container $isShowRoom={isShowRoom}>
-      <Wrapper>
-        <BackgroundVideo autoPlay loop muted id="intro-video">
-          <source src={video} type="video/mp4" />
-        </BackgroundVideo>
+    <Container ref={containerRef}>
+      <Wrapper ref={wrapperRef}>
         {[...Array(4)].map((_, index) => (
           <SentenceWrapper key={`intro-${index}`}>
             <Sentence ref={(el) => (textRef.current[index] = el)}></Sentence>

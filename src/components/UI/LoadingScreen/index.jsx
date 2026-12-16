@@ -31,10 +31,6 @@ const LoadingScreen = ({ onLoadComplete }) => {
                 if (onLoadComplete) onLoadComplete();
               },
             })
-            .to(progressFillRef.current, {
-              backgroundColor: "#4bb71b",
-              duration: 0.3,
-            })
             .to(
               containerRef.current,
               {
