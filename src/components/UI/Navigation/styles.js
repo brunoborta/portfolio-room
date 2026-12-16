@@ -10,12 +10,16 @@ export const Container = styled.nav`
   align-items: center;
   gap: 1.5rem;
   z-index: 10;
-  background: rgba(0, 0, 0, 0.1);
-  backdrop-filter: blur(10px);
+  background: var(--color-card);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
   padding: 1rem 2rem;
   border-radius: 50px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  border: 1px solid var(--color-border);
+  box-shadow: 0 8px 32px rgba(21, 24, 51, 0.12);
+  transition:
+    background-color var(--time-animation-theme) ease,
+    border-color var(--time-animation-theme) ease;
 
   @media (max-width: 768px) {
     top: 1.5rem;
@@ -33,9 +37,11 @@ export const Container = styled.nav`
 export const NavigationDot = styled.button`
   width: 10px;
   height: 10px;
-  border: 2px solid ${({ theme }) => theme?.colors?.sectionText || "#fff"};
-  background-color: ${({ $isActive, theme }) =>
-    $isActive ? theme?.colors?.sectionText || "#fff" : "transparent"};
+  border: 2px solid
+    ${({ $isActive }) =>
+      $isActive ? "var(--color-text)" : "var(--color-text-muted)"};
+  background-color: ${({ $isActive }) =>
+    $isActive ? "var(--color-text)" : "transparent"};
   border-radius: 50%;
   cursor: pointer;
   transition: all 0.3s ease;
@@ -43,8 +49,8 @@ export const NavigationDot = styled.button`
 
   &:hover {
     transform: scale(1.3);
-    border-color: ${({ theme }) => theme?.colors?.navyBlue || "#2D3671"};
-    background-color: ${({ theme }) => theme?.colors?.navyBlue || "#2D3671"};
+    border-color: var(--color-text);
+    background-color: var(--color-text);
   }
 
   @media (max-width: 768px) {

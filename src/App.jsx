@@ -15,12 +15,14 @@ import Intro from "./components/UI/Intro";
 import ToggleMode from "./components/UI/ToggleMode";
 import LoadingScreen from "./components/UI/LoadingScreen";
 import { useIntro } from "./hooks/useIntro";
+import { useTheme } from "./hooks/useTheme";
 
 function App() {
   const [hideDebug, setHideDebug] = useState(true);
   const [isLoading, setIsLoading] = useState(true);
   const { handlePointerMove } = useMouseRotation();
   const { setLoadingCompleted } = useIntro();
+  const { getActualTheme } = useTheme();
 
   const handleLoadComplete = () => {
     setIsLoading(false);
@@ -36,7 +38,7 @@ function App() {
 
   return (
     <>
-      <GlobalStyle />
+      <GlobalStyle theme={getActualTheme()} />
       <ToggleMode />
       <Intro />
       <Navigation />

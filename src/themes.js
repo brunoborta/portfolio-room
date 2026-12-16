@@ -1,42 +1,36 @@
+// Role-based tokens: components ask for "the card" or "the muted text",
+// never for a named color, so the palette can follow the room's lighting.
 export const lightTheme = {
   colors: {
-    text: "#333",
-    sectionText: "#333",
-    backgroundStory: "#DEBD9C",
-    backgroundTransition: "#cccccc",
-    mouse: "#2D3671",
-    icon: "#5f6368",
-    button:
-      "linear-gradient(to left, #f6a192, #f6b092, #f6c492, #f6cf92, #f6d992);",
-
-    purpleLight: "#8C7FA2",
-    purple: "#D4B5E7",
-    navyBlue: "#2D3671",
-    green: "#82C752",
-    brown: "#A28E7F",
-    beige: "#DEBD9C",
-    peach: "#F6B092",
+    background: "#EEE8F5",
+    surface: "#FBF9FD",
+    card: "rgba(251, 249, 253, 0.72)",
+    border: "#D3B4E6",
+    text: "#2D3671",
+    textMuted: "#6E6290",
+    // Accent is reserved for links; buttons use the action pair.
+    accent: "#B35400",
+    action: "#2D3671",
+    onAction: "#EEE8F5",
   },
 };
 
 export const darkTheme = {
   colors: {
-    text: "#DEBD9C",
-    sectionText: "#f3f2ee",
-    backgroundStory: "#2d2d61",
-    backgroundTransition: "#333333",
-    mouse: "#D2C98E",
-
-    button:
-      "linear-gradient(to left, #2d3671, #393983, #314daf, #0567b7, #00d4ff);",
-
-    icon: "#A09C97",
-    purpleLight: "#73805D",
-    purple: "#2B4A18",
-    navyBlue: "#D2C98E",
-    green: "#7D38AD",
-    brown: "#5d7180",
-    beige: "#214563",
-    peach: "#094f6d",
+    background: "#151833",
+    surface: "#232A5C",
+    card: "rgba(35, 42, 92, 0.72)",
+    border: "#3A4380",
+    text: "#EDE7F6",
+    textMuted: "#A99CC8",
+    accent: "#F2D16B",
+    action: "#EDE7F6",
+    onAction: "#151833",
   },
+};
+
+export const fonts = {
+  display: '"Space Grotesk", sans-serif',
+  body: '"Inter", sans-serif',
+  mono: '"JetBrains Mono", monospace',
 };

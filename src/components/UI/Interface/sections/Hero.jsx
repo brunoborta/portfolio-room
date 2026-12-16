@@ -9,20 +9,18 @@ import {
   BigAsTitle,
 } from "../styles";
 
-const Hero = ({ theme, mouseRef, id }) => (
-  <SectionFull theme={theme} id={id}>
+const Hero = ({ mouseRef, id }) => (
+  <SectionFull id={id}>
     <PortfolioWrapper>
-      <Title theme={theme}>Bruno Borta</Title>
-      <Subtitle theme={theme}>Portfolio</Subtitle>
+      <Title>Bruno Borta</Title>
+      <Subtitle>Portfolio</Subtitle>
     </PortfolioWrapper>
     <TitleWrapper>
-      <BigAsTitle theme={theme}>Hell Yeah!</BigAsTitle>
-      <Subtitle theme={theme}>Welcome to my (actual) room!</Subtitle>
-      <Comment theme={theme}>
-        (inspired by boko33&apos;s amazing website)
-      </Comment>
+      <BigAsTitle>Hell Yeah!</BigAsTitle>
+      <Subtitle>Welcome to my (actual) room!</Subtitle>
+      <Comment>(inspired by boko33&apos;s amazing website)</Comment>
     </TitleWrapper>
-    <Mouse theme={theme} ref={mouseRef} />
+    <Mouse ref={mouseRef} />
   </SectionFull>
 );
 

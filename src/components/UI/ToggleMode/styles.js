@@ -19,11 +19,11 @@ export const Toggle = styled.div`
   height: 2rem;
   width: 4rem;
   border-radius: 2rem;
-  background-color: var(--peach);
+  background-color: var(--color-surface);
   cursor: pointer;
   transition: all 0.3s ease;
   margin: 0 0.5rem;
-  border: 1px solid var(--purple-light);
+  border: 1px solid var(--color-border);
 `;
 
 export const ToggleBall = styled.div`
@@ -34,7 +34,7 @@ export const ToggleBall = styled.div`
   width: 1.4rem;
   height: 1.4rem;
   border-radius: 50%;
-  background-color: var(--navy-blue);
+  background-color: var(--color-text);
   transition: all 0.3s ease;
   &:hover {
     width: 1.2rem;
@@ -43,7 +43,7 @@ export const ToggleBall = styled.div`
 `;
 
 export const Icon = styled.svg`
-  fill: ${({ theme }) => theme.colors.icon};
+  fill: var(--color-text-muted);
   width: 1.5rem;
   height: 1.5rem;
   transition: all 0.3s ease;

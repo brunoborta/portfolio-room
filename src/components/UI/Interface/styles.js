@@ -22,37 +22,38 @@ export const Container = styled.div`
 `;
 export const Title = styled.h1`
   font-size: 8rem;
-  color: ${({ theme }) => theme.colors.sectionText};
+  color: var(--color-text);
   transition: all var(--time-animation-theme) ease;
 `;
 export const BigAsTitle = styled.h2`
   font-size: 8rem;
-  color: ${({ theme }) => theme.colors.sectionText};
+  color: var(--color-text);
   transition: all var(--time-animation-theme) ease;
 `;
 export const Subtitle = styled.h3`
   font-size: 3rem;
-  color: ${({ theme }) => theme.colors.sectionText};
+  color: var(--color-text);
   transition: all var(--time-animation-theme) ease;
 `;
 
 export const Paragraph = styled.p`
-  font-size: 1.1rem;
-  color: ${({ theme }) => theme.colors.sectionText};
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: var(--color-text);
   transition: all var(--time-animation-theme) ease;
 `;
 
 export const Comment = styled.p`
   font-size: 0.7rem;
-  color: ${({ theme }) => theme.colors.sectionText};
+  color: var(--color-text-muted);
   transition: all var(--time-animation-theme) ease;
 `;
 
 export const TitleSection = styled.h3`
-  font-family: "Poppins", cursive;
-  font-size: 3rem;
-  margin: 3rem 0;
-  color: ${({ theme }) => theme.colors.sectionText};
+  font-size: 2.25rem;
+  line-height: 1.15;
+  margin-bottom: 0.5rem;
+  color: var(--color-text);
   transition: all var(--time-animation-theme) ease;
 `;
 
@@ -60,7 +61,7 @@ export const Mouse = styled.div`
   position: absolute;
   bottom: 5rem;
   left: 50%;
-  border: 2px solid ${({ theme }) => theme.colors.mouse};
+  border: 2px solid var(--color-text-muted);
   transform: translateX(-50%);
   height: 3.3rem;
   width: 2rem;
@@ -74,7 +75,7 @@ export const Mouse = styled.div`
     transform: translateX(-50%);
     height: 0.6rem;
     width: 0.6rem;
-    background-color: ${({ theme }) => theme.colors.mouse};
+    background-color: var(--color-text-muted);
 
     border-radius: 50%;
 
@@ -95,20 +96,10 @@ export const SectionFull = styled(Section)`
   padding: 0 4rem;
   grid-template-columns: 1fr;
   grid-template-rows: 1fr;
-  h1,
-  h2,
-  p {
-    color: ${({ theme }) => theme.colors.text};
-  }
 `;
 
 export const SectionWithPadding = styled(Section)`
   padding: 0 4rem;
-  h1,
-  h2,
-  p {
-    color: ${({ theme }) => theme.colors.text};
-  }
 `;
 
 export const SectionBlank = styled(Section)`
@@ -133,38 +124,39 @@ export const PortfolioWrapper = styled.div`
   align-items: flex-end;
 `;
 
-export const YellowContainer = styled.div`
-  padding: 0 4rem;
-  background-color: ${({ theme }) => theme.colors.backgroundStory};
-  height: 100%;
-  width: 100%;
+// A small card floating over the room: translucent so the scene stays
+// visible behind it.
+export const FloatingCard = styled.div`
   grid-column: ${(props) => props.$column ?? 1};
   grid-row: ${(props) => props.$row ?? 2};
-  border-top-right-radius: ${(props) => (props.$left ? "2rem" : 0)};
-  border-bottom-right-radius: ${(props) => (props.$left ? "2rem" : 0)};
-  border-bottom-left-radius: ${(props) => (props.$right ? "2rem" : 0)};
-  border-top-left-radius: ${(props) => (props.$right ? "2rem" : 0)};
-
-  border-bottom-right-radius: ${(props) => props.$noBorderBottom && 0};
-  border-top-right-radius: ${(props) => props.$noBorderTop && 0};
+  align-self: center;
+  justify-self: ${(props) => (props.$right ? "end" : "start")};
+  width: min(32rem, calc(100% - 8rem));
+  margin: 0 4rem;
+  padding: 2.5rem;
 
   display: flex;
   flex-direction: column;
+  gap: 1rem;
+
+  background-color: var(--color-card);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--color-border);
+  border-radius: 1.5rem;
+  box-shadow: 0 1.5rem 3rem rgba(21, 24, 51, 0.12);
   transition: all var(--time-animation-theme) ease;
 `;
 
 export const Socials = styled.div`
   display: flex;
   align-items: center;
-  margin-top: 3rem;
-  gap: 5rem;
+  margin-top: 0.5rem;
+  gap: 2rem;
   svg {
-    height: 4rem;
-    width: 4rem;
+    height: 2.5rem;
+    width: 2.5rem;
+    fill: var(--color-accent);
+    transition: all var(--time-animation-theme) ease;
   }
-`;
-
-export const GradientSVG = styled.svg`
-  height: 0;
-  width: 0;
 `;

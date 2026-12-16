@@ -1,5 +1,6 @@
 import { createContext, useEffect, useRef, useState } from "react";
 import WaveSurfer from "wavesurfer.js";
+import { useTheme } from "../useTheme";
 
 export const WaveSurferContext = createContext({
   waveformRef: null,
@@ -13,6 +14,8 @@ export const WaveSurferProvider = ({ children }) => {
   const waveformRef = useRef(null);
   const wavesurferRef = useRef(null);
   const [isPlaying, setIsPlaying] = useState(false);
+  const { getActualTheme } = useTheme();
+  const { textMuted, text } = getActualTheme().colors;
   const [currentTime, setCurrentTime] = useState("0:00");
   const [duration, setDuration] = useState("0:00");
 
@@ -22,8 +25,6 @@ export const WaveSurferProvider = ({ children }) => {
         // Initialize WaveSurfer
         wavesurferRef.current = WaveSurfer.create({
           container: waveformRef.current,
-          waveColor: "#b69fc0",
-          progressColor: "#010101",
           //   cursorColor: "#4353ff",
           height: 60,
           responsive: true,
@@ -62,6 +63,14 @@ export const WaveSurferProvider = ({ children }) => {
       }
     };
   }, []);
+
+  // Runs after the init effect above, so it also sets the initial colors.
+  useEffect(() => {
+    wavesurferRef.current?.setOptions({
+      waveColor: textMuted,
+      progressColor: text,
+    });
+  }, [textMuted, text]);
 
   const formatTime = (seconds) => {
     const minutes = Math.floor(seconds / 60);

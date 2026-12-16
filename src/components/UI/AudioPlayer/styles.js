@@ -7,12 +7,16 @@ export const Container = styled.div`
   top: -16dvh;
   left: 50%;
   transform: translateX(-50%);
-  background-color: white;
+  background-color: var(--color-card);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
   max-height: 15dvh;
   width: 40dvw;
   z-index: 10;
 
-  box-shadow: 0 1rem 1.5rem rgba(0, 0, 0, 0.1);
+  box-shadow: 0 1rem 1.5rem rgba(21, 24, 51, 0.12);
   border-radius: 10px;
 
   // Ensure the image doesn't overflow the container
@@ -47,15 +51,13 @@ export const DescriptionWrapper = styled.div`
 
 export const Title = styled.h3`
   font-size: 1.5rem;
-  font-family: "Poppins", sans-serif;
   font-weight: 500;
 `;
 
 export const SongTime = styled.p`
   font-size: 0.75rem;
-  font-family: "Poppins", sans-serif;
-  font-weight: 200;
-  color: #aaa;
+  font-weight: 400;
+  color: var(--color-text-muted);
   margin-top: 2px;
 `;
 
@@ -67,7 +69,8 @@ export const Button = styled.div`
   padding: 1rem;
   font-size: 1.5rem;
   border: none;
-  background: #b69fc0;
+  background: var(--color-border);
+  color: var(--color-text);
   border-radius: 50%;
   cursor: pointer;
 `;

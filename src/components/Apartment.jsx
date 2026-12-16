@@ -117,7 +117,8 @@ function Apartment() {
     <group ref={apartmentRef}>
       <mesh ref={floor} position-z={-7}>
         <meshBasicMaterial
-          color={getActualTheme().colors.backgroundTransition}
+          color={getActualTheme().colors.surface}
+          toneMapped={false}
         />
         <circleGeometry args={[5, 64, 64]} />
       </mesh>

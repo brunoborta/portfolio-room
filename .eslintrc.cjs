@@ -50,7 +50,8 @@ module.exports = {
           "color",
           "shadow-mapSize-width",
           "shadow-mapSize-height",
-          "target-position"
+          "target-position",
+          "toneMapped",
         ],
       },
     ],

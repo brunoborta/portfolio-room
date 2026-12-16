@@ -1,4 +1,5 @@
 import { createGlobalStyle } from "styled-components";
+import { fonts } from "./themes";
 
 const GlobalStyle = createGlobalStyle`
 * {
@@ -8,22 +9,42 @@ const GlobalStyle = createGlobalStyle`
 }
 
 html {
-  --purple-light: #8C7FA2;
-  --purple: #D4B5E7;
-  --navy-blue: #2D3671;
-  --green: #82C752;
-  --brown: #A28E7F;
-  --beige: #DEBD9C;
-  --peach: #f6b092;
-  --transparent: rgba(246, 245, 238, .3);
+  --color-background: ${({ theme }) => theme.colors.background};
+  --color-surface: ${({ theme }) => theme.colors.surface};
+  --color-card: ${({ theme }) => theme.colors.card};
+  --color-border: ${({ theme }) => theme.colors.border};
+  --color-text: ${({ theme }) => theme.colors.text};
+  --color-text-muted: ${({ theme }) => theme.colors.textMuted};
+  --color-accent: ${({ theme }) => theme.colors.accent};
+  --color-action: ${({ theme }) => theme.colors.action};
+  --color-on-action: ${({ theme }) => theme.colors.onAction};
+
+  --font-display: ${fonts.display};
+  --font-body: ${fonts.body};
+  --font-mono: ${fonts.mono};
 
   --time-animation-theme: 0.3s;
-  
+
   scroll-behavior: smooth;
 }
 
+body {
+  background-color: var(--color-background);
+  color: var(--color-text);
+  transition: background-color var(--time-animation-theme) ease,
+    color var(--time-animation-theme) ease;
+}
+
 body, input, textarea, button {
-  font-family: "Poppins", sans-serif;
+  font-family: var(--font-body);
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+}
+
+a {
+  color: var(--color-accent);
 }
 
 #root {

@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef } from "react";
 import { Container, NavigationDot } from "./styles";
-import { useTheme } from "../../../hooks/useTheme";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { useIntro } from "../../../hooks/useIntro";
@@ -16,8 +15,6 @@ const sections = [
 
 const Navigation = () => {
   const [activeSection, setActiveSection] = useState("hero");
-  const { getActualTheme } = useTheme();
-  const theme = getActualTheme();
   const containerRef = useRef();
   const { introCompleted } = useIntro();
 
@@ -112,14 +109,13 @@ const Navigation = () => {
   };
 
   return (
-    <Container ref={containerRef} theme={theme} style={{ opacity: 0 }}>
+    <Container ref={containerRef} style={{ opacity: 0 }}>
       {sections.map((section) => (
         <NavigationDot
           key={section.id}
           $isActive={activeSection === section.id}
           onClick={() => scrollToSection(section.id)}
           title={section.label}
-          theme={theme}
         />
       ))}
     </Container>
