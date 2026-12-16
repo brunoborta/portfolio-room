@@ -72,3 +72,9 @@ export const TextArea = styled.textarea`
     outline-width: 2px;
   }
 `;
+
+export const ErrorLine = styled.p`
+  margin: 0 0 0.75rem;
+  color: firebrick;
+  font-size: 0.95rem;
+`;
