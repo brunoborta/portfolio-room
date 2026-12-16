@@ -1,4 +1,4 @@
-import FancyButton from "../FancyButton";
+import Button from "../Button";
 import { PiSpinnerBallFill } from "react-icons/pi";
 import { Container, Input, TextArea } from "./styles";
 import { useForm } from "react-hook-form";
@@ -42,9 +42,9 @@ const Form = () => {
       <Input type="text" placeholder="Name" {...register("name")} />
       <Input type="email" {...register("email")} placeholder="Email" />
       <TextArea placeholder="Message" {...register("message")} />
-      <FancyButton type="submit" marginTop="0">
+      <Button type="submit" marginTop="0" withArrow={!loading}>
         {loading ? <Loader /> : "Send me!"}
-      </FancyButton>
+      </Button>
     </Container>
   );
 };

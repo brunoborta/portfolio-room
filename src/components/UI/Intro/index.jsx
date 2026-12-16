@@ -11,7 +11,7 @@ import {
   Wrapper,
 } from "./styles";
 
-import FancyButton from "../FancyButton";
+import Button from "../Button";
 import { useGSAP } from "@gsap/react";
 import { useIntro } from "../../../hooks/useIntro";
 
@@ -241,9 +241,9 @@ const Intro = () => {
             <Cursor ref={(el) => (cursorRef.current[index] = el)}>_</Cursor>
           </SentenceWrapper>
         ))}
-        <FancyButton ref={buttonRef} onClick={handleClick} isVisible={false}>
+        <Button ref={buttonRef} onClick={handleClick} isVisible={false}>
           I doubt you&apos;ll click me!
-        </FancyButton>
+        </Button>
       </Wrapper>
     </Container>
   );
