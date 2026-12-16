@@ -1,6 +1,5 @@
-import { createContext, useRef } from "react";
-
-export const CameraContext = createContext(null);
+import { useRef } from "react";
+import { CameraContext } from "../contexts";
 
 export const CameraProvider = ({ children }) => {
   const cameraRef = useRef(null);

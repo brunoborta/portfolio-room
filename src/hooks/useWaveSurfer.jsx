@@ -1,4 +1,4 @@
 import { useContext } from "react";
-import { WaveSurferContext } from "./providers/WaveSurferProvider";
+import { WaveSurferContext } from "./contexts";
 
 export const useWaveSurfer = () => useContext(WaveSurferContext);

@@ -1,14 +1,7 @@
-import { createContext, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { WaveSurferContext } from "../contexts";
 import WaveSurfer from "wavesurfer.js";
 import { useTheme } from "../useTheme";
-
-export const WaveSurferContext = createContext({
-  waveformRef: null,
-  isPlaying: false,
-  currentTime: "0:00",
-  duration: "0:00",
-  handlePlayPause: () => {},
-});
 
 export const WaveSurferProvider = ({ children }) => {
   const waveformRef = useRef(null);

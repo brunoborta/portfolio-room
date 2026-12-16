@@ -1,6 +1,5 @@
-import { createContext, useRef } from "react";
-
-export const AudioBadgeContext = createContext(null);
+import { useRef } from "react";
+import { AudioBadgeContext } from "../contexts";
 
 export const AudioBadgeProvider = ({ children }) => {
   const audioBadgeRef = useRef(null);
