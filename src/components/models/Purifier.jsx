@@ -51,7 +51,9 @@ export function Purifier(props) {
           />
         </group>
       </group>
-      {clicked && <SteamEffect count={50} isOn={clicked} />}
+      {/* Always mounted: turned off, it stops puffing and lets the steam
+          in the air rise out instead of cutting it. */}
+      <SteamEffect count={50} isOn={clicked} />
     </>
   );
 }
