@@ -3,6 +3,7 @@ import { Perf } from "r3f-perf";
 import { folder, useControls } from "leva";
 
 import Camera from "./Camera";
+import CameraRig from "./CameraRig";
 import Apartment from "./Apartment";
 import Lights from "./Lights";
 import { useRef, useState } from "react";
@@ -90,6 +91,7 @@ export default function Experience() {
       {perfVisible && <Perf position="top-left" />}
       <Lights isLight={isLight} />
       <Camera />
+      <CameraRig />
       <Sky ref={skyRef} {...skySettings} distance={1000} />
       <group ref={dollyRef} position-z={DOLLY_START_Z}>
         <Apartment />

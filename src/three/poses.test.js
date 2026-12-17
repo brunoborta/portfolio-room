@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Box3, MathUtils, PlaneGeometry, Vector3 } from "three";
 import { planeFromQuad } from "./screenPlane";
-import { facingPose, frameBox } from "./poses";
+import { facingPose, frameBox, framePoints } from "./poses";
 
 describe("planeFromQuad", () => {
   const geometry = new PlaneGeometry(2, 1).rotateY(Math.PI / 4);
@@ -44,6 +44,32 @@ describe("facingPose", () => {
   });
 });
 
+describe("facingPose on a narrow viewport", () => {
+  it("backs off further so a wide screen still fits side to side", () => {
+    const center = new Vector3(0, 0, 0);
+    const normal = new Vector3(0, 0, 1);
+    const tall = facingPose(center, normal, 1, { fov: 50 });
+    const narrow = facingPose(center, normal, 1, {
+      fov: 50,
+      width: 2,
+      aspect: 0.5,
+    });
+    expect(narrow.position.z).toBeGreaterThan(tall.position.z);
+  });
+
+  it("keeps the height fit when the width already fits", () => {
+    const center = new Vector3(0, 0, 0);
+    const normal = new Vector3(0, 0, 1);
+    const tall = facingPose(center, normal, 1, { fov: 50 });
+    const wide = facingPose(center, normal, 1, {
+      fov: 50,
+      width: 1,
+      aspect: 3,
+    });
+    expect(wide.position.z).toBeCloseTo(tall.position.z, 6);
+  });
+});
+
 describe("frameBox", () => {
   const unit = new Box3(
     new Vector3(-0.5, -0.5, -0.5),
@@ -73,10 +99,48 @@ describe("frameBox", () => {
     );
   });
 
+  it("fits a wide, flat box tightly instead of by its bounding sphere", () => {
+    // Two monitors side by side: 3 wide, 0.8 tall, nearly flat.
+    const monitors = new Box3(
+      new Vector3(-1.5, -0.4, -0.05),
+      new Vector3(1.5, 0.4, 0.05)
+    );
+    const { position, target } = frameBox(monitors, new Vector3(0, 0, 1), {
+      fov: 50,
+      aspect: 2,
+      margin: 1,
+    });
+    // Width decides: half width 1.5 over tan(half horizontal fov), plus the
+    // box's half depth in front of the target.
+    const halfH = Math.atan(Math.tan(MathUtils.degToRad(25)) * 2);
+    const expected = 1.5 / Math.tan(halfH) + 0.05;
+    expect(position.distanceTo(target)).toBeCloseTo(expected, 6);
+  });
+
   it("fits a narrow viewport by the horizontal field of view", () => {
     const dir = new Vector3(0, 0, 1);
     const wide = frameBox(unit, dir, { fov: 50, aspect: 2 });
     const narrow = frameBox(unit, dir, { fov: 50, aspect: 0.5 });
     expect(narrow.position.z).toBeGreaterThan(wide.position.z);
+  });
+});
+
+describe("framePoints", () => {
+  it("fits rotated screens by their real corners, not a world box", () => {
+    // A 2-wide quad turned 45 degrees: its world box is much deeper and
+    // wider than the quad itself when seen along its own normal.
+    const quad = new PlaneGeometry(2, 1).rotateY(Math.PI / 4);
+    const points = [];
+    const position = quad.attributes.position;
+    for (let i = 0; i < position.count; i++) {
+      points.push(new Vector3().fromBufferAttribute(position, i));
+    }
+    const facing = new Vector3(Math.SQRT1_2, 0, Math.SQRT1_2);
+    const lens = { fov: 50, aspect: 2, margin: 1 };
+    const tight = framePoints(points, facing, lens);
+    const loose = frameBox(new Box3().setFromPoints(points), facing, lens);
+    expect(tight.position.distanceTo(tight.target)).toBeLessThan(
+      loose.position.distanceTo(loose.target) * 0.8
+    );
   });
 });

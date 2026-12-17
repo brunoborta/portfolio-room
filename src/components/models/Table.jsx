@@ -1,6 +1,7 @@
 import { useGLTF, useVideoTexture } from "@react-three/drei";
 import { MeshBasicMaterial, MeshStandardMaterial } from "three";
 import { useTheme } from "../../hooks/useTheme";
+import { anchors } from "../../three/sceneAnchors";
 
 export function Table(props) {
   const { nodes, materials } = useGLTF("/models/Table.gltf");
@@ -127,12 +128,14 @@ export function Table(props) {
         />
         <mesh
           name="Cube002_16"
+          ref={(mesh) => (anchors.leftScreen = mesh)}
           castShadow
           geometry={nodes.Cube002_16.geometry}
           material={videoMaterial}
         />
         <mesh
           name="Cube002_17"
+          ref={(mesh) => (anchors.rightScreen = mesh)}
           castShadow
           geometry={nodes.Cube002_17.geometry}
           material={videoMaterial}

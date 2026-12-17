@@ -10,7 +10,7 @@ import Hero from "./sections/Hero";
 import WorkVault from "./sections/WorkVault";
 import DeveloperJourney from "./sections/DeveloperJourney";
 import TwoWorlds from "./sections/TwoWorlds";
-import Contact from "./sections/Contact";
+import { useCameraView } from "../../../stores/cameraView";
 // import Navigation from "../Navigation";
 
 const Interface = () => {
@@ -18,6 +18,7 @@ const Interface = () => {
   const mouse = useRef();
   const workVault = useRef();
   const scroll = useScroll();
+  const inRoom = useCameraView((s) => s.view === "room");
 
   // Listener para navegação vinda do Navigation component
   useEffect(() => {
@@ -76,7 +77,7 @@ const Interface = () => {
   });
 
   return (
-    <Container>
+    <Container $hidden={!inRoom}>
       <Hero id="hero" mouseRef={mouse} />
       <SectionBlank height="100dvh" />
       <WorkVault id="work-vault" workVaultRef={workVault} />
@@ -84,7 +85,7 @@ const Interface = () => {
       <DeveloperJourney id="developer-journey" />
       <TwoWorlds id="two-worlds" />
       <SectionBlank height="50dvh" />
-      <Contact id="contact" />
+      <SectionBlank height="100dvh" />
     </Container>
   );
 };

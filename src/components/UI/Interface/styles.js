@@ -19,6 +19,9 @@ export const Container = styled.div`
   width: 100dvw;
   display: flex;
   flex-direction: column;
+  opacity: ${({ $hidden }) => ($hidden ? 0 : 1)};
+  pointer-events: ${({ $hidden }) => ($hidden ? "none" : "auto")};
+  transition: opacity 0.4s ease;
 `;
 export const Title = styled.h1`
   font-size: 8rem;

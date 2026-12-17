@@ -3,6 +3,7 @@ import { Container, NavigationDot } from "./styles";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { useIntro } from "../../../hooks/useIntro";
+import { useCameraView } from "../../../stores/cameraView";
 
 // Mapeamento das seções para as 9 páginas do ScrollControls
 const sections = [
@@ -10,13 +11,27 @@ const sections = [
   { id: "work-vault", label: "Portfolio", page: 2.2 }, // Página ~2.2
   { id: "developer-journey", label: "Developer Journey", page: 4.5 }, // Página ~4.5
   { id: "two-worlds", label: "Two Worlds", page: 6.5 }, // Página ~6.5
-  { id: "contact", label: "Contact", page: 8.2 }, // Página ~8.2
+  { id: "desk", label: "Desk", page: 8.2 }, // Câmera vai pra mesa
 ];
 
 const Navigation = () => {
   const [activeSection, setActiveSection] = useState("hero");
   const containerRef = useRef();
   const { introCompleted } = useIntro();
+  const view = useCameraView((s) => s.view);
+  const setView = useCameraView((s) => s.setView);
+
+  // Fade out while the camera is at a desk place.
+  useGSAP(
+    () => {
+      if (!introCompleted || !containerRef.current) return;
+      gsap.to(containerRef.current, {
+        autoAlpha: view === "room" ? 1 : 0,
+        duration: 0.4,
+      });
+    },
+    { dependencies: [view, introCompleted] }
+  );
 
   // Animação de entrada após a intro terminar
   useGSAP(
@@ -95,6 +110,11 @@ const Navigation = () => {
   const scrollToSection = (sectionId) => {
     const section = sections.find((s) => s.id === sectionId);
     if (!section) return;
+    if (section.id === "desk") {
+      setView("desk");
+      return;
+    }
+    setView("room");
 
     // Disparar evento customizado para comunicar com ScrollControls
     const scrollEvent = new CustomEvent("dreiScrollTo", {

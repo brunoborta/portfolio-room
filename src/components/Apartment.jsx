@@ -18,6 +18,7 @@ import { useGSAP } from "@gsap/react";
 import { useCamera } from "../hooks/useCamera";
 import { Contact } from "./models/Contact";
 import { useTheme } from "../hooks/useTheme";
+import { useCameraView } from "../stores/cameraView";
 
 function Apartment() {
   const timeline = useRef();
@@ -30,13 +31,16 @@ function Apartment() {
   const { getActualTheme } = useTheme();
 
   const scroll = useScroll();
-  const { cameraRef } = useCamera();
+  const { roomPosition } = useCamera();
 
   useFrame(() => {
     if (timeline.current) {
       timeline.current.seek(scroll.offset * timeline.current.duration());
     }
-    if (apartmentRef.current) {
+    // Freeze the mouse parallax while the camera is at a desk place, so the
+    // pose it framed stays put.
+    const inRoom = useCameraView.getState().view === "room";
+    if (apartmentRef.current && inRoom) {
       currentRotation.current.x = THREE.MathUtils.lerp(
         currentRotation.current.x,
         targetRotation.current.x,
@@ -72,7 +76,7 @@ function Apartment() {
         },
         "<"
       )
-      .to(cameraRef.current.position, {
+      .to(roomPosition.current, {
         x: 1.4,
         y: 4.5,
         z: 5.9,
@@ -85,7 +89,7 @@ function Apartment() {
         },
         "<"
       )
-      .to(cameraRef.current.position, {
+      .to(roomPosition.current, {
         x: 0.5,
         y: 3.9,
         z: 1.2,
@@ -98,20 +102,9 @@ function Apartment() {
         },
         "<"
       )
-      // Contact
-      .to(cameraRef.current.position, {
-        x: -4.6,
-        y: 5.8,
-        z: 17,
-        ease: "power2.inOut",
-      })
-      .to(
-        apartmentRef.current.position,
-        {
-          x: 1,
-        },
-        "<"
-      );
+      // Hold where the Contact step used to be, so the earlier steps keep
+      // lining up with their sections on the scroll.
+      .to({}, { duration: 0.5 });
   });
   return (
     <group ref={apartmentRef}>
