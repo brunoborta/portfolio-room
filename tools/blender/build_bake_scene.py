@@ -36,9 +36,9 @@ from common import (  # noqa: E402
 # at x + z = -5.413 and the foam wall at x - z = 4.724.
 FLOOR_Y = 1.12
 FOAM_WALL = 4.724
-# The lamp stands in the back corner, on its bisector (the record player
-# moved toward the tree, so nothing hides it).
-LAMP_X, LAMP_Z = -0.345, -4.319
+# The lamp stands in the back corner, on its bisector, 0.88 from each wall
+# so it doesn't hug them.
+LAMP_X, LAMP_Z = -0.345, -3.969
 SHADE_BOTTOM, SHADE_TOP = 5.0, 5.9
 
 # The holiday tree takes the bike's spot (measured bike center: 2.95, -0.33),
