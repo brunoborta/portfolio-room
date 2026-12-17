@@ -1,0 +1,113 @@
+// BortaOS 3.11's disk. Ids are stable keys the store and the easter eggs
+// can point at; `desktop` is an icon's center in desktop pixels.
+// `hidden` entries only show once the visitor turns on "show hidden files".
+
+export const DESKTOP = { width: 1024, height: 522 };
+
+const center = { x: DESKTOP.width / 2, y: DESKTOP.height / 2 };
+
+const photo = (n) => ({
+  id: `photo-${n}`,
+  name: `photo-${n}.svg`,
+  icon: "image",
+  type: "image",
+  app: "image",
+  src: `/media/photos/placeholder-${n}.svg`,
+  size: { w: 420, h: 340 },
+});
+
+const photos = [1, 2, 3, 4, 5, 6].map(photo);
+
+const ABOUT_ME = `Welcome to my digital lair!
+
+This is where all the magic happens. Literally.
+
+What you're seeing here is a 3D model of my actual room, the epicenter of
+my creativity.
+
+Pull up a chair (virtually), relax, and take a look around. Spoiler alert:
+this is where I turn tea into code (because for some reason, coffee is not
+my thing).`;
+
+export const entries = {
+  "contact-me": {
+    id: "contact-me",
+    name: "contact-me.exe",
+    icon: "contact",
+    type: "app",
+    app: "contact",
+    desktop: center,
+    size: { w: 440, h: 440 },
+  },
+  photos: {
+    id: "photos",
+    name: "Photos",
+    icon: "folder",
+    type: "folder",
+    app: "photos",
+    children: photos.map((p) => p.id),
+    desktop: { x: 56, y: 56 },
+    size: { w: 460, h: 320 },
+  },
+  "about-me": {
+    id: "about-me",
+    name: "about-me.txt",
+    icon: "text",
+    type: "txt",
+    app: "text",
+    content: ABOUT_ME,
+    desktop: { x: 56, y: 156 },
+    size: { w: 460, h: 320 },
+  },
+  "tea-not-coffee": {
+    id: "tea-not-coffee",
+    name: "tea-not-coffee.txt",
+    icon: "text",
+    type: "txt",
+    app: "text",
+    // TODO(bruno): real copy.
+    content: "Tea, not coffee.\n\nThe full story is still brewing.",
+    desktop: { x: 56, y: 256 },
+    size: { w: 400, h: 260 },
+  },
+  todo: {
+    id: "todo",
+    name: "todo.txt",
+    icon: "text",
+    type: "txt",
+    app: "text",
+    // TODO(bruno): real copy.
+    content: "[x] build a room\n[x] put a computer in it\n[ ] touch grass",
+    desktop: { x: 56, y: 356 },
+    size: { w: 400, h: 260 },
+  },
+  snake: {
+    id: "snake",
+    name: "snake.exe",
+    icon: "snake",
+    type: "app",
+    app: "snake",
+    desktop: { x: DESKTOP.width - 56, y: 56 },
+    size: { w: 336, h: 380 },
+  },
+  dragoncraft: {
+    id: "dragoncraft",
+    name: "dragoncraft.exe",
+    icon: "dragon",
+    type: "app",
+    app: "dragoncraft",
+    desktop: { x: DESKTOP.width - 56, y: 156 },
+    size: { w: 760, h: 470 },
+  },
+  ...Object.fromEntries(photos.map((p) => [p.id, p])),
+};
+
+export const desktopIds = [
+  "photos",
+  "about-me",
+  "tea-not-coffee",
+  "todo",
+  "snake",
+  "dragoncraft",
+  "contact-me",
+];
