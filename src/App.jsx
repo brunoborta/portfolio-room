@@ -18,6 +18,7 @@ import { useTheme } from "./hooks/useTheme";
 import ExitBackdrop from "./components/UI/ExitBackdrop";
 import Cursor from "./cursor/Cursor";
 import CursorRing from "./cursor/CursorRing";
+import ChapterCard from "./story/ChapterCard";
 
 function App() {
   const [hideDebug] = useState(() => window.location.hash !== "#debug");
@@ -43,6 +44,7 @@ function App() {
       <Interface />
       <ExitBackdrop />
       <Cursor />
+      <ChapterCard />
       <Canvas
         camera={{
           fov: 45,

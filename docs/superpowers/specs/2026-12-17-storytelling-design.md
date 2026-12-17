@@ -24,6 +24,9 @@ must come out of exploring, not out of a text to read top to bottom.
   the clock (it really tells the time). The tree does nothing.
 - Chapters that need more text than a monitor holds use floating panels in
   the page, like the old scroll's cards.
+- A number goes only on objects that show something when clicked (Bruno).
+  The chair opens chapter 1 as a card and no longer spins; each monitor
+  takes the camera straight to its own screen (2 the text, 4 BortaOS).
 
 ## Desktop: the cursor
 
