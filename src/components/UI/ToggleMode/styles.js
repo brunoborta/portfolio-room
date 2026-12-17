@@ -15,37 +15,49 @@ export const Container = styled.div`
   justify-content: center;
 `;
 
-export const Toggle = styled.div`
+export const Toggle = styled.button`
   position: relative;
   height: 2rem;
   width: 4rem;
+  padding: 0;
   border-radius: 2rem;
   background-color: var(--color-surface);
   cursor: pointer;
   transition: all 0.3s ease;
-  margin: 0 0.5rem;
   border: 1px solid var(--color-border);
+
+  &:focus-visible {
+    outline: 2px solid var(--color-text);
+    outline-offset: 2px;
+  }
 `;
 
-export const ToggleBall = styled.div`
+export const ToggleBall = styled.span`
   position: absolute;
-  left: 30%;
+  z-index: 1;
   top: 50%;
-  transform: translate(-50%, -50%);
+  left: ${({ $right }) => ($right ? "calc(100% - 1.65rem)" : "0.25rem")};
+  transform: translateY(-50%);
   width: 1.4rem;
   height: 1.4rem;
   border-radius: 50%;
   background-color: var(--color-text);
-  transition: all 0.3s ease;
-  &:hover {
-    width: 1.2rem;
-    height: 1.2rem;
+  transition:
+    left 0.3s ease,
+    transform 0.3s ease;
+
+  ${Toggle}:hover & {
+    transform: translateY(-50%) scale(0.86);
   }
 `;
 
 export const Icon = styled.svg`
+  position: absolute;
+  top: 50%;
+  ${({ $side }) => $side}: 0.4rem;
+  transform: translateY(-50%);
+  width: 1rem;
+  height: 1rem;
   fill: var(--color-text-muted);
-  width: 1.5rem;
-  height: 1.5rem;
-  transition: all 0.3s ease;
+  pointer-events: none;
 `;
