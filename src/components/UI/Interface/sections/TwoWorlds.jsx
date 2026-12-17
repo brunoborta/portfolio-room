@@ -1,22 +1,13 @@
 import { Section, FloatingCard, TitleSection, Paragraph } from "../styles";
+import { twoWorlds } from "../../../../content/about";
 
 const TwoWorlds = ({ id }) => (
   <Section height="150dvh" id={id}>
     <FloatingCard $column={2} $row={1} $right>
-      <TitleSection>Two Worlds (Not the Tarzan Song)</TitleSection>
-      <Paragraph>
-        Born and raised in Porto Alegre, in the (not that) sunny south of
-        Brazil, but now thriving and raising (and maybe even growing a few
-        roots) in Berlin, Germany. I made the big move in 2020, trading in
-        flip-flops for winter boots and churrasco for currywurst. Berlin has
-        been my creative playground ever since.
-      </Paragraph>
-      <Paragraph>
-        My work draws from both cultures, blending the vibrant creativity of
-        Brazil with the cutting-edge tech scene in Germany. So whether I&apos;m
-        coding in Portuguese or English (or, let&apos;s be real, JavaScript),
-        I&apos;ve got the best of both worlds fueling my creativity.
-      </Paragraph>
+      <TitleSection>{twoWorlds.title}</TitleSection>
+      {twoWorlds.paragraphs.map((text) => (
+        <Paragraph key={text}>{text}</Paragraph>
+      ))}
     </FloatingCard>
   </Section>
 );

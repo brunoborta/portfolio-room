@@ -2,7 +2,7 @@
 // can point at; `desktop` is an icon's center in desktop pixels.
 // `hidden` entries only show once the visitor turns on "show hidden files".
 
-export const DESKTOP = { width: 1024, height: 522 };
+export const DESKTOP = { width: 1024, height: 496 };
 
 const center = { x: DESKTOP.width / 2, y: DESKTOP.height / 2 };
 
@@ -46,7 +46,7 @@ export const entries = {
     type: "folder",
     app: "photos",
     children: photos.map((p) => p.id),
-    desktop: { x: 56, y: 56 },
+    desktop: { x: 88, y: 56 },
     size: { w: 460, h: 320 },
   },
   "about-me": {
@@ -56,7 +56,7 @@ export const entries = {
     type: "txt",
     app: "text",
     content: ABOUT_ME,
-    desktop: { x: 56, y: 156 },
+    desktop: { x: 88, y: 156 },
     size: { w: 460, h: 320 },
   },
   "tea-not-coffee": {
@@ -67,7 +67,7 @@ export const entries = {
     app: "text",
     // TODO(bruno): real copy.
     content: "Tea, not coffee.\n\nThe full story is still brewing.",
-    desktop: { x: 56, y: 256 },
+    desktop: { x: 88, y: 256 },
     size: { w: 400, h: 260 },
   },
   todo: {
@@ -78,7 +78,7 @@ export const entries = {
     app: "text",
     // TODO(bruno): real copy.
     content: "[x] build a room\n[x] put a computer in it\n[ ] touch grass",
-    desktop: { x: 56, y: 356 },
+    desktop: { x: 88, y: 356 },
     size: { w: 400, h: 260 },
   },
   snake: {
@@ -87,7 +87,7 @@ export const entries = {
     icon: "snake",
     type: "app",
     app: "snake",
-    desktop: { x: DESKTOP.width - 56, y: 56 },
+    desktop: { x: DESKTOP.width - 88, y: 56 },
     size: { w: 336, h: 380 },
   },
   dragoncraft: {
@@ -96,7 +96,7 @@ export const entries = {
     icon: "dragon",
     type: "app",
     app: "dragoncraft",
-    desktop: { x: DESKTOP.width - 56, y: 156 },
+    desktop: { x: DESKTOP.width - 88, y: 156 },
     size: { w: 760, h: 470 },
   },
   ...Object.fromEntries(photos.map((p) => [p.id, p])),

@@ -1,0 +1,58 @@
+import styled, { css } from "styled-components";
+
+// BortaOS's own palette. It ignores the site's light/dark theme on purpose:
+// the screen is a different computer.
+export const palette = {
+  desktop: "#3B4A8C",
+  arrows: "#5A69AD",
+  face: "#C3C3CB",
+  light: "#FFFFFF",
+  shadow: "#7B7B86",
+  dark: "#1A1A22",
+  title: "#2D3671",
+  titleText: "#FFFFFF",
+  paper: "#FFFFFF",
+  ink: "#111118",
+  select: "#2D3671",
+  selectText: "#FFFFFF",
+};
+
+export const pixelFont = '"Pixelify Sans", "JetBrains Mono", monospace';
+
+// A raised 3D edge, the way every button and window looked back then.
+export const raised = css`
+  background: ${palette.face};
+  box-shadow:
+    inset -2px -2px 0 ${palette.dark},
+    inset 2px 2px 0 ${palette.light},
+    inset -4px -4px 0 ${palette.shadow};
+`;
+
+export const sunken = css`
+  background: ${palette.paper};
+  box-shadow:
+    inset 2px 2px 0 ${palette.shadow},
+    inset 4px 4px 0 ${palette.dark},
+    inset -2px -2px 0 ${palette.light};
+`;
+
+export const PushButton = styled.button`
+  ${raised};
+  border: none;
+  padding: 8px 18px;
+  font: 600 18px ${pixelFont};
+  color: ${palette.ink};
+  cursor: pointer;
+
+  &:active {
+    box-shadow:
+      inset 2px 2px 0 ${palette.dark},
+      inset -2px -2px 0 ${palette.light},
+      inset 4px 4px 0 ${palette.shadow};
+  }
+
+  &:focus-visible {
+    outline: 2px dotted ${palette.ink};
+    outline-offset: -8px;
+  }
+`;

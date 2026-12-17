@@ -1,0 +1,84 @@
+import { useMemo } from "react";
+import { Html } from "@react-three/drei";
+import styled from "styled-components";
+
+// drei's transform mode draws 1 CSS px as (distanceFactor ?? 10) / 400
+// world units.
+const UNITS_PER_PX = 10 / 400;
+const LIFT = 0.01;
+
+const Frame = styled.div`
+  position: relative;
+  overflow: hidden;
+  background: #000;
+`;
+
+const Content = styled.div`
+  width: 100%;
+  height: 100%;
+  pointer-events: ${({ $active }) => ($active ? "auto" : "none")};
+`;
+
+const Glass = styled.button`
+  position: absolute;
+  inset: 0;
+  border: none;
+  padding: 0;
+  background: transparent;
+  cursor: zoom-in;
+`;
+
+// Keep pointer events that start on the screen away from the 3D scene's
+// handlers and from the exit backdrop.
+const stop = (event) => event.stopPropagation();
+
+// DOM content laid flat on a screen quad. Until the screen is `active` a
+// sheet of glass covers it: clicking the glass calls `onActivate`.
+const ScreenHtml = ({
+  plane,
+  widthPx,
+  active,
+  onActivate,
+  label,
+  children,
+}) => {
+  const heightPx = Math.round((widthPx * plane.height) / plane.width);
+  const position = useMemo(
+    () => plane.center.clone().addScaledVector(plane.normal, LIFT),
+    [plane]
+  );
+
+  return (
+    <Html
+      transform
+      position={position}
+      rotation={[0, plane.yaw, 0]}
+      scale={plane.width / (widthPx * UNITS_PER_PX)}
+      zIndexRange={[40, 30]}
+    >
+      <Frame
+        style={{ width: widthPx, height: heightPx }}
+        onPointerDown={stop}
+        onPointerUp={stop}
+        onClick={stop}
+        onWheel={stop}
+      >
+        <Content $active={active} inert={active ? undefined : ""}>
+          {children}
+        </Content>
+        {!active && (
+          <Glass
+            type="button"
+            aria-label={label}
+            onClick={(event) => {
+              event.stopPropagation();
+              onActivate();
+            }}
+          />
+        )}
+      </Frame>
+    </Html>
+  );
+};
+
+export default ScreenHtml;

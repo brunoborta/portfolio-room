@@ -1,15 +1,12 @@
-import { useGLTF, useVideoTexture } from "@react-three/drei";
-import { MeshBasicMaterial, MeshStandardMaterial } from "three";
+import { useGLTF } from "@react-three/drei";
+import { MeshStandardMaterial } from "three";
 import { useTheme } from "../../hooks/useTheme";
-import { anchors } from "../../three/sceneAnchors";
+import Screens from "../desk/Screens";
+import CristoTarget from "../desk/CristoTarget";
 
 export function Table(props) {
   const { nodes, materials } = useGLTF("/models/Table.gltf");
-  const videoTexture = useVideoTexture("/media/matrix.mp4");
-  videoTexture.flipY = false;
   const { isLight } = useTheme();
-
-  const videoMaterial = new MeshBasicMaterial({ map: videoTexture });
 
   // Create emissive material for the table lights
   const lightMaterial = new MeshStandardMaterial({
@@ -126,20 +123,8 @@ export function Table(props) {
           geometry={nodes.Cube002_15.geometry}
           material={lightMaterial}
         />
-        <mesh
-          name="Cube002_16"
-          ref={(mesh) => (anchors.leftScreen = mesh)}
-          castShadow
-          geometry={nodes.Cube002_16.geometry}
-          material={videoMaterial}
-        />
-        <mesh
-          name="Cube002_17"
-          ref={(mesh) => (anchors.rightScreen = mesh)}
-          castShadow
-          geometry={nodes.Cube002_17.geometry}
-          material={videoMaterial}
-        />
+        <Screens nodes={nodes} />
+        <CristoTarget />
         <mesh
           name="Cube002_18"
           castShadow

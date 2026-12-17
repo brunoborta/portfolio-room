@@ -1,0 +1,23 @@
+import { useCameraView } from "../../stores/cameraView";
+import { anchors } from "../../three/sceneAnchors";
+import { roomClick } from "./roomClick";
+
+// The Cristo statue is merged into the table's white mesh (Cube002_1), so
+// it has no object of its own. This invisible box, in the Table group's
+// space, stands in for it: it is the Two Worlds framing anchor and the
+// statue's click target. Measured from the statue's connected vertices.
+const CENTER = [2.4745, 0.9985, -0.232];
+const SIZE = [1.075, 1.789, 0.666];
+
+export default function CristoTarget() {
+  return (
+    <mesh
+      ref={(mesh) => (anchors.cristo = mesh)}
+      position={CENTER}
+      visible={false}
+      {...roomClick(() => useCameraView.getState().setView("twoWorlds"))}
+    >
+      <boxGeometry args={SIZE} />
+    </mesh>
+  );
+}
