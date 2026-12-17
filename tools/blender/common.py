@@ -8,6 +8,7 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 MODELS_DIR = os.path.join(ROOT, "public", "models")
 LIGHTMAPS_DIR = os.path.join(ROOT, "public", "lightmaps")
 OUT_DIR = os.path.join(HERE, "out")
+SOURCES_DIR = os.path.join(HERE, "sources")
 BAKE_BLEND = os.path.join(OUT_DIR, "bake.blend")
 
 # Lightmap size per model. GENERATED models are built by build_bake_scene.py
@@ -26,7 +27,7 @@ MODELS = {
     "Tree": 512,
     "Sconce": 256,
 }
-GENERATED = ("Lamp", "Tree", "Sconce")
+GENERATED = ("Lamp", "Tree", "Sconce", "Player")
 
 # Two lightmap sets baked from the same scene and UVs: the year-round room
 # with the bike, and the holiday room with the tree in its place

@@ -3,7 +3,7 @@
 Run: blender -b --factory-startup --python build_bake_scene.py
 
 Imports every model in common.MODELS except the GENERATED ones, builds the
-floor lamp and the Christmas tree, adds the day and night light rigs, gives every mesh a `lightmap` UV map,
+floor lamp, the Christmas tree, the wall sconce and the record player, adds the day and night light rigs, gives every mesh a `lightmap` UV map,
 and saves tools/blender/out/bake.blend. Never touches Bruno's own .blend
 files.
 """
@@ -15,7 +15,7 @@ import random
 import sys
 
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import (  # noqa: E402
@@ -25,14 +25,17 @@ from common import (  # noqa: E402
     MODELS,
     MODELS_DIR,
     OUT_DIR,
+    SOURCES_DIR,
     TWINKLE_ATTRIBUTE,
     prefixed,
     three_to_blender,
+    unprefixed,
 )
 
 # Measured from Room.gltf (three.js coordinates): the floor, the window wall
 # at x + z = -5.413 and the foam wall at x - z = 4.724.
 FLOOR_Y = 1.12
+FOAM_WALL = 4.724
 # The lamp stands in the back corner, on its bisector (the record player
 # moved toward the tree, so nothing hides it).
 LAMP_X, LAMP_Z = -0.345, -4.319
@@ -52,6 +55,38 @@ WINDOW_NORMAL = (math.sqrt(0.5), math.sqrt(0.5))
 SCONCE_WALL = (-5.632, 8.3, 0.219)  # on the wall, above the clock
 SCONCE_REACH = 0.45  # how far the arm holds the shade off the wall
 
+# The record player: Bruno's original gramophone, taken whole from his
+# player.glb (the room's copy had faces culled for the old camera), on a
+# rebuilt stand. It stands square to the foam wall, between the lamp's
+# corner and the tree, with its horn facing into the room.
+GRAMOPHONE = os.path.join(SOURCES_DIR, "gramophone.glb")
+GRAMOPHONE_SCALE = 0.78  # keeps the record 0.71 across, as it was
+# In the source the horn opens toward -y and the crank sticks out at +x;
+# turned by -45 degrees, the horn faces out of the foam wall.
+GRAMOPHONE_YAW = -math.pi / 4
+# Source materials -> the names the app colors.
+GRAMOPHONE_MATERIALS = {
+    "Wood.001": "Earth",
+    "Gold": "Gold",
+    "Gold.001": "Gold",
+    "Silver": "Silver",
+    "Black": "Black",
+    "White": "White.002",
+}
+# Mesh name per material, and the bake colors (src/lighting/roomMaterials.js).
+PLAYER_PARTS = {
+    "Earth": ("PlayerCase", "#6E4F3D"),
+    "Gold": ("PlayerHorn", "#BD8F76"),
+    "Silver": ("PlayerMetal", "#696969"),
+    "Black": ("PlayerRecord", "#111111"),
+    "White.002": ("PlayerLabel", "#E7E7E7"),
+}
+CRANK_PARTS = {"Silver": "PlayerCrankArm", "Earth": "PlayerCrankHandle"}
+STAND_SIDE = 1.35  # a little wider than the case (1.29)
+STAND_TOP_Y = 2.78  # the old stand's height
+STAND_ALONG = -0.32  # along the foam wall from where it meets x + z = 0
+STAND_DEPTH = 0.93  # from the foam wall to the stand's center
+
 # Light travels into the room through the window (the window wall's inward
 # normal is +x +z) and slightly down.
 SUN_TRAVEL = (1.0, -0.55, 1.0)
@@ -64,7 +99,7 @@ NIGHT_EMITTERS = {
     ("Table", "Screen 2"): ("#8FA4FF", 1.2),
     ("Lamp", "Lamp Shade"): ("#FFC98A", 5.0),
     ("Tree", "Tree Bulbs"): ("#FFD9A0", 8.0),
-    ("Sconce", "Sconce Bulb"): ("#FFC98A", 10.0),
+    ("Sconce", "Sconce Bulb"): ("#FFE0B5", 10.0),
 }
 
 
@@ -340,7 +375,7 @@ def off_wall(distance, height):
 
 def build_sconce():
     model_collection("Sconce")
-    metal = material(prefixed("Sconce", "Sconce Metal"), "#2B2B33", 0.4, 0.6)
+    metal = material(prefixed("Sconce", "Sconce Metal"), "#F2D16B", 0.4, 0.6)
     bulb = material(prefixed("Sconce", "Sconce Bulb"), "#FFE2B0", 0.3)
     y = SCONCE_WALL[1]
     # The disc and the arm point along the wall's normal, Blender's
@@ -398,6 +433,116 @@ def build_sconce():
     end_model_collection()
 
 
+def by_foam_wall(along, depth):
+    """three.js (x, z) `along` the foam wall and `depth` out into the room,
+    measured from where the wall meets x + z = 0."""
+    return (
+        FOAM_WALL / 2 + along * math.sqrt(0.5) + depth * INTO_ROOM[0],
+        -FOAM_WALL / 2 + along * math.sqrt(0.5) + depth * INTO_ROOM[1],
+    )
+
+
+def player_material(name, cache={}):
+    if name not in cache:
+        color = "#DEBD9C" if name == "Table Top" else PLAYER_PARTS[name][1]
+        cache[name] = material(prefixed("Player", name), color)
+    return cache[name]
+
+
+def join_and_split(objects, names):
+    """Joins `objects` with their transforms applied, then splits the result
+    into one object per material, named by `names` (material -> name)."""
+    bpy.ops.object.select_all(action="DESELECT")
+    for obj in objects:
+        obj.select_set(True)
+    bpy.context.view_layer.objects.active = objects[0]
+    bpy.ops.object.join()
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.mesh.separate(type="MATERIAL")
+    bpy.ops.object.mode_set(mode="OBJECT")
+    split = {}
+    for obj in list(bpy.context.selected_objects):
+        bpy.context.view_layer.objects.active = obj
+        bpy.ops.object.material_slot_remove_unused()
+        name = names[unprefixed(obj.material_slots[0].material.name)]
+        obj.name = obj.data.name = prefixed("Player", name)
+        obj["model"] = "Player"
+        split[name] = obj
+    return split
+
+
+def build_player():
+    model_collection("Player")
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=GRAMOPHONE)
+    imported = [o for o in bpy.data.objects if o not in before]
+    for obj in imported:
+        for slot in obj.material_slots:
+            slot.material = player_material(GRAMOPHONE_MATERIALS[slot.material.name])
+    crank = [o for o in imported if o.name in ("Vert.003", "Cylinder.003")]
+    body = join_and_split(
+        [o for o in imported if o not in crank],
+        {name: part for name, (part, _) in PLAYER_PARTS.items()},
+    )
+    crank = join_and_split(crank, CRANK_PARTS)
+
+    # Pivot on the case's bottom center; the crank turns about +x, through
+    # where its arm enters the case.
+    case = [v.co for v in body["PlayerCase"].data.vertices]
+    case_max_x = max(v.x for v in case)
+    pivot = Vector((
+        (min(v.x for v in case) + case_max_x) / 2,
+        (min(v.y for v in case) + max(v.y for v in case)) / 2,
+        min(v.z for v in case),
+    ))
+    inside = [v.co for v in crank["PlayerCrankArm"].data.vertices if v.co.x < case_max_x]
+    axle = Vector((
+        case_max_x,
+        sum(v.y for v in inside) / len(inside),
+        sum(v.z for v in inside) / len(inside),
+    ))
+
+    x, z = by_foam_wall(STAND_ALONG, STAND_DEPTH)
+    place = (
+        Matrix.Translation(three_to_blender(x, STAND_TOP_Y, z))
+        @ Matrix.Rotation(GRAMOPHONE_YAW, 4, "Z")
+        @ Matrix.Scale(GRAMOPHONE_SCALE, 4)
+    )
+    for obj in body.values():
+        obj.data.transform(Matrix.Translation(-pivot))
+        obj.matrix_world = place
+    for obj in crank.values():
+        obj.data.transform(Matrix.Translation(-axle))
+        obj.matrix_world = place @ Matrix.Translation(axle - pivot)
+
+    # The stand: a square top on four legs, closed boxes all round.
+    top = 0.1
+    leg, inset = 0.08, 0.08
+    stand = []
+    for dx, dy, sx, sy, z0, z1 in [
+        (0, 0, STAND_SIDE, STAND_SIDE, STAND_TOP_Y - top, STAND_TOP_Y),
+        *[
+            (fx * (STAND_SIDE / 2 - inset), fy * (STAND_SIDE / 2 - inset), leg, leg,
+             FLOOR_Y, STAND_TOP_Y - top)
+            for fx in (-1, 1) for fy in (-1, 1)
+        ],
+    ]:
+        bpy.ops.mesh.primitive_cube_add(size=1)
+        box = bpy.context.active_object
+        box.scale = (sx, sy, z1 - z0)
+        offset = Matrix.Rotation(GRAMOPHONE_YAW, 2) @ Vector((dx, dy))
+        centre = three_to_blender(x, (z0 + z1) / 2, z)
+        box.location = (centre[0] + offset.x, centre[1] + offset.y, centre[2])
+        box.rotation_euler = (0, 0, GRAMOPHONE_YAW)
+        box.data.materials.append(player_material("Table Top"))
+        stand.append(box)
+    join_and_split(stand, {"Table Top": "PlayerStand"})
+    end_model_collection()
+    print(f"PLAYER at three ({x:.3f}, {STAND_TOP_Y:.3f}, {z:.3f})")
+
+
 def light_collection(name):
     collection = bpy.data.collections.new(name)
     bpy.context.scene.collection.children.link(collection)
@@ -431,16 +576,21 @@ def build_lights():
     )
     night.objects.link(bulb_obj)
 
-    # The sconce's bulb, aimed down at the clock.
+    # The sconce's bulb, aimed at the air purifier on the drawer below
+    # (measured center, three.js: -5.0, 3.27, 1.5), strong enough to reach it
+    # from 4.8 away; the clock, much closer, sits in the cone's soft edge so
+    # it doesn't blow out. A near-white warm keeps the purifier white.
     spot = bpy.data.lights.new("Sconce Spot", "SPOT")
-    spot.color = hex_rgb("#FFC98A")
-    spot.energy = 60
-    spot.spot_size = math.radians(80)
-    spot.spot_blend = 0.5
+    spot.color = hex_rgb("#FFE0B5")
+    spot.energy = 700
+    spot.spot_size = math.radians(90)
+    spot.spot_blend = 0.6
     spot.shadow_soft_size = 0.05
     spot_obj = bpy.data.objects.new("Sconce Spot", spot)
     spot_obj.location = off_wall(SCONCE_REACH, SCONCE_WALL[1] - 0.3)
-    spot_obj.rotation_euler = (0, 0, 0)  # Blender spots point down -Z
+    # Blender spots shine along their -Z.
+    aim = Vector(three_to_blender(-5.0, 3.27, 1.5)) - spot_obj.location
+    spot_obj.rotation_euler = aim.to_track_quat("-Z", "Y").to_euler()
     night.objects.link(spot_obj)
 
     # The tree's warm glow, in front of it so the branches don't swallow it.
@@ -522,6 +672,7 @@ def main():
     build_lamp()
     build_tree()
     build_sconce()
+    build_player()
     leave_clock_hands_out()
     build_lights()
     for name, size in MODELS.items():

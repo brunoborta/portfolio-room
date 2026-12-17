@@ -35,7 +35,7 @@ export const MATERIAL_COLORS = {
 
   // Chair
   "Chair feet": "#353535",
-  Material: "#82C752",
+  Material: "#2D3671", // the curtains' blue
 
   // Clock, drawer, trash
   White: "#FFFFFF",
@@ -68,7 +68,7 @@ export const MATERIAL_COLORS = {
   "Lamp Shade": "#F3E6D0",
 
   // Wall sconce above the clock
-  "Sconce Metal": "#2B2B33",
+  "Sconce Metal": "#F2D16B",
   "Sconce Bulb": "#FFE2B0",
 
   // Christmas tree (1 Dec to 15 Jan, src/lighting/season.js)
@@ -86,7 +86,7 @@ const MATERIAL_GLOW = {
   Light: "#FBFF4D",
   "Lamp Shade": "#FFC98A",
   "Tree Bulbs": "#FFD9A0",
-  "Sconce Bulb": "#FFC98A",
+  "Sconce Bulb": "#FFE0B5",
 };
 
 export function materialColor(name, isLight) {

@@ -1,12 +1,24 @@
 import { useGLTF } from "@react-three/drei";
 import { useLightmappedMaterials } from "../../lighting/useLightmappedMaterials";
 import { useFrame } from "@react-three/fiber";
-import { folder, useControls } from "leva";
 import { useRef } from "react";
 import { useWaveSurfer } from "../../hooks/useWaveSurfer";
 import _ from "lodash";
 import { useAudioBadge } from "../../hooks/useAudioBadge";
 import { useShowBadge } from "../../hooks/useShowBadge";
+
+// Mesh name in Player.gltf → material name. The record player is built by
+// the bake script (tools/blender/build_bake_scene.py) from the original
+// gramophone in tools/blender/sources.
+const BODY = {
+  PlayerStand: "Table Top",
+  PlayerCase: "Earth",
+  PlayerHorn: "Gold",
+  PlayerMetal: "Silver",
+  PlayerRecord: "Black",
+  PlayerLabel: "White.002",
+};
+const CRANK = { PlayerCrankArm: "Silver", PlayerCrankHandle: "Earth" };
 
 export function Player(props) {
   const { audioBadgeRef } = useAudioBadge();
@@ -15,17 +27,6 @@ export function Player(props) {
   const { nodes, materials: gltfMaterials } = useGLTF("/models/Player.gltf");
   const materials = useLightmappedMaterials("Player", gltfMaterials);
   const { isPlaying, handlePlayPause } = useWaveSurfer();
-
-  const { rotationX, rotationY, rotationZ } = useControls({
-    "Old Player Crank": folder(
-      {
-        rotationX: { value: -0.001, min: -10, max: 30, step: 0.1 },
-        rotationY: { value: -0.062, min: -10, max: 30, step: 0.1 },
-        rotationZ: { value: -0.001, min: -10, max: 30, step: 0.1 },
-      },
-      { collapsed: true }
-    ),
-  });
 
   useFrame(() => {
     if (isPlaying) {
@@ -42,61 +43,40 @@ export function Player(props) {
     trailing: false,
   });
 
+  const crank = nodes.PlayerCrankArm;
   return (
     <group {...props} dispose={null} onClick={debouncePlay}>
+      {Object.entries(BODY).map(([name, material]) => {
+        const node = nodes[name];
+        return (
+          <mesh
+            key={name}
+            name={name}
+            geometry={node.geometry}
+            material={materials[material]}
+            position={node.position}
+            rotation={node.rotation}
+            scale={node.scale}
+          />
+        );
+      })}
+      {/* Both crank parts share one origin on the axle, which is their
+          local x: the inner group turns them about it. */}
       <group
-        name="Vert003"
-        ref={crankRef}
-        position={[1.487, 3.049, -1.513]}
-        rotation={[rotationX, rotationY, rotationZ]}
+        position={crank.position}
+        rotation={crank.rotation}
+        scale={crank.scale}
       >
-        <mesh
-          name="Vert003_1"
-          geometry={nodes.Vert003_1.geometry}
-          material={materials.Silver}
-        />
-        <mesh
-          name="Vert003_2"
-          geometry={nodes.Vert003_2.geometry}
-          material={materials.Earth}
-        />
-      </group>
-      <group
-        name="desk"
-        position={[1.139, 3.611, -2.091]}
-        rotation={[-0.001, -0.075, -0.001]}
-        scale={[0.826, 0.98, 0.826]}
-      >
-        <mesh
-          name="Cube010"
-          geometry={nodes.Cube010.geometry}
-          material={materials["Table Top"]}
-        />
-        <mesh
-          name="Cube010_1"
-          geometry={nodes.Cube010_1.geometry}
-          material={materials.Gold}
-        />
-        <mesh
-          name="Cube010_2"
-          geometry={nodes.Cube010_2.geometry}
-          material={materials.Silver}
-        />
-        <mesh
-          name="Cube010_3"
-          geometry={nodes.Cube010_3.geometry}
-          material={materials.Earth}
-        />
-        <mesh
-          name="Cube010_4"
-          geometry={nodes.Cube010_4.geometry}
-          material={materials.Black}
-        />
-        <mesh
-          name="Cube010_5"
-          geometry={nodes.Cube010_5.geometry}
-          material={materials["White.002"]}
-        />
+        <group ref={crankRef}>
+          {Object.entries(CRANK).map(([name, material]) => (
+            <mesh
+              key={name}
+              name={name}
+              geometry={nodes[name].geometry}
+              material={materials[material]}
+            />
+          ))}
+        </group>
       </group>
     </group>
   );
