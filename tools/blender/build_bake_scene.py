@@ -771,6 +771,69 @@ def close_on_desk(obj):
     print(f"CLOSE {obj.name}: {walls} walls")
 
 
+# The desk's feet end in a slope whose quad came out twisted: its two
+# triangles use bottom edges 3 cm apart and cross each other, so the same
+# patch is drawn twice. It flickers as the room turns, and bakes a black
+# wedge where one triangle shades the other. Below this Blender height.
+FEET_TOP_Z = 1.5
+
+
+def untwist_feet(obj):
+    """Replaces the second triangle of each crossing pair on the feet with
+    the one that completes the first one's quad (or just drops it when that
+    one exists): no more overlap."""
+    from mathutils.geometry import intersect_point_tri
+
+    bm = bmesh.from_edit_mesh(obj.data)
+    world = obj.matrix_world
+    low = [
+        f
+        for f in bm.faces
+        if len(f.verts) == 3
+        and (world @ f.calc_center_median()).z < FEET_TOP_Z
+        and f.calc_area() > 1e-6
+    ]
+    fixed = 0
+    used = set()
+    for a in low:
+        if not a.is_valid or a in used:
+            continue
+        for b in low:
+            if not b.is_valid or b is a or b in used:
+                continue
+            if set(a.verts) & set(b.verts):
+                continue
+            if a.normal.dot(b.normal) < 0.999:
+                continue
+            if abs(b.normal.dot(a.verts[0].co - b.verts[0].co)) > 1e-4:
+                continue
+            centre = a.calc_center_median()
+            if not intersect_point_tri(centre, *[v.co for v in b.verts]):
+                continue
+            # a = top corner + bottom edge; b's top corner closes the quad.
+            height = lambda v: (world @ v.co).z
+            a_top = max(a.verts, key=height)
+            b_top = max(b.verts, key=height)
+            a_bottom = [v for v in a.verts if v is not a_top]
+            near = min(a_bottom, key=lambda v: (v.co - b_top.co).length)
+            ring = [a_top, near, b_top]
+            material, smooth = b.material_index, b.smooth
+            bm.faces.remove(b)
+            used.add(a)
+            # Where the quad's other half is already there, b was a stray
+            # copy and removing it is the whole fix.
+            if bm.faces.get(ring) is None:
+                new = bm.faces.new(ring)
+                if new.normal.dot(a.normal) < 0:
+                    new.normal_flip()
+                new.material_index, new.smooth = material, smooth
+                used.add(new)
+            fixed += 1
+            break
+    bmesh.update_edit_mesh(obj.data)
+    print(f"UNTWIST {obj.name}: {fixed} feet")
+
+
 def face_closed_sides_out(obj):
     """Gives the added walls flat normals: the imported custom normals know
     nothing of them, and the bake shades by normals."""
@@ -817,6 +880,7 @@ def unwrap(model, size):
     if model == "Table":
         for obj in meshes:
             close_on_desk(obj)
+            untwist_feet(obj)
         bpy.ops.mesh.select_all(action="SELECT")
     bpy.ops.uv.smart_project(
         angle_limit=math.radians(66), island_margin=margin, scale_to_bounds=False
