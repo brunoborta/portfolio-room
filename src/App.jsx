@@ -13,27 +13,28 @@ import GlobalStyle from "./globalStyles";
 import Intro from "./components/UI/Intro";
 import ToggleMode from "./components/UI/ToggleMode";
 import LoadingScreen from "./components/UI/LoadingScreen";
-import { useIntro } from "./hooks/useIntro";
+import { introSkipped, useIntro } from "./hooks/useIntro";
 import { useTheme } from "./hooks/useTheme";
 import ExitBackdrop from "./components/UI/ExitBackdrop";
 
 function App() {
   const [hideDebug] = useState(() => window.location.hash !== "#debug");
+  const [skipIntro] = useState(() => introSkipped(window.location.search));
   const [isLoading, setIsLoading] = useState(true);
   const { handlePointerMove } = useMouseRotation();
-  const { setLoadingCompleted } = useIntro();
+  const { completeLoading } = useIntro();
   const { getActualTheme } = useTheme();
 
   const handleLoadComplete = () => {
     setIsLoading(false);
-    setLoadingCompleted(true);
+    completeLoading(skipIntro);
   };
 
   return (
     <>
       <GlobalStyle theme={getActualTheme()} />
       <ToggleMode />
-      <Intro />
+      {!skipIntro && <Intro />}
       <Navigation />
       <Leva hidden={hideDebug} />
       <AudioPlayer />
