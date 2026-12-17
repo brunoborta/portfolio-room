@@ -3,6 +3,8 @@ import { useGLTF } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { useLightmappedMaterials } from "../../lighting/useLightmappedMaterials";
 import { applyTwinkle, twinkleTime } from "../../lighting/lightmaps";
+import { folder, useControls } from "leva";
+import { Placed } from "./Placed";
 
 // Mesh name in Tree.gltf → material name.
 const PARTS = {
@@ -29,22 +31,36 @@ export function Tree(props) {
     twinkleTime.value += delta;
   });
 
+  const center = nodes.TreeTrunk.position;
+  const place = useControls({
+    Árvore: folder(
+      {
+        x: { value: center.x, step: 0.01 },
+        z: { value: center.z, step: 0.01 },
+        degrees: { value: 0, min: -180, max: 180, step: 1 },
+      },
+      { collapsed: true }
+    ),
+  });
+
   return (
     <group {...props} dispose={null}>
-      {Object.entries(PARTS).map(([name, material]) => {
-        const node = nodes[name];
-        return (
-          <mesh
-            key={name}
-            name={name}
-            geometry={node.geometry}
-            material={name === "TreeBulbs" ? bulbs : materials[material]}
-            position={node.position}
-            rotation={node.rotation}
-            scale={node.scale}
-          />
-        );
-      })}
+      <Placed center={center} {...place}>
+        {Object.entries(PARTS).map(([name, material]) => {
+          const node = nodes[name];
+          return (
+            <mesh
+              key={name}
+              name={name}
+              geometry={node.geometry}
+              material={name === "TreeBulbs" ? bulbs : materials[material]}
+              position={node.position}
+              rotation={node.rotation}
+              scale={node.scale}
+            />
+          );
+        })}
+      </Placed>
     </group>
   );
 }

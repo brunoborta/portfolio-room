@@ -509,8 +509,9 @@ def build_player():
     )
     crank = join_and_split(crank, CRANK_PARTS)
 
-    # Pivot on the case's bottom center; the crank turns about +x, through
-    # where its arm enters the case.
+    # Pivot on the case's bottom center. The crank turns about +x, through
+    # where its rod leaves the case (part of the rod hides inside the case,
+    # bent away from the axle, so only the points at the wall count).
     case = [v.co for v in body["PlayerCase"].data.vertices]
     case_max_x = max(v.x for v in case)
     pivot = Vector((
@@ -518,7 +519,11 @@ def build_player():
         (min(v.y for v in case) + max(v.y for v in case)) / 2,
         min(v.z for v in case),
     ))
-    inside = [v.co for v in crank["PlayerCrankArm"].data.vertices if v.co.x < case_max_x]
+    inside = [
+        v.co
+        for v in crank["PlayerCrankArm"].data.vertices
+        if abs(v.co.x - case_max_x) < 0.06
+    ]
     axle = Vector((
         case_max_x,
         sum(v.y for v in inside) / len(inside),
