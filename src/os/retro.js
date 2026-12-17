@@ -12,6 +12,8 @@ export const palette = {
   title: "#2D3671",
   titleText: "#FFFFFF",
   paper: "#FFFFFF",
+  // A folder's inside: grey, so the white paper of a .txt icon shows.
+  folder: "#E2E2E8",
   ink: "#111118",
   select: "#2D3671",
   selectText: "#FFFFFF",

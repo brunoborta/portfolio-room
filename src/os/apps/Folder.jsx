@@ -7,6 +7,7 @@ import { palette, pixelFont, sunken } from "../retro";
 
 const Grid = styled.ul`
   ${sunken};
+  background: ${palette.folder};
   box-sizing: border-box;
   display: grid;
   grid-template-columns: repeat(3, 1fr);

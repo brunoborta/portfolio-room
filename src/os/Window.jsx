@@ -9,7 +9,8 @@ const Frame = styled.section`
   position: absolute;
   display: flex;
   flex-direction: column;
-  padding: 4px;
+  /* Past the 4px bevel, so a strip of the face shows around the content. */
+  padding: 7px;
   font-family: ${pixelFont};
   color: ${palette.ink};
 `;
