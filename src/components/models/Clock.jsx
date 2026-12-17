@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useGLTF } from "@react-three/drei";
-import * as THREE from "three";
+import { useLightmappedMaterials } from "../../lighting/useLightmappedMaterials";
 
 function clockHands() {
   const now = new Date();
@@ -16,8 +16,10 @@ function clockHands() {
 export function Clock(props) {
   const [time, setTime] = useState(clockHands);
 
-  const { nodes, materials } = useGLTF("/models/Clock.gltf");
-  const blueMaterial = new THREE.MeshStandardMaterial({ color: 0x2d3671 });
+  const { nodes, materials: gltfMaterials } = useGLTF("/models/Clock.gltf");
+  const materials = useLightmappedMaterials("Clock", gltfMaterials, [
+    "Clock Hand",
+  ]);
   useEffect(() => {
     const interval = setInterval(() => setTime(clockHands()), 60000);
 
@@ -28,7 +30,6 @@ export function Clock(props) {
     <group {...props} dispose={null}>
       <mesh
         name="Clock"
-        castShadow
         geometry={nodes.Clock.geometry}
         material={materials["Table Top"]}
         position={[-5.563, 7.177, 0.288]}
@@ -37,18 +38,16 @@ export function Clock(props) {
       />
       <mesh
         name="MinuteHand"
-        castShadow
         geometry={nodes.MinuteHand.geometry}
-        material={blueMaterial}
+        material={materials["Clock Hand"]}
         position={[-5.52, 7.172, 0.337]}
         rotation={[3.011, -0.741, time.minuteRotation]}
         scale={[0.032, 0.181, 0.029]}
       />
       <mesh
         name="HourHand"
-        castShadow
         geometry={nodes.HourHand.geometry}
-        material={blueMaterial}
+        material={materials["Clock Hand"]}
         position={[-5.511, 7.172, 0.341]}
         rotation={[3.044, -0.756, time.hourRotation]}
         scale={[0.032, 0.158, 0.032]}

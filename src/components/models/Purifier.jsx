@@ -1,4 +1,5 @@
 import { useGLTF } from "@react-three/drei";
+import { useLightmappedMaterials } from "../../lighting/useLightmappedMaterials";
 import { SteamEffect } from "../effects/SteamEffect";
 import { useState } from "react";
 import _ from "lodash";
@@ -6,7 +7,8 @@ import { folder, useControls } from "leva";
 
 export function Purifier(props) {
   const [clicked, setClicked] = useState(false);
-  const { nodes, materials } = useGLTF("/models/Purifier.gltf");
+  const { nodes, materials: gltfMaterials } = useGLTF("/models/Purifier.gltf");
+  const materials = useLightmappedMaterials("Purifier", gltfMaterials);
 
   const debounceHandleSteam = _.debounce(() => setClicked(!clicked), 500, {
     leading: true,
@@ -34,19 +36,16 @@ export function Purifier(props) {
         >
           <mesh
             name="Circle008"
-            castShadow
             geometry={nodes.Circle008.geometry}
             material={materials["White.001"]}
           />
           <mesh
             name="Circle008_1"
-            castShadow
             geometry={nodes.Circle008_1.geometry}
             material={materials["Air Purifier.001"]}
           />
           <mesh
             name="Circle008_2"
-            castShadow
             geometry={nodes.Circle008_2.geometry}
             material={materials["Body GoXLR.001"]}
           />

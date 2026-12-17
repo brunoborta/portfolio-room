@@ -5,11 +5,13 @@ Command: npx gltfjsx@6.5.0 .\public\models\Chair.gltf -o .\src\components\models
 
 import { useCallback, useRef } from "react";
 import { useGLTF } from "@react-three/drei";
+import { useLightmappedMaterials } from "../../lighting/useLightmappedMaterials";
 import gsap from "gsap";
 
 export function Chair(props) {
   const chairRef = useRef();
-  const { nodes, materials } = useGLTF("/models/Chair.gltf");
+  const { nodes, materials: gltfMaterials } = useGLTF("/models/Chair.gltf");
+  const materials = useLightmappedMaterials("Chair", gltfMaterials);
 
   const rotateChair = useCallback(() => {
     gsap.to(chairRef.current.rotation, {
@@ -24,7 +26,6 @@ export function Chair(props) {
       <group name="Scene">
         <mesh
           name="Chair001"
-          castShadow
           geometry={nodes.Chair001.geometry}
           material={materials["Chair feet"]}
           position={[-1.679, 2.399, 0.848]}
@@ -35,7 +36,6 @@ export function Chair(props) {
           onClick={rotateChair}
           ref={chairRef}
           name="Cube034"
-          castShadow
           geometry={nodes.Cube034.geometry}
           material={materials.Material}
           position={[-1.674, 1.545, 0.881]}

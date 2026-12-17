@@ -5,7 +5,7 @@ import { folder, useControls } from "leva";
 import Camera from "./Camera";
 import CameraRig from "./CameraRig";
 import Apartment from "./Apartment";
-import Lights from "./Lights";
+import { useNightMix } from "../lighting/useNightMix";
 import { useRef, useState } from "react";
 import { useTheme } from "../hooks/useTheme";
 import { useIntro } from "../hooks/useIntro";
@@ -40,6 +40,7 @@ export default function Experience() {
   const skyRef = useRef();
   const dollyRef = useRef();
   const { isLight } = useTheme();
+  useNightMix(isLight);
   const { introCompleted } = useIntro();
   const [skySettings, setSkySettings] = useState(THEME_SETTINGS.light);
 
@@ -89,7 +90,6 @@ export default function Experience() {
   return (
     <>
       {perfVisible && <Perf position="top-left" />}
-      <Lights isLight={isLight} />
       <Camera />
       <CameraRig />
       <Sky ref={skyRef} {...skySettings} distance={1000} />

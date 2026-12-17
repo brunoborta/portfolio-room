@@ -9,6 +9,7 @@ import { Room } from "./models/Room";
 import { Table } from "./models/Table";
 import { Trash } from "./models/Trash";
 import { Player } from "./models/Player";
+import { Lamp } from "./models/Lamp";
 import { useFrame } from "@react-three/fiber";
 
 import { useMouseRotation } from "../hooks/useMouseRotation";
@@ -65,6 +66,7 @@ function Apartment() {
       <Table />
       <Trash />
       <Player />
+      <Lamp />
     </group>
   );
 }

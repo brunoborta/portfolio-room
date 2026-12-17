@@ -47,8 +47,6 @@ function App() {
           position: [0, 20, 20],
         }}
         dpr={[1, 1.5]}
-        // three 0.187 dropped PCFSoftShadowMap and falls back to PCF anyway
-        shadows="percentage"
         onPointerMove={handlePointerMove}
       >
         <Suspense fallback={null}>

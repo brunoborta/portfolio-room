@@ -1,7 +1,9 @@
 import { useGLTF } from "@react-three/drei";
+import { useLightmappedMaterials } from "../../lighting/useLightmappedMaterials";
 
 export function Bike(props) {
-  const { nodes, materials } = useGLTF("/models/Bike.gltf");
+  const { nodes, materials: gltfMaterials } = useGLTF("/models/Bike.gltf");
+  const materials = useLightmappedMaterials("Bike", gltfMaterials);
   return (
     <group {...props} dispose={null}>
       <group
@@ -10,32 +12,26 @@ export function Bike(props) {
         scale={0.671}
       >
         <mesh
-          castShadow
           geometry={nodes.Mesh007.geometry}
           material={materials["Body Bike"]}
         />
         <mesh
-          castShadow
           geometry={nodes.Mesh007_1.geometry}
           material={materials["Chain Bike"]}
         />
         <mesh
-          castShadow
           geometry={nodes.Mesh007_2.geometry}
           material={materials["Seat Bike"]}
         />
         <mesh
-          castShadow
           geometry={nodes.Mesh007_3.geometry}
           material={materials["Tires Bike"]}
         />
         <mesh
-          castShadow
           geometry={nodes.Mesh007_4.geometry}
           material={materials["Radius Bike"]}
         />
         <mesh
-          castShadow
           geometry={nodes.Mesh007_5.geometry}
           material={materials["Feet Bike"]}
         />

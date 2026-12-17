@@ -1,8 +1,10 @@
 import { useGLTF } from "@react-three/drei";
+import { useLightmappedMaterials } from "../../lighting/useLightmappedMaterials";
 import { folder, useControls } from "leva";
 
 export function Drawer(props) {
-  const { nodes, materials } = useGLTF("/models/Drawer.gltf");
+  const { nodes, materials: gltfMaterials } = useGLTF("/models/Drawer.gltf");
+  const materials = useLightmappedMaterials("Drawer", gltfMaterials);
 
   const { positionX, positionY, positionZ } = useControls({
     Drawer: folder(
@@ -24,13 +26,11 @@ export function Drawer(props) {
       >
         <mesh
           name="Cube011"
-          castShadow
           geometry={nodes.Cube011.geometry}
           material={materials["Table Top"]}
         />
         <mesh
           name="Cube011_1"
-          castShadow
           geometry={nodes.Cube011_1.geometry}
           material={materials.White}
         />

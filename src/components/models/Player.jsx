@@ -1,4 +1,5 @@
 import { useGLTF } from "@react-three/drei";
+import { useLightmappedMaterials } from "../../lighting/useLightmappedMaterials";
 import { useFrame } from "@react-three/fiber";
 import { folder, useControls } from "leva";
 import { useRef } from "react";
@@ -11,7 +12,8 @@ export function Player(props) {
   const { audioBadgeRef } = useAudioBadge();
   const showHideBadge = useShowBadge();
   const crankRef = useRef();
-  const { nodes, materials } = useGLTF("/models/Player.gltf");
+  const { nodes, materials: gltfMaterials } = useGLTF("/models/Player.gltf");
+  const materials = useLightmappedMaterials("Player", gltfMaterials);
   const { isPlaying, handlePlayPause } = useWaveSurfer();
 
   const { rotationX, rotationY, rotationZ } = useControls({
@@ -50,15 +52,11 @@ export function Player(props) {
       >
         <mesh
           name="Vert003_1"
-          castShadow
-          receiveShadow
           geometry={nodes.Vert003_1.geometry}
           material={materials.Silver}
         />
         <mesh
           name="Vert003_2"
-          castShadow
-          receiveShadow
           geometry={nodes.Vert003_2.geometry}
           material={materials.Earth}
         />
@@ -71,43 +69,31 @@ export function Player(props) {
       >
         <mesh
           name="Cube010"
-          castShadow
-          receiveShadow
           geometry={nodes.Cube010.geometry}
           material={materials["Table Top"]}
         />
         <mesh
           name="Cube010_1"
-          castShadow
-          receiveShadow
           geometry={nodes.Cube010_1.geometry}
           material={materials.Gold}
         />
         <mesh
           name="Cube010_2"
-          castShadow
-          receiveShadow
           geometry={nodes.Cube010_2.geometry}
           material={materials.Silver}
         />
         <mesh
           name="Cube010_3"
-          castShadow
-          receiveShadow
           geometry={nodes.Cube010_3.geometry}
           material={materials.Earth}
         />
         <mesh
           name="Cube010_4"
-          castShadow
-          receiveShadow
           geometry={nodes.Cube010_4.geometry}
           material={materials.Black}
         />
         <mesh
           name="Cube010_5"
-          castShadow
-          receiveShadow
           geometry={nodes.Cube010_5.geometry}
           material={materials["White.002"]}
         />

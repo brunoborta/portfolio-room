@@ -1,7 +1,9 @@
 import { useGLTF } from "@react-three/drei";
+import { useLightmappedMaterials } from "../../lighting/useLightmappedMaterials";
 
 export function Trash(props) {
-  const { nodes, materials } = useGLTF("/models/Trash.gltf");
+  const { nodes, materials: gltfMaterials } = useGLTF("/models/Trash.gltf");
+  const materials = useLightmappedMaterials("Trash", gltfMaterials);
   return (
     <group {...props} dispose={null}>
       <group
@@ -10,20 +12,14 @@ export function Trash(props) {
         scale={0.671}
       >
         <mesh
-          castShadow
           geometry={nodes.Cube007.geometry}
           material={materials["Lid Trash"]}
         />
         <mesh
-          castShadow
           geometry={nodes.Cube007_1.geometry}
           material={materials["Trash Pedal"]}
         />
-        <mesh
-          castShadow
-          geometry={nodes.Cube007_2.geometry}
-          material={materials.White}
-        />
+        <mesh geometry={nodes.Cube007_2.geometry} material={materials.White} />
       </group>
     </group>
   );
