@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import { Leva } from "leva";
 import Experience from "./components/Experience";
@@ -18,7 +18,7 @@ import { useTheme } from "./hooks/useTheme";
 import ExitBackdrop from "./components/UI/ExitBackdrop";
 
 function App() {
-  const [hideDebug, setHideDebug] = useState(true);
+  const [hideDebug] = useState(() => window.location.hash !== "#debug");
   const [isLoading, setIsLoading] = useState(true);
   const { handlePointerMove } = useMouseRotation();
   const { setLoadingCompleted } = useIntro();
@@ -28,13 +28,6 @@ function App() {
     setIsLoading(false);
     setLoadingCompleted(true);
   };
-
-  useEffect(() => {
-    const debug = window.location.hash;
-    if (debug === "#debug") {
-      setHideDebug(false);
-    }
-  }, []);
 
   return (
     <>
@@ -54,7 +47,8 @@ function App() {
           position: [0, 20, 20],
         }}
         dpr={[1, 1.5]}
-        shadows
+        // three 0.187 dropped PCFSoftShadowMap and falls back to PCF anyway
+        shadows="percentage"
         onPointerMove={handlePointerMove}
       >
         <Suspense fallback={null}>

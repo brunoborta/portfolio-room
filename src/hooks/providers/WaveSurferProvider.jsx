@@ -3,6 +3,12 @@ import { WaveSurferContext } from "../contexts";
 import WaveSurfer from "wavesurfer.js";
 import { useTheme } from "../useTheme";
 
+const formatTime = (seconds) => {
+  const minutes = Math.floor(seconds / 60);
+  const secs = Math.floor(seconds % 60);
+  return `${minutes}:${secs < 10 ? "0" : ""}${secs}`;
+};
+
 export const WaveSurferProvider = ({ children }) => {
   const waveformRef = useRef(null);
   const wavesurferRef = useRef(null);
@@ -64,12 +70,6 @@ export const WaveSurferProvider = ({ children }) => {
       progressColor: text,
     });
   }, [textMuted, text]);
-
-  const formatTime = (seconds) => {
-    const minutes = Math.floor(seconds / 60);
-    const secs = Math.floor(seconds % 60);
-    return `${minutes}:${secs < 10 ? "0" : ""}${secs}`;
-  };
 
   const handlePlayPause = () => {
     wavesurferRef.current.playPause();

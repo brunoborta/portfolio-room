@@ -63,7 +63,7 @@ const ScreenHtml = ({
         onClick={stop}
         onWheel={stop}
       >
-        <Content $active={active} inert={active ? undefined : ""}>
+        <Content $active={active} inert={!active}>
           {children}
         </Content>
         {!active && (

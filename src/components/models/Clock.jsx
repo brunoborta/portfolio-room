@@ -1,30 +1,28 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 
+function clockHands() {
+  const now = new Date();
+  const hours = now.getHours() % 12; // Convert to 12-hour format
+  const minutes = now.getMinutes();
+
+  return {
+    hourRotation: (hours + minutes / 60) * (Math.PI / 6), // 30 degrees per hour
+    minuteRotation: minutes * (Math.PI / 30), // 6 degrees per minute
+  };
+}
+
 export function Clock(props) {
-  const [time, setTime] = useState({ hourRotation: 0, minuteRotation: 0 });
+  const [time, setTime] = useState(clockHands);
 
   const { nodes, materials } = useGLTF("/models/Clock.gltf");
   const blueMaterial = new THREE.MeshStandardMaterial({ color: 0x2d3671 });
-  const updateTime = useCallback(() => {
-    const now = new Date();
-    const hours = now.getHours() % 12; // Convert to 12-hour format
-    const minutes = now.getMinutes();
-
-    // Calculate the rotation for the hour and minute hands
-    const hourRotation = (hours + minutes / 60) * (Math.PI / 6); // 30 degrees per hour
-    const minuteRotation = minutes * (Math.PI / 30); // 6 degrees per minute
-
-    setTime({ hourRotation, minuteRotation });
-  }, []);
-
   useEffect(() => {
-    updateTime();
-    const interval = setInterval(updateTime, 60000);
+    const interval = setInterval(() => setTime(clockHands()), 60000);
 
     return () => clearInterval(interval);
-  }, [updateTime]);
+  }, []);
 
   return (
     <group {...props} dispose={null}>
