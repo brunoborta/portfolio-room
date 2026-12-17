@@ -41,6 +41,8 @@ export function Tree(props) {
           max: center.x + 1.5,
           step: 0.01,
         },
+        // Height above where it stands now; 0 keeps it on the floor.
+        y: { value: 0, min: -1, max: 1, step: 0.01 },
         z: {
           value: center.z,
           min: center.z - 1.5,
