@@ -5,7 +5,10 @@ export const SCREENSAVER_DELAY_MS = 30000;
 const PARENT = {
   os: "desk",
   text: "desk",
-  twoWorlds: "desk",
+  // Two Worlds starts at the Cristo, in the room; zooming on its monitor
+  // comes back to it.
+  twoWorlds: "room",
+  twoWorldsText: "twoWorlds",
   desk: "room",
   room: "room",
 };

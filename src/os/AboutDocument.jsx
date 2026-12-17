@@ -1,7 +1,7 @@
 import styled from "styled-components";
 import { developerJourney, twoWorlds } from "../content/about";
 import { useCameraView } from "../stores/cameraView";
-import { palette, pixelFont, PushButton } from "./retro";
+import { palette, pixelFont } from "./retro";
 
 // Two Worlds is read from further away, framed with the Cristo: bigger type.
 const Page = styled.article`
@@ -26,36 +26,21 @@ const Page = styled.article`
       400 ${({ $far }) => ($far ? 25 : 19)}px / 1.5 "Inter",
       sans-serif;
   }
-
-  footer {
-    margin-top: auto;
-    display: flex;
-    justify-content: flex-end;
-  }
 `;
 
 // The right monitor: the Developer Journey, and Two Worlds next to the
-// Cristo on the desk.
+// Cristo on the desk (read from afar, or zoomed in on the monitor).
 const AboutDocument = () => {
   const view = useCameraView((s) => s.view);
-  const setView = useCameraView((s) => s.setView);
-  const showTwoWorlds = view === "twoWorlds";
+  const showTwoWorlds = view === "twoWorlds" || view === "twoWorldsText";
   const { title, paragraphs } = showTwoWorlds ? twoWorlds : developerJourney;
 
   return (
-    <Page $far={showTwoWorlds}>
+    <Page $far={view === "twoWorlds"}>
       <h1>{title}</h1>
       {paragraphs.map((text) => (
         <p key={text}>{text}</p>
       ))}
-      {/* Two Worlds is reached from the Cristo, not from here. */}
-      {showTwoWorlds && (
-        <footer>
-          <PushButton type="button" onClick={() => setView("text")}>
-            ← Developer Journey
-          </PushButton>
-        </footer>
-      )}
     </Page>
   );
 };

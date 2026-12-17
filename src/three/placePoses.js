@@ -65,6 +65,7 @@ export function placePose(view, anchors, camera) {
     case "os":
       return leftScreen ? facing(leftScreen, camera) : null;
     case "text":
+    case "twoWorldsText":
       return rightScreen ? facing(rightScreen, camera) : null;
     case "desk": {
       if (!leftScreen || !rightScreen) return null;

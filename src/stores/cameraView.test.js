@@ -7,7 +7,13 @@ describe("parentOf", () => {
   it("goes from a monitor up to the desk", () => {
     expect(parentOf("os")).toBe("desk");
     expect(parentOf("text")).toBe("desk");
-    expect(parentOf("twoWorlds")).toBe("desk");
+  });
+
+  // Two Worlds starts at the Cristo, in the room; its zoom on the monitor
+  // comes back to the Cristo.
+  it("goes from the Cristo back to the room, and from its zoom to the Cristo", () => {
+    expect(parentOf("twoWorlds")).toBe("room");
+    expect(parentOf("twoWorldsText")).toBe("twoWorlds");
   });
 
   it("goes from the desk up to the room, and stays there", () => {

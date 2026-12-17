@@ -70,6 +70,12 @@ describe("placePose", () => {
     expect(target.x).toBeLessThan(10 + 2);
   });
 
+  it("zooms from the Cristo onto the right screen, as the text does", () => {
+    const zoom = placePose("twoWorldsText", anchors, camera);
+    const text = placePose("text", anchors, camera);
+    expect(zoom.position.distanceTo(text.position)).toBeCloseTo(0, 6);
+  });
+
   it("returns fresh vectors the caller may tween", () => {
     const a = placePose("os", anchors, camera);
     const b = placePose("os", anchors, camera);

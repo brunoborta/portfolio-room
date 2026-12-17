@@ -38,4 +38,11 @@ describe("Navigation", () => {
     const other = screen.getByRole("button", { name: "Room" });
     expect(other.getAttribute("aria-current")).toBeNull();
   });
+
+  it("keeps Two Worlds marked while zoomed on its monitor", () => {
+    render(<Navigation />);
+    act(() => useCameraView.getState().setView("twoWorldsText"));
+    const current = screen.getByRole("button", { name: "Two Worlds" });
+    expect(current.getAttribute("aria-current")).toBe("true");
+  });
 });

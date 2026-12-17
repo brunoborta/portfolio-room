@@ -14,6 +14,14 @@ const WIDTH_PX = 1024;
 // The two desk monitors. The screensaver plays the matrix video on both;
 // once the visitor has been to the desk, the left one runs BortaOS and the
 // right one shows the about document.
+// Where clicking the right screen zooms: nowhere from the room, onto Two
+// Worlds from the Cristo, onto the text from the desk.
+function rightScreenZoom(view, setView) {
+  if (view === "room") return undefined;
+  const zoom = view === "twoWorlds" ? "twoWorldsText" : "text";
+  return () => setView(zoom);
+}
+
 export default function Screens({ nodes }) {
   const view = useCameraView((s) => s.view);
   const setView = useCameraView((s) => s.setView);
@@ -72,9 +80,9 @@ export default function Screens({ nodes }) {
           <ScreenHtml
             plane={right}
             widthPx={WIDTH_PX}
-            active={view === "text" || view === "twoWorlds"}
+            active={view === "text" || view === "twoWorldsText"}
             label="Read about Bruno"
-            onActivate={view === "room" ? undefined : () => setView("text")}
+            onActivate={rightScreenZoom(view, setView)}
           >
             <AboutDocument />
           </ScreenHtml>

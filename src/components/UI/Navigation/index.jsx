@@ -15,11 +15,15 @@ const PLACES = [
   { view: "twoWorlds", label: "Two Worlds" },
 ];
 
+// Zooms that belong to a place keep its dot marked.
+const DOT_OF = { twoWorldsText: "twoWorlds" };
+
 const Navigation = () => {
   const containerRef = useRef();
   const { introCompleted } = useIntro();
   const view = useCameraView((s) => s.view);
   const setView = useCameraView((s) => s.setView);
+  const current = DOT_OF[view] ?? view;
 
   // Slide in after the intro, a beat after the theme toggle.
   useGSAP(
@@ -40,8 +44,8 @@ const Navigation = () => {
         <NavigationDot
           key={place.view}
           type="button"
-          $isActive={view === place.view}
-          aria-current={view === place.view ? "true" : undefined}
+          $isActive={current === place.view}
+          aria-current={current === place.view ? "true" : undefined}
           aria-label={place.label}
           title={place.label}
           onClick={() => setView(place.view)}
