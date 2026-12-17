@@ -1,7 +1,9 @@
 import { create } from "zustand";
 
-// The story's chapters that open as a card in the page. The others are told
-// by places the camera goes to (the monitors, the Cristo).
+// The story's chapters told in a card in the page. The first opens when the
+// room appears and then tucks into a side tab; the others are told by places
+// the camera goes to (the monitors, the Cristo). The text is a placeholder
+// from the old scroll until Bruno writes the new one.
 export const CHAPTERS = {
   1: {
     title: "My Work Vault",
@@ -15,6 +17,8 @@ export const CHAPTERS = {
 
 export const useChapter = create((set) => ({
   open: null,
-  openChapter: (chapter) => set({ open: chapter }),
+  // Whether the card has been shown, so the side tab can bring it back.
+  seen: false,
+  openChapter: (chapter) => set({ open: chapter, seen: true }),
   close: () => set({ open: null }),
 }));

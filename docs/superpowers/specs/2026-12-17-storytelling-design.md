@@ -25,8 +25,14 @@ must come out of exploring, not out of a text to read top to bottom.
 - Chapters that need more text than a monitor holds use floating panels in
   the page, like the old scroll's cards.
 - A number goes only on objects that show something when clicked (Bruno).
-  The chair opens chapter 1 as a card and no longer spins; each monitor
-  takes the camera straight to its own screen (2 the text, 4 BortaOS).
+- Revised by Bruno: the intro text (chapter 1) is a card that opens when the
+  room appears and tucks into a side tab; its copy is a placeholder until he
+  rewrites it (the "Bruno Borta / Welcome" page text will change too). The
+  chair stays a playful spin with an empty ring.
+- The developer journey (2) is the ring on the left monitor: it goes to the
+  desk view, where the right monitor shows the text. The right monitor has
+  no ring and isn't clickable from the room; from the desk view it still
+  zooms in. Its Two Worlds button is gone: Two Worlds is the Cristo's.
 
 ## Desktop: the cursor
 

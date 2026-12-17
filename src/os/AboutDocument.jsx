@@ -48,17 +48,14 @@ const AboutDocument = () => {
       {paragraphs.map((text) => (
         <p key={text}>{text}</p>
       ))}
-      <footer>
-        {showTwoWorlds ? (
+      {/* Two Worlds is reached from the Cristo, not from here. */}
+      {showTwoWorlds && (
+        <footer>
           <PushButton type="button" onClick={() => setView("text")}>
             ← Developer Journey
           </PushButton>
-        ) : (
-          <PushButton type="button" onClick={() => setView("twoWorlds")}>
-            Two Worlds →
-          </PushButton>
-        )}
-      </footer>
+        </footer>
+      )}
     </Page>
   );
 };

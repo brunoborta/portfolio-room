@@ -2,13 +2,23 @@ import { useEffect } from "react";
 import { keyframes, styled } from "styled-components";
 import { CHAPTERS, useChapter } from "./chapters";
 import { useCameraView } from "../stores/cameraView";
+import { useIntro } from "../hooks/useIntro";
 
 // The open chapter's text, floating over the room like the old scroll's
-// cards. Closes from its button, with Escape, or when the camera leaves.
+// cards. The first chapter opens when the room appears; closing it (its
+// button, Escape, or the camera leaving) tucks it into a tab at the side,
+// which opens it again.
 export default function ChapterCard() {
   const open = useChapter((s) => s.open);
+  const seen = useChapter((s) => s.seen);
   const close = useChapter((s) => s.close);
+  const openChapter = useChapter((s) => s.openChapter);
+  const introCompleted = useIntro((s) => s.introCompleted);
   const chapter = CHAPTERS[open];
+
+  useEffect(() => {
+    if (introCompleted && !useChapter.getState().seen) openChapter(1);
+  }, [introCompleted, openChapter]);
 
   useEffect(() => {
     if (!chapter) return;
@@ -23,7 +33,18 @@ export default function ChapterCard() {
     };
   }, [chapter, close]);
 
-  if (!chapter) return null;
+  if (!chapter) {
+    if (!seen) return null;
+    return (
+      <Tab
+        type="button"
+        aria-label={CHAPTERS[1].title}
+        onClick={() => openChapter(1)}
+      >
+        1
+      </Tab>
+    );
+  }
   return (
     <Card role="dialog" aria-labelledby="chapter-title" key={open}>
       <Number aria-hidden="true">{open}</Number>
@@ -108,5 +129,31 @@ const Close = styled.button`
   &:hover,
   &:focus-visible {
     background-color: var(--color-surface);
+  }
+`;
+
+const Tab = styled.button`
+  position: fixed;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+  z-index: 40;
+  width: 2.5rem;
+  height: 4rem;
+  border: 1px solid var(--color-border);
+  border-left: none;
+  border-radius: 0 1rem 1rem 0;
+  background-color: var(--color-card);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  color: var(--color-text);
+  font-weight: 700;
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: width 0.2s ease;
+
+  &:hover,
+  &:focus-visible {
+    width: 3rem;
   }
 `;

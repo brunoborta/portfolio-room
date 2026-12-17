@@ -35,10 +35,10 @@ export default function Screens({ nodes }) {
     [nodes]
   );
 
-  // The story's chapters: the right monitor tells the developer journey
-  // (2), the left one holds BortaOS and the contact (4). From the room each
-  // takes the camera straight to its own screen.
-  const goTo = (view, chapter) => roomClick(() => setView(view), chapter);
+  // From the room only the left monitor is clickable: chapter 2, the
+  // developer journey, which the desk view shows on the right monitor. From
+  // the desk each screen zooms in: the left to BortaOS, the right to the text.
+  const goToDesk = roomClick(() => setView("desk"), 2);
 
   return (
     <>
@@ -48,7 +48,7 @@ export default function Screens({ nodes }) {
         castShadow
         geometry={nodes.Cube002_16.geometry}
         material={material}
-        {...goTo("os", 4)}
+        {...goToDesk}
       />
       <mesh
         name="Cube002_17"
@@ -56,7 +56,6 @@ export default function Screens({ nodes }) {
         castShadow
         geometry={nodes.Cube002_17.geometry}
         material={material}
-        {...goTo("text", 2)}
       />
 
       {!screensaver && (
@@ -66,7 +65,7 @@ export default function Screens({ nodes }) {
             widthPx={WIDTH_PX}
             active={view === "os"}
             label="Use BortaOS"
-            onActivate={() => setView("os")}
+            onActivate={() => setView(view === "room" ? "desk" : "os")}
           >
             <Desktop />
           </ScreenHtml>
@@ -75,7 +74,7 @@ export default function Screens({ nodes }) {
             widthPx={WIDTH_PX}
             active={view === "text" || view === "twoWorlds"}
             label="Read about Bruno"
-            onActivate={() => setView("text")}
+            onActivate={view === "room" ? undefined : () => setView("text")}
           >
             <AboutDocument />
           </ScreenHtml>

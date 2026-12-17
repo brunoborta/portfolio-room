@@ -43,4 +43,14 @@ describe("ScreenHtml", () => {
     const content = screen.getByText("inside").parentElement;
     expect(content.hasAttribute("inert")).toBe(false);
   });
+
+  // The right monitor can't be clicked from the room: no glass to click.
+  it("has nothing to click when it can't be activated", () => {
+    render(
+      <ScreenHtml plane={plane} widthPx={400} active={false} label="Use screen">
+        <p>inside</p>
+      </ScreenHtml>
+    );
+    expect(screen.queryByRole("button", { name: "Use screen" })).toBeNull();
+  });
 });

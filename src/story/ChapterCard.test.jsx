@@ -9,49 +9,56 @@ import {
 import ChapterCard from "./ChapterCard";
 import { useChapter } from "./chapters";
 import { useCameraView } from "../stores/cameraView";
+import { useIntro } from "../hooks/useIntro";
 
-const open = () => useChapter.getState().open;
+const card = () => screen.queryByRole("dialog");
+const tab = () => screen.queryByRole("button", { name: "My Work Vault" });
+const start = () => act(() => useIntro.setState({ introCompleted: true }));
 
 beforeEach(() => {
   act(() => {
     useCameraView.getState().setView("room");
-    useChapter.getState().close();
+    useIntro.setState({ introCompleted: false });
+    useChapter.setState({ open: null, seen: false });
   });
 });
 afterEach(cleanup);
 
 describe("ChapterCard", () => {
-  it("shows nothing until a chapter is opened", () => {
+  it("waits for the intro", () => {
     render(<ChapterCard />);
-    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(card()).toBeNull();
+    expect(tab()).toBeNull();
   });
 
-  it("tells chapter 1, the work vault, when the chair is clicked", () => {
+  it("opens the first chapter once the room is shown", () => {
     render(<ChapterCard />);
-    act(() => useChapter.getState().openChapter(1));
-    const card = screen.getByRole("dialog", { name: "My Work Vault" });
-    expect(card.textContent).toMatch(/Pull up a chair/);
+    start();
+    expect(card().textContent).toMatch(/My Work Vault/);
   });
 
-  it("closes from its button", () => {
+  it("tucks into a side tab when closed, and opens again from it", () => {
     render(<ChapterCard />);
-    act(() => useChapter.getState().openChapter(1));
+    start();
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
-    expect(open()).toBeNull();
+    expect(card()).toBeNull();
+    fireEvent.click(tab());
+    expect(card()).toBeTruthy();
   });
 
-  it("closes with Escape", () => {
+  it("tucks away with Escape", () => {
     render(<ChapterCard />);
-    act(() => useChapter.getState().openChapter(1));
+    start();
     fireEvent.keyDown(window, { key: "Escape" });
-    expect(open()).toBeNull();
+    expect(card()).toBeNull();
+    expect(tab()).toBeTruthy();
   });
 
-  // Going to another place leaves the chapter behind.
-  it("closes when the camera goes somewhere else", () => {
+  it("tucks away when the camera goes somewhere else", () => {
     render(<ChapterCard />);
-    act(() => useChapter.getState().openChapter(1));
+    start();
     act(() => useCameraView.getState().setView("desk"));
-    expect(open()).toBeNull();
+    expect(card()).toBeNull();
+    expect(tab()).toBeTruthy();
   });
 });

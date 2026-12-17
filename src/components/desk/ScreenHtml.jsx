@@ -33,7 +33,8 @@ const Glass = styled.button`
 const stop = (event) => event.stopPropagation();
 
 // DOM content laid flat on a screen quad. Until the screen is `active` a
-// sheet of glass covers it: clicking the glass calls `onActivate`.
+// sheet of glass covers it: clicking the glass calls `onActivate`. Without
+// `onActivate` there is no glass, and clicks pass through to the room.
 const ScreenHtml = ({
   plane,
   widthPx,
@@ -66,7 +67,7 @@ const ScreenHtml = ({
         <Content $active={active} inert={!active}>
           {children}
         </Content>
-        {!active && (
+        {!active && onActivate && (
           <Glass
             type="button"
             aria-label={label}
