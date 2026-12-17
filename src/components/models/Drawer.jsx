@@ -9,9 +9,9 @@ export function Drawer(props) {
   const { positionX, positionY, positionZ } = useControls({
     Drawer: folder(
       {
-        positionX: { value: -5.034, min: -10, max: 100, step: 0.001 },
+        positionX: { value: -4.974, min: -10, max: 100, step: 0.001 },
         positionY: { value: 2.486, min: -10, max: 100, step: 0.001 },
-        positionZ: { value: 1.435, min: 0, max: 100, step: 0.001 },
+        positionZ: { value: 1.617, min: 0, max: 100, step: 0.001 },
       },
       { collapsed: true }
     ),
@@ -22,7 +22,9 @@ export function Drawer(props) {
         name="drawer"
         position={[positionX, positionY, positionZ]}
         rotation={[0, Math.PI / 4, 0]}
-        scale={0.671}
+        // Wider and deeper than modelled, so the small lamp fits beside the
+        // air purifier; it can't grow taller under the desk's top.
+        scale={[0.778, 0.671, 0.919]}
       >
         <mesh
           name="Cube011"

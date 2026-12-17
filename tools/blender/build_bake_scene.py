@@ -40,6 +40,13 @@ FOAM_WALL = 4.724
 # so it doesn't hug them.
 LAMP_X, LAMP_Z = -0.345, -3.969
 SHADE_BOTTOM, SHADE_TOP = 5.0, 5.9
+# A table lamp of the same style stands on the drawer behind the air
+# purifier (the drawer grew to make room, see Drawer.jsx), its shade above
+# the purifier's top so it lights it at night. It stays left of the desk's
+# top, which overhangs the drawer's right side.
+DRAWER_TOP = 2.82
+SMALL_LAMP_X, SMALL_LAMP_Z = -5.452, 1.407
+SMALL_SHADE_BOTTOM, SMALL_SHADE_TOP = 3.5, 3.85
 
 # The holiday tree takes the bike's spot (measured bike center: 2.95, -0.33),
 # a little closer to the foam wall, and stays below the foam panels
@@ -62,8 +69,9 @@ SCONCE_REACH = 0.45  # how far the arm holds the shade off the wall
 GRAMOPHONE = os.path.join(SOURCES_DIR, "gramophone.glb")
 GRAMOPHONE_SCALE = 0.78  # keeps the record 0.71 across, as it was
 # In the source the horn opens toward -y and the crank sticks out at +x;
-# turned by -45 degrees, the horn faces out of the foam wall.
-GRAMOPHONE_YAW = -math.pi / 4
+# turned by -135 degrees, still square to the wall, the crank faces the open
+# room (so the camera sees it turn) and the horn opens toward the lamp.
+GRAMOPHONE_YAW = -3 * math.pi / 4
 # Source materials -> the names the app colors.
 GRAMOPHONE_MATERIALS = {
     "Wood.001": "Earth",
@@ -82,6 +90,8 @@ PLAYER_PARTS = {
     "White.002": ("PlayerLabel", "#E7E7E7"),
 }
 CRANK_PARTS = {"Silver": "PlayerCrankArm", "Earth": "PlayerCrankHandle"}
+# The source's crank is too small to see turning from the room's camera.
+CRANK_SCALE = 1.6
 STAND_SIDE = 1.35  # a little wider than the case (1.29)
 STAND_TOP_Y = 2.78  # the old stand's height
 STAND_ALONG = -0.32  # along the foam wall from where it meets x + z = 0
@@ -177,54 +187,65 @@ def join(objects, name):
     return joined
 
 
+def add_lamp(prefix, x, z, floor, base, pole_radius, shade, shade_radii, metal, cloth):
+    """A lamp standing on `floor` at three.js (x, z): a disc base of
+    (radius, height), a pole and an open drum shade between shade = (bottom,
+    top) heights, so light leaves through its top and bottom too."""
+    base_radius, base_height = base
+    shade_bottom, shade_top = shade
+    add_mesh_object(
+        "Lamp",
+        f"{prefix}Base",
+        bpy.ops.mesh.primitive_cylinder_add,
+        metal,
+        vertices=32,
+        radius=base_radius,
+        depth=base_height,
+        location=three_to_blender(x, floor + base_height / 2, z),
+    )
+    pole_bottom = floor + base_height
+    pole_height = shade_bottom + (shade_top - shade_bottom) * 0.4 - pole_bottom
+    add_mesh_object(
+        "Lamp",
+        f"{prefix}Pole",
+        bpy.ops.mesh.primitive_cylinder_add,
+        metal,
+        vertices=12,
+        radius=pole_radius,
+        depth=pole_height,
+        location=three_to_blender(x, pole_bottom + pole_height / 2, z),
+    )
+    shade_obj = add_mesh_object(
+        "Lamp",
+        f"{prefix}Shade",
+        bpy.ops.mesh.primitive_cone_add,
+        cloth,
+        vertices=40,
+        radius1=shade_radii[0],
+        radius2=shade_radii[1],
+        depth=shade_top - shade_bottom,
+        end_fill_type="NOTHING",
+        location=three_to_blender(x, (shade_bottom + shade_top) / 2, z),
+    )
+    solidify = shade_obj.modifiers.new("thickness", "SOLIDIFY")
+    solidify.thickness = shade_radii[0] * 0.04
+    bpy.context.view_layer.objects.active = shade_obj
+    bpy.ops.object.modifier_apply(modifier=solidify.name)
+
+
 def build_lamp():
     model_collection("Lamp")
 
     metal = material(prefixed("Lamp", "Lamp Metal"), "#2B2B33", 0.4, 0.6)
     shade = material(prefixed("Lamp", "Lamp Shade"), "#F3E6D0", 0.9)
-
-    pole_bottom = FLOOR_Y + 0.08
-    add_mesh_object(
-        "Lamp",
-        "LampBase",
-        bpy.ops.mesh.primitive_cylinder_add,
-        metal,
-        vertices=32,
-        radius=0.34,
-        depth=0.08,
-        location=three_to_blender(LAMP_X, FLOOR_Y + 0.04, LAMP_Z),
+    add_lamp(
+        "Lamp", LAMP_X, LAMP_Z, FLOOR_Y, (0.34, 0.08), 0.035,
+        (SHADE_BOTTOM, SHADE_TOP), (0.52, 0.4), metal, shade,
     )
-    pole_height = SHADE_BOTTOM + 0.35 - pole_bottom
-    add_mesh_object(
-        "Lamp",
-        "LampPole",
-        bpy.ops.mesh.primitive_cylinder_add,
-        metal,
-        vertices=12,
-        radius=0.035,
-        depth=pole_height,
-        location=three_to_blender(LAMP_X, pole_bottom + pole_height / 2, LAMP_Z),
+    add_lamp(
+        "SmallLamp", SMALL_LAMP_X, SMALL_LAMP_Z, DRAWER_TOP, (0.15, 0.04), 0.018,
+        (SMALL_SHADE_BOTTOM, SMALL_SHADE_TOP), (0.26, 0.19), metal, shade,
     )
-    # An open drum shade: a truncated cone without caps, so light leaves
-    # through the top and the bottom as well as through the fabric.
-    shade_obj = add_mesh_object(
-        "Lamp",
-        "LampShade",
-        bpy.ops.mesh.primitive_cone_add,
-        shade,
-        vertices=40,
-        radius1=0.52,
-        radius2=0.4,
-        depth=SHADE_TOP - SHADE_BOTTOM,
-        end_fill_type="NOTHING",
-        location=three_to_blender(
-            LAMP_X, (SHADE_BOTTOM + SHADE_TOP) / 2, LAMP_Z
-        ),
-    )
-    solidify = shade_obj.modifiers.new("thickness", "SOLIDIFY")
-    solidify.thickness = 0.02
-    bpy.context.view_layer.objects.active = shade_obj
-    bpy.ops.object.modifier_apply(modifier=solidify.name)
     end_model_collection()
     print(f"LAMP at three ({LAMP_X:.3f}, {FLOOR_Y:.3f}, {LAMP_Z:.3f})")
 
@@ -514,7 +535,7 @@ def build_player():
         obj.data.transform(Matrix.Translation(-pivot))
         obj.matrix_world = place
     for obj in crank.values():
-        obj.data.transform(Matrix.Translation(-axle))
+        obj.data.transform(Matrix.Scale(CRANK_SCALE, 4) @ Matrix.Translation(-axle))
         obj.matrix_world = place @ Matrix.Translation(axle - pivot)
 
     # The stand: a square top on four legs, closed boxes all round.
@@ -576,20 +597,28 @@ def build_lights():
     )
     night.objects.link(bulb_obj)
 
-    # The sconce's bulb, aimed at the air purifier on the drawer below
-    # (measured center, three.js: -5.0, 3.27, 1.5), strong enough to reach it
-    # from 4.8 away; the clock, much closer, sits in the cone's soft edge so
-    # it doesn't blow out. A near-white warm keeps the purifier white.
+    small = bpy.data.lights.new("Small Lamp Bulb", "POINT")
+    small.color = hex_rgb("#FFC98A")
+    small.energy = 50
+    small.shadow_soft_size = 0.05
+    small_obj = bpy.data.objects.new("Small Lamp Bulb", small)
+    small_obj.location = three_to_blender(
+        SMALL_LAMP_X, (SMALL_SHADE_BOTTOM + SMALL_SHADE_TOP) / 2, SMALL_LAMP_Z
+    )
+    night.objects.link(small_obj)
+
+    # The sconce's bulb, aimed at the clock below it (center, three.js:
+    # -5.563, 7.177, 0.288): only the clock, the purifier has its own lamp.
     spot = bpy.data.lights.new("Sconce Spot", "SPOT")
     spot.color = hex_rgb("#FFE0B5")
-    spot.energy = 700
-    spot.spot_size = math.radians(90)
+    spot.energy = 60
+    spot.spot_size = math.radians(70)
     spot.spot_blend = 0.6
     spot.shadow_soft_size = 0.05
     spot_obj = bpy.data.objects.new("Sconce Spot", spot)
     spot_obj.location = off_wall(SCONCE_REACH, SCONCE_WALL[1] - 0.3)
     # Blender spots shine along their -Z.
-    aim = Vector(three_to_blender(-5.0, 3.27, 1.5)) - spot_obj.location
+    aim = Vector(three_to_blender(-5.563, 7.177, 0.288)) - spot_obj.location
     spot_obj.rotation_euler = aim.to_track_quat("-Z", "Y").to_euler()
     night.objects.link(spot_obj)
 

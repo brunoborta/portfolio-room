@@ -35,7 +35,7 @@ export const MATERIAL_COLORS = {
 
   // Chair
   "Chair feet": "#353535",
-  Material: "#2D3671", // the curtains' blue
+  Material: "#4A5CC8", // a brighter take on the curtains' blue
 
   // Clock, drawer, trash
   White: "#FFFFFF",
