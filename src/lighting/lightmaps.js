@@ -25,22 +25,17 @@ export const nightMix = { value: 0 };
 
 let running = null;
 
-// Moves the whole room between its day and night bakes. Toward night the
-// lamps stutter on, like the desk lights used to.
+// Moves the whole room between its day and night bakes. All the night
+// lights share one bake, so they come on together: a stutter here would
+// make the moon flicker too.
 export function nightTimeline(toNight) {
   running?.kill();
   const timeline = gsap.timeline();
-  if (toNight) {
-    timeline
-      .set(nightMix, { value: 0 })
-      .to(nightMix, { value: 0.3, duration: 0.1 })
-      .to(nightMix, { value: 0, duration: 0.1 })
-      .to(nightMix, { value: 0.7, duration: 0.15 })
-      .to(nightMix, { value: 0.2, duration: 0.08 })
-      .to(nightMix, { value: 1, duration: 0.3, ease: "power2.out" });
-  } else {
-    timeline.to(nightMix, { value: 0, duration: 0.5, ease: "power2.inOut" });
-  }
+  timeline.to(nightMix, {
+    value: toNight ? 1 : 0,
+    duration: 0.5,
+    ease: "power2.inOut",
+  });
   running = timeline;
   return timeline;
 }
