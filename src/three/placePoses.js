@@ -15,6 +15,7 @@ function worldPlane(mesh) {
   return {
     center: plane.center.clone().applyMatrix4(matrix),
     normal: plane.normal.clone().transformDirection(matrix),
+    up: plane.up.clone().transformDirection(matrix),
     width: plane.width * scale.x,
     height: plane.height * scale.y,
   };
@@ -43,13 +44,15 @@ function boxCorners(object) {
   return points;
 }
 
+// Square in front of a screen, tilted with it so it reads straight.
 function facing(mesh, camera) {
-  const { center, normal, width, height } = worldPlane(mesh);
-  return facingPose(center, normal, height, {
+  const { center, normal, width, height, up } = worldPlane(mesh);
+  const pose = facingPose(center, normal, height, {
     fov: camera.fov,
     aspect: camera.aspect,
     width,
   });
+  return { ...pose, up };
 }
 
 // Camera pose for a named place, or null for "room" (the CameraRig keeps a
@@ -65,22 +68,24 @@ export function placePose(view, anchors, camera) {
       return rightScreen ? facing(rightScreen, camera) : null;
     case "desk": {
       if (!leftScreen || !rightScreen) return null;
-      const towardCamera = worldPlane(leftScreen)
-        .normal.add(worldPlane(rightScreen).normal)
-        .normalize();
+      const left = worldPlane(leftScreen);
+      const right = worldPlane(rightScreen);
+      const towardCamera = left.normal.add(right.normal).normalize();
+      // Halfway between the two screens' tilts.
+      const up = left.up.add(right.up).normalize();
       return framePoints(
         [...screenCorners(leftScreen), ...screenCorners(rightScreen)],
         towardCamera,
-        lens
+        { ...lens, up }
       );
     }
     case "twoWorlds": {
       if (!rightScreen || !cristo) return null;
-      const towardCamera = worldPlane(rightScreen).normal;
+      const { normal, up } = worldPlane(rightScreen);
       return framePoints(
         [...screenCorners(rightScreen), ...boxCorners(cristo)],
-        towardCamera,
-        lens
+        normal,
+        { ...lens, up }
       );
     }
     default:

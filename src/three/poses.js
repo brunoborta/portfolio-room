@@ -22,14 +22,20 @@ export function facingPose(
 }
 
 // Camera pose that keeps every point in view, seen from `fromDir` (the
-// direction from the points toward the camera). Points are measured along
-// the camera's own right/up axes, so wide flat things fit snugly.
-export function framePoints(points, fromDir, { fov, aspect, margin = 1.15 }) {
+// direction from the points toward the camera), with the camera's up toward
+// `up` (world up by default). Points are measured along the camera's own
+// right/up axes, so wide flat things fit snugly.
+export function framePoints(
+  points,
+  fromDir,
+  { fov, aspect, margin = 1.15, up: upHint = null }
+) {
   const center = points
     .reduce((sum, p) => sum.add(p), new Vector3())
     .divideScalar(points.length);
   const back = new Vector3().copy(fromDir).normalize();
-  const worldUp = Math.abs(back.y) > 0.99 ? new Vector3(0, 0, 1) : UP;
+  const worldUp =
+    upHint ?? (Math.abs(back.y) > 0.99 ? new Vector3(0, 0, 1) : UP);
   const right = new Vector3().crossVectors(worldUp, back).normalize();
   const up = new Vector3().crossVectors(back, right);
 
@@ -53,6 +59,7 @@ export function framePoints(points, fromDir, { fov, aspect, margin = 1.15 }) {
   return {
     position: center.clone().addScaledVector(back, distance),
     target: center,
+    up,
   };
 }
 

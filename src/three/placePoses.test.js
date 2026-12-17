@@ -76,4 +76,37 @@ describe("placePose", () => {
     expect(a.position).not.toBe(b.position);
     expect(a.position).toBeInstanceOf(Vector3);
   });
+
+  it("keeps the camera upright in front of a level screen", () => {
+    const { up } = placePose("os", anchors, camera);
+    expect(up.x).toBeCloseTo(0, 6);
+    expect(up.y).toBeCloseTo(1, 6);
+  });
+
+  // The monitors on the desk lean a little in their own plane: the camera
+  // tilts with them, so the person sees the screen straight.
+  describe("with the screens rolled in their own plane", () => {
+    const roll = 0.08;
+    const rolled = makeScene();
+    rolled.leftScreen.rotation.z = roll;
+    rolled.rightScreen.rotation.z = -roll;
+    rolled.leftScreen.parent.updateMatrixWorld(true);
+    const tilt = (up) => Math.atan2(-up.x, up.y);
+
+    it("tilts with the left screen for the OS", () => {
+      expect(tilt(placePose("os", rolled, camera).up)).toBeCloseTo(roll, 6);
+    });
+
+    it("tilts with the right screen for the text and the Two Worlds", () => {
+      expect(tilt(placePose("text", rolled, camera).up)).toBeCloseTo(-roll, 6);
+      expect(tilt(placePose("twoWorlds", rolled, camera).up)).toBeCloseTo(
+        -roll,
+        6
+      );
+    });
+
+    it("splits the difference for the desk", () => {
+      expect(tilt(placePose("desk", rolled, camera).up)).toBeCloseTo(0, 6);
+    });
+  });
 });

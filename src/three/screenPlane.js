@@ -19,12 +19,22 @@ export function planeFromQuad(geometry) {
   const top = byHeight.slice(2);
   const width = bottomA.distanceTo(bottomB);
   const height = Math.min(...top.map((p) => bottomA.distanceTo(p)));
+  // From the bottom edge's middle to the top edge's, square to the normal:
+  // the screen's own up, which leans with the monitor.
+  const up = top[0]
+    .clone()
+    .add(top[1])
+    .sub(bottomA)
+    .sub(bottomB)
+    .projectOnPlane(normal)
+    .normalize();
 
   return {
     center,
     normal,
     width,
     height,
+    up,
     yaw: Math.atan2(normal.x, normal.z),
   };
 }

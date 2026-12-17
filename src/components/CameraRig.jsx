@@ -9,6 +9,7 @@ import { placePose } from "../three/placePoses";
 
 const ROOM_POSITION = new Vector3(0.5, 9, 18);
 const ROOM_TARGET = new Vector3(-0.5, 3, -2.5);
+const ROOM_UP = new Vector3(0, 1, 0);
 const TWEEN = { duration: 1.2, ease: "power2.inOut" };
 
 // The only writer of the camera. "room" is a fixed pose; every other place
@@ -20,6 +21,8 @@ export default function CameraRig() {
   // A resize changes the lens aspect, so the pose is refit.
   const { width, height } = useThree((s) => s.size);
   const target = useRef(ROOM_TARGET.clone());
+  // The monitors lean a little; their poses tilt the camera with them.
+  const up = useRef(ROOM_UP.clone());
   const followRoom = useRef(true);
 
   useEffect(() => {
@@ -33,6 +36,7 @@ export default function CameraRig() {
     followRoom.current = false;
     const fromPosition = camera.position.clone();
     const fromTarget = target.current.clone();
+    const fromUp = up.current.clone();
     const progress = { t: 0 };
 
     const tween = gsap.to(progress, {
@@ -41,8 +45,10 @@ export default function CameraRig() {
       onUpdate: () => {
         const toPosition = toRoom ? ROOM_POSITION : pose.position;
         const toTarget = toRoom ? ROOM_TARGET : pose.target;
+        const toUp = toRoom ? ROOM_UP : pose.up;
         camera.position.lerpVectors(fromPosition, toPosition, progress.t);
         target.current.lerpVectors(fromTarget, toTarget, progress.t);
+        up.current.lerpVectors(fromUp, toUp, progress.t).normalize();
       },
       onComplete: () => {
         followRoom.current = toRoom;
@@ -58,7 +64,9 @@ export default function CameraRig() {
     if (followRoom.current) {
       camera.position.copy(ROOM_POSITION);
       target.current.copy(ROOM_TARGET);
+      up.current.copy(ROOM_UP);
     }
+    camera.up.copy(up.current);
     camera.lookAt(target.current);
   });
 
