@@ -20,7 +20,7 @@ MODELS = {
     "Clock": 256,
     "Bike": 512,
     "Drawer": 256,
-    "Purifier": 256,
+    "Purifier": 512,  # the lid's grille unwraps into hundreds of islands
     "Trash": 256,
     "Player": 512,
     "Lamp": 256,
