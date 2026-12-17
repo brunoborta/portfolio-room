@@ -11,6 +11,7 @@ import { Trash } from "./models/Trash";
 import { Player } from "./models/Player";
 import { Lamp } from "./models/Lamp";
 import { Tree } from "./models/Tree";
+import { Sconce } from "./models/Sconce";
 import { SEASON } from "../lighting/season";
 import { useFrame } from "@react-three/fiber";
 
@@ -70,6 +71,7 @@ function Apartment() {
       <Trash />
       <Player />
       <Lamp />
+      <Sconce />
     </group>
   );
 }

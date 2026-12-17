@@ -67,6 +67,10 @@ export const MATERIAL_COLORS = {
   "Lamp Metal": "#2B2B33",
   "Lamp Shade": "#F3E6D0",
 
+  // Wall sconce above the clock
+  "Sconce Metal": "#2B2B33",
+  "Sconce Bulb": "#FFE2B0",
+
   // Christmas tree (1 Dec to 15 Jan, src/lighting/season.js)
   "Tree Branches": "#2F5D50",
   "Tree Trunk": "#6B4A3A",
@@ -82,6 +86,7 @@ const MATERIAL_GLOW = {
   Light: "#FBFF4D",
   "Lamp Shade": "#FFC98A",
   "Tree Bulbs": "#FFD9A0",
+  "Sconce Bulb": "#FFC98A",
 };
 
 export function materialColor(name, isLight) {

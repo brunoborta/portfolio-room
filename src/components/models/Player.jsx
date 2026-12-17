@@ -47,7 +47,7 @@ export function Player(props) {
       <group
         name="Vert003"
         ref={crankRef}
-        position={[-0.113, 3.049, -3.113]}
+        position={[1.487, 3.049, -1.513]}
         rotation={[rotationX, rotationY, rotationZ]}
       >
         <mesh
@@ -63,7 +63,7 @@ export function Player(props) {
       </group>
       <group
         name="desk"
-        position={[-0.461, 3.611, -3.691]}
+        position={[1.139, 3.611, -2.091]}
         rotation={[-0.001, -0.075, -0.001]}
         scale={[0.826, 0.98, 0.826]}
       >

@@ -22,12 +22,13 @@ export function Clock(props) {
   const { nodes, materials: gltfMaterials } = useGLTF("/models/Clock.gltf");
   const materials = useLightmappedMaterials("Clock", gltfMaterials);
   // The hands follow the visitor's time, so their light can't be baked (the
-  // bake leaves them out); they dim at night instead.
+  // bake leaves them out). At night the sconce above lights the clock, so
+  // they only dim a little.
   const handMaterial = useMemo(
     () =>
       shadeByNight(
         new MeshBasicMaterial({ color: materialColor("Clock Hand", true) }),
-        0.12
+        0.6
       ),
     []
   );

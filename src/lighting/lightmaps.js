@@ -15,6 +15,7 @@ export const MODELS = [
   "Player",
   "Lamp",
   "Tree",
+  "Sconce",
 ];
 
 // The bake divides light by this before storing it in 8 bits so lamp

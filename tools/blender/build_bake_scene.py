@@ -33,10 +33,9 @@ from common import (  # noqa: E402
 # Measured from Room.gltf (three.js coordinates): the floor, the window wall
 # at x + z = -5.413 and the foam wall at x - z = 4.724.
 FLOOR_Y = 1.12
-# The lamp stands by the foam wall between the record player and the bike,
-# where nothing hides it (measured: 0.62 from the wall, 0.60 from the record
-# player, 0.87 from the bike).
-LAMP_X, LAMP_Z = 0.85, -3.0
+# The lamp stands in the back corner, on its bisector (the record player
+# moved toward the tree, so nothing hides it).
+LAMP_X, LAMP_Z = -0.345, -4.319
 SHADE_BOTTOM, SHADE_TOP = 5.0, 5.9
 
 # The holiday tree takes the bike's spot (measured bike center: 2.95, -0.33),
@@ -45,6 +44,13 @@ SHADE_BOTTOM, SHADE_TOP = 5.0, 5.9
 TREE_X, TREE_Z = 3.0, -0.38
 TREE_TOP = 4.75
 INTO_ROOM = (-math.sqrt(0.5), math.sqrt(0.5))
+
+# A wall sconce above the clock lights it at night, so the hands, which
+# follow the visitor's time, can be seen. The clock hangs on the window wall
+# (inward normal +x +z) with its center at (-5.563, 7.177, 0.288).
+WINDOW_NORMAL = (math.sqrt(0.5), math.sqrt(0.5))
+SCONCE_WALL = (-5.632, 8.3, 0.219)  # on the wall, above the clock
+SCONCE_REACH = 0.45  # how far the arm holds the shade off the wall
 
 # Light travels into the room through the window (the window wall's inward
 # normal is +x +z) and slightly down.
@@ -58,6 +64,7 @@ NIGHT_EMITTERS = {
     ("Table", "Screen 2"): ("#8FA4FF", 1.2),
     ("Lamp", "Lamp Shade"): ("#FFC98A", 5.0),
     ("Tree", "Tree Bulbs"): ("#FFD9A0", 8.0),
+    ("Sconce", "Sconce Bulb"): ("#FFC98A", 10.0),
 }
 
 
@@ -323,6 +330,74 @@ def build_tree():
     print(f"TREE at three ({TREE_X:.3f}, {FLOOR_Y:.3f}, {TREE_Z:.3f})")
 
 
+def off_wall(distance, height):
+    """three.js point `distance` in front of the sconce's wall plate."""
+    x, _, z = SCONCE_WALL
+    return three_to_blender(
+        x + WINDOW_NORMAL[0] * distance, height, z + WINDOW_NORMAL[1] * distance
+    )
+
+
+def build_sconce():
+    model_collection("Sconce")
+    metal = material(prefixed("Sconce", "Sconce Metal"), "#2B2B33", 0.4, 0.6)
+    bulb = material(prefixed("Sconce", "Sconce Bulb"), "#FFE2B0", 0.3)
+    y = SCONCE_WALL[1]
+    # The disc and the arm point along the wall's normal, Blender's
+    # (0.71, -0.71, 0): a quarter turn about X lays the cylinder's Z axis
+    # along -Y, then 45 degrees about Z swings it onto the normal.
+    along_normal = (math.pi / 2, 0, math.pi / 4)
+    add_mesh_object(
+        "Sconce",
+        "SconcePlate",
+        bpy.ops.mesh.primitive_cylinder_add,
+        metal,
+        vertices=24,
+        radius=0.2,
+        depth=0.04,
+        location=off_wall(0.02, y),
+        rotation=along_normal,
+    )
+    add_mesh_object(
+        "Sconce",
+        "SconceArm",
+        bpy.ops.mesh.primitive_cylinder_add,
+        metal,
+        vertices=10,
+        radius=0.025,
+        depth=SCONCE_REACH,
+        location=off_wall(SCONCE_REACH / 2, y),
+        rotation=along_normal,
+    )
+    # An open cone hanging from the arm's end, its mouth down at the clock.
+    shade = add_mesh_object(
+        "Sconce",
+        "SconceShade",
+        bpy.ops.mesh.primitive_cone_add,
+        metal,
+        vertices=24,
+        radius1=0.24,
+        radius2=0.02,
+        depth=0.36,
+        end_fill_type="NOTHING",
+        location=off_wall(SCONCE_REACH, y - 0.16),
+    )
+    solidify = shade.modifiers.new("thickness", "SOLIDIFY")
+    solidify.thickness = 0.012
+    bpy.context.view_layer.objects.active = shade
+    bpy.ops.object.modifier_apply(modifier=solidify.name)
+    add_mesh_object(
+        "Sconce",
+        "SconceBulb",
+        bpy.ops.mesh.primitive_ico_sphere_add,
+        bulb,
+        subdivisions=2,
+        radius=0.07,
+        location=off_wall(SCONCE_REACH, y - 0.24),
+    )
+    end_model_collection()
+
+
 def light_collection(name):
     collection = bpy.data.collections.new(name)
     bpy.context.scene.collection.children.link(collection)
@@ -355,6 +430,18 @@ def build_lights():
         LAMP_X, (SHADE_BOTTOM + SHADE_TOP) / 2, LAMP_Z
     )
     night.objects.link(bulb_obj)
+
+    # The sconce's bulb, aimed down at the clock.
+    spot = bpy.data.lights.new("Sconce Spot", "SPOT")
+    spot.color = hex_rgb("#FFC98A")
+    spot.energy = 60
+    spot.spot_size = math.radians(80)
+    spot.spot_blend = 0.5
+    spot.shadow_soft_size = 0.05
+    spot_obj = bpy.data.objects.new("Sconce Spot", spot)
+    spot_obj.location = off_wall(SCONCE_REACH, SCONCE_WALL[1] - 0.3)
+    spot_obj.rotation_euler = (0, 0, 0)  # Blender spots point down -Z
+    night.objects.link(spot_obj)
 
     # The tree's warm glow, in front of it so the branches don't swallow it.
     # Only the Christmas night bake shows it (bake_lightmaps.py).
@@ -434,6 +521,7 @@ def main():
             import_model(name)
     build_lamp()
     build_tree()
+    build_sconce()
     leave_clock_hands_out()
     build_lights()
     for name, size in MODELS.items():
