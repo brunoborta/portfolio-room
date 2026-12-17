@@ -7,6 +7,7 @@ import {
   applyTwinkle,
   nightMix,
   nightTimeline,
+  shadeByNight,
   twinkleTime,
 } from "./lightmaps";
 
@@ -140,5 +141,34 @@ describe("applyTwinkle", () => {
   it("compiles as its own program", () => {
     const { material } = twinkling();
     expect(material.customProgramCacheKey()).not.toBe("lightmap-day-night");
+  });
+});
+
+describe("shadeByNight", () => {
+  const shaded = () => {
+    const material = shadeByNight(new MeshBasicMaterial(), 0.3);
+    const shader = {
+      uniforms: {},
+      fragmentShader: [
+        "uniform vec3 diffuse;",
+        "vec3 outgoingLight = reflectedLight.indirectDiffuse;",
+      ].join("\n"),
+    };
+    material.onBeforeCompile(shader);
+    return { material, shader };
+  };
+
+  // For parts that move, like the clock hands, whose light can't be baked.
+  it("dims toward the night level with the shared night uniform", () => {
+    const { shader } = shaded();
+    expect(shader.uniforms.uNight).toBe(nightMix);
+    expect(shader.fragmentShader).toContain("mix(1.0, 0.30, uNight)");
+  });
+
+  it("uses no light map and its own program", () => {
+    const { material } = shaded();
+    expect(material.lightMap).toBeNull();
+    expect(material.toneMapped).toBe(false);
+    expect(material.customProgramCacheKey()).toBe("shade-by-night-0.30");
   });
 });

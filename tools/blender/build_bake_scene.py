@@ -30,12 +30,13 @@ from common import (  # noqa: E402
     three_to_blender,
 )
 
-# Measured from Room.gltf: the walls meet at x + z = -5.413 (window wall)
-# and x - z = 4.724 (foam wall), so the back corner is here (three.js).
+# Measured from Room.gltf (three.js coordinates): the floor, the window wall
+# at x + z = -5.413 and the foam wall at x - z = 4.724.
 FLOOR_Y = 1.12
-CORNER = (-0.345, -5.069)
-# The lamp stands on the corner's bisector, behind the record player.
-LAMP_X, LAMP_Z = CORNER[0], CORNER[1] + 0.75
+# The lamp stands by the foam wall between the record player and the bike,
+# where nothing hides it (measured: 0.62 from the wall, 0.60 from the record
+# player, 0.87 from the bike).
+LAMP_X, LAMP_Z = 0.85, -3.0
 SHADE_BOTTOM, SHADE_TOP = 5.0, 5.9
 
 # The holiday tree takes the bike's spot (measured bike center: 2.95, -0.33),
@@ -389,6 +390,16 @@ def build_lights():
     )
 
 
+def leave_clock_hands_out():
+    """The hands turn with the visitor's time, so the bake must not cast
+    their shadow on the clock face at one fixed time. The app draws them
+    unlit instead (src/components/models/Clock.jsx)."""
+    for name in ("HourHand", "MinuteHand"):
+        hand = bpy.data.objects[prefixed("Clock", name)]
+        hand.hide_render = True
+        hand["no_bake"] = True
+
+
 def unwrap(model, size):
     meshes = [
         o for o in bpy.data.objects if o.get("model") == model and o.type == "MESH"
@@ -423,6 +434,7 @@ def main():
             import_model(name)
     build_lamp()
     build_tree()
+    leave_clock_hands_out()
     build_lights()
     for name, size in MODELS.items():
         unwrap(name, size)

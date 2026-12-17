@@ -99,7 +99,9 @@ def bake_target(model, size, theme):
 
 def model_meshes(model):
     return [
-        o for o in bpy.data.objects if o.get("model") == model and o.type == "MESH"
+        o
+        for o in bpy.data.objects
+        if o.get("model") == model and o.type == "MESH" and not o.get("no_bake")
     ]
 
 

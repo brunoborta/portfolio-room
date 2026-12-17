@@ -109,3 +109,25 @@ uniform float uTime;`
   material.customProgramCacheKey = () => "lightmap-day-night-twinkle";
   return material;
 }
+
+// Unlit, but dimmed to `nightLevel` at night with the rest of the room: for
+// parts that move, like the clock hands, whose light can't be baked.
+export function shadeByNight(material, nightLevel) {
+  material.toneMapped = false;
+  const level = nightLevel.toFixed(2);
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uNight = nightMix;
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        "uniform vec3 diffuse;",
+        `uniform vec3 diffuse;
+uniform float uNight;`
+      )
+      .replace(
+        "vec3 outgoingLight = reflectedLight.indirectDiffuse;",
+        `vec3 outgoingLight = reflectedLight.indirectDiffuse * mix(1.0, ${level}, uNight);`
+      );
+  };
+  material.customProgramCacheKey = () => `shade-by-night-${level}`;
+  return material;
+}
