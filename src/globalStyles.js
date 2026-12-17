@@ -28,6 +28,11 @@ html {
   scroll-behavior: smooth;
 }
 
+/* The custom cursor (src/cursor) replaces the arrow over the room. */
+body.ball-cursor canvas {
+  cursor: none !important;
+}
+
 body {
   background-color: var(--color-background);
   color: var(--color-text);

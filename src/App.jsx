@@ -16,6 +16,8 @@ import LoadingScreen from "./components/UI/LoadingScreen";
 import { introSkipped, useIntro } from "./hooks/useIntro";
 import { useTheme } from "./hooks/useTheme";
 import ExitBackdrop from "./components/UI/ExitBackdrop";
+import Cursor from "./cursor/Cursor";
+import CursorRing from "./cursor/CursorRing";
 
 function App() {
   const [hideDebug] = useState(() => window.location.hash !== "#debug");
@@ -40,6 +42,7 @@ function App() {
       <AudioPlayer />
       <Interface />
       <ExitBackdrop />
+      <Cursor />
       <Canvas
         camera={{
           fov: 45,
@@ -52,6 +55,7 @@ function App() {
       >
         <Suspense fallback={null}>
           <Experience />
+          <CursorRing />
         </Suspense>
       </Canvas>
       {isLoading && <LoadingScreen onLoadComplete={handleLoadComplete} />}

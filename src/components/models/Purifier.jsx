@@ -4,6 +4,7 @@ import { SteamEffect } from "../effects/SteamEffect";
 import { useState } from "react";
 import _ from "lodash";
 import { folder, useControls } from "leva";
+import { hoverRing } from "../../cursor/cursorTarget";
 
 export function Purifier(props) {
   const [clicked, setClicked] = useState(false);
@@ -27,7 +28,12 @@ export function Purifier(props) {
   });
   return (
     <>
-      <group {...props} dispose={null} onClick={debounceHandleSteam}>
+      <group
+        {...props}
+        dispose={null}
+        onClick={debounceHandleSteam}
+        {...hoverRing()}
+      >
         <group
           name="Purifier"
           position={[positionX, positionY, positionZ]}

@@ -15,7 +15,8 @@ export default function CristoTarget() {
       ref={(mesh) => (anchors.cristo = mesh)}
       position={CENTER}
       visible={false}
-      {...roomClick(() => useCameraView.getState().setView("twoWorlds"))}
+      // Chapter 3 of the story: Two Worlds.
+      {...roomClick(() => useCameraView.getState().setView("twoWorlds"), 3)}
     >
       <boxGeometry args={SIZE} />
     </mesh>

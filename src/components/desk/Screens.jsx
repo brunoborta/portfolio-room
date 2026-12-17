@@ -35,7 +35,9 @@ export default function Screens({ nodes }) {
     [nodes]
   );
 
-  const goToDesk = roomClick(() => setView("desk"));
+  // The story's chapters: the right monitor tells the developer journey
+  // (2), the left one holds BortaOS and the contact (4).
+  const goToDesk = (chapter) => roomClick(() => setView("desk"), chapter);
 
   return (
     <>
@@ -45,7 +47,7 @@ export default function Screens({ nodes }) {
         castShadow
         geometry={nodes.Cube002_16.geometry}
         material={material}
-        {...goToDesk}
+        {...goToDesk(4)}
       />
       <mesh
         name="Cube002_17"
@@ -53,7 +55,7 @@ export default function Screens({ nodes }) {
         castShadow
         geometry={nodes.Cube002_17.geometry}
         material={material}
-        {...goToDesk}
+        {...goToDesk(2)}
       />
 
       {!screensaver && (

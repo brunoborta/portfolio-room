@@ -11,6 +11,7 @@ import { useAudioBadge } from "../../hooks/useAudioBadge";
 import { useShowBadge } from "../../hooks/useShowBadge";
 import { folder, useControls } from "leva";
 import { Placed } from "./Placed";
+import { hoverRing } from "../../cursor/cursorTarget";
 
 // Mesh name in Player.gltf → material name. The record player is built by
 // the bake script (tools/blender/build_bake_scene.py) from the original
@@ -84,7 +85,7 @@ export function Player(props) {
   const stand = nodes.PlayerStand;
   const crank = nodes.PlayerCrankArm;
   return (
-    <group {...props} dispose={null} onClick={debouncePlay}>
+    <group {...props} dispose={null} onClick={debouncePlay} {...hoverRing()}>
       <Placed center={center} x={x} z={z} degrees={degrees}>
         <mesh
           name="PlayerStand"

@@ -7,6 +7,7 @@ import { useCallback, useRef } from "react";
 import { useGLTF } from "@react-three/drei";
 import { useLightmappedMaterials } from "../../lighting/useLightmappedMaterials";
 import gsap from "gsap";
+import { hoverRing } from "../../cursor/cursorTarget";
 
 export function Chair(props) {
   const chairRef = useRef();
@@ -22,7 +23,8 @@ export function Chair(props) {
   }, [chairRef]);
 
   return (
-    <group {...props} dispose={null}>
+    // Chapter 1 of the story: "pull up a chair" in my work vault.
+    <group {...props} dispose={null} {...hoverRing(1)}>
       <group name="Scene">
         <mesh
           name="Chair001"
