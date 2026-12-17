@@ -12,7 +12,8 @@
     "format": "prettier ./src --ignore-unkown --write",
     "format:check": "prettier ./src --ignore-unkown --check",
     "lint": "eslint . --report-unused-disable-directives --max-warnings 0",
-    "lint:fix": "eslint . --report-unused-disable-directives --max-warnings 0 --fix"
+    "lint:fix": "eslint . --report-unused-disable-directives --max-warnings 0 --fix",
+    "bake": "node tools/blender/run.mjs"
   },
   "dependencies": {
     "@emailjs/browser": "^5.0.3",
