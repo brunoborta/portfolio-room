@@ -35,8 +35,18 @@ export function Tree(props) {
   const place = useControls({
     Árvore: folder(
       {
-        x: { value: center.x, step: 0.01 },
-        z: { value: center.z, step: 0.01 },
+        x: {
+          value: center.x,
+          min: center.x - 1.5,
+          max: center.x + 1.5,
+          step: 0.01,
+        },
+        z: {
+          value: center.z,
+          min: center.z - 1.5,
+          max: center.z + 1.5,
+          step: 0.01,
+        },
         degrees: { value: 0, min: -180, max: 180, step: 1 },
       },
       { collapsed: true }
