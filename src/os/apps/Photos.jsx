@@ -51,7 +51,7 @@ const Photos = ({ entry }) => {
             <Thumb
               type="button"
               $selected={selectedId === id}
-              onClick={() => select(id)}
+              onClick={() => (selectedId === id ? open(id) : select(id))}
               onDoubleClick={() => open(id)}
               onKeyDown={(event) => event.key === "Enter" && open(id)}
             >

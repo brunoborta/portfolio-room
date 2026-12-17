@@ -71,7 +71,10 @@ const Desktop = () => {
           style={{ left: entry.desktop.x, top: entry.desktop.y }}
           onClick={(event) => {
             event.stopPropagation();
-            select(entry.id);
+            // A second click on a selected icon opens it: double clicks are
+            // unreliable on touch screens.
+            if (selectedId === entry.id) open(entry.id);
+            else select(entry.id);
           }}
           onDoubleClick={() => open(entry.id)}
           onKeyDown={(event) => event.key === "Enter" && open(entry.id)}
