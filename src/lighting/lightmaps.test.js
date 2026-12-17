@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import gsap from "gsap";
+import { materialLift } from "./roomMaterials";
 import {
   Color,
   DoubleSide,
@@ -50,9 +51,9 @@ describe("applyLightmap", () => {
   const day = new Texture();
   const night = new Texture();
 
-  const patched = (glow) => {
+  const patched = (glow, lift) => {
     const material = new MeshBasicMaterial();
-    applyLightmap(material, day, night, glow);
+    applyLightmap(material, day, night, glow, lift);
     const shader = {
       uniforms: {},
       fragmentShader: [
@@ -78,6 +79,15 @@ describe("applyLightmap", () => {
     expect(shader.uniforms.nightLightMap.value).toBe(night);
     expect(shader.fragmentShader).toContain("nightLightMap");
     expect(shader.fragmentShader).toContain("uNight");
+  });
+
+  it("lifts the day light toward the material's own color, not at night", () => {
+    const { shader } = patched(null, 0.5);
+    expect(shader.uniforms.uLift.value).toBe(0.5);
+    expect(shader.fragmentShader).toContain(
+      "mix(reflectedLight.indirectDiffuse, diffuseColor.rgb, uLift * (1.0 - uNight))"
+    );
+    expect(patched().shader.uniforms.uLift.value).toBe(0);
   });
 
   it("adds the glow color only for glowing materials", () => {
@@ -203,5 +213,22 @@ describe("lightmappedMaterials", () => {
     const materials = lightmappedMaterials(gltf, day, night);
     expect(materials.Gold.side).toBe(DoubleSide);
     expect(materials.Wall.side).toBe(FrontSide);
+  });
+
+  it("lifts the materials the room marks as lifted", () => {
+    const shaderFor = (material) => {
+      const shader = { uniforms: {}, fragmentShader: "" };
+      material.onBeforeCompile(shader);
+      return shader;
+    };
+    const materials = lightmappedMaterials(
+      { ...gltf, "White.001": new MeshStandardMaterial({ name: "White.001" }) },
+      day,
+      night
+    );
+    expect(shaderFor(materials["White.001"]).uniforms.uLift.value).toBe(
+      materialLift("White.001")
+    );
+    expect(shaderFor(materials.Wall).uniforms.uLift.value).toBe(0);
   });
 });

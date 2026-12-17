@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { MODELS } from "./lightmaps";
-import { materialColor, materialGlow } from "./roomMaterials";
+import { materialColor, materialGlow, materialLift } from "./roomMaterials";
 
 const materialNames = (model) =>
   JSON.parse(readFileSync(`public/models/${model}.gltf`, "utf8")).materials.map(
@@ -46,5 +46,15 @@ describe("Tree.gltf", () => {
     for (const model of MODELS.filter((m) => m !== "Tree")) {
       expect(meshesWithPhase(model)).toEqual([]);
     }
+  });
+});
+
+describe("materialLift", () => {
+  // Baked daylight leaves the air purifier, under the desk's side, grey; it
+  // should read as the white appliance it is.
+  it("lifts the air purifier's white parts and nothing by default", () => {
+    expect(materialLift("White.001")).toBeGreaterThan(0);
+    expect(materialLift("Air Purifier.001")).toBeGreaterThan(0);
+    expect(materialLift("Wall")).toBe(0);
   });
 });

@@ -1,6 +1,6 @@
 import gsap from "gsap";
 import { Color, MeshBasicMaterial } from "three";
-import { materialGlow } from "./roomMaterials";
+import { materialGlow, materialLift } from "./roomMaterials";
 
 // Models with baked lightmaps in public/lightmaps (`yarn bake`).
 export const MODELS = [
@@ -45,7 +45,13 @@ export function nightTimeline(toNight) {
 
 // Turns a MeshBasicMaterial into one lit by the day and night bakes, mixed
 // by `nightMix`. A glowing material also adds `glow` at night.
-export function applyLightmap(material, dayMap, nightMap, glow = null) {
+export function applyLightmap(
+  material,
+  dayMap,
+  nightMap,
+  glow = null,
+  lift = 0
+) {
   material.lightMap = dayMap;
   // MeshBasicMaterial divides the light map by PI.
   material.lightMapIntensity = LIGHTMAP_SCALE * Math.PI;
@@ -56,13 +62,15 @@ export function applyLightmap(material, dayMap, nightMap, glow = null) {
     shader.uniforms.uNight = nightMix;
     shader.uniforms.nightLightMap = { value: nightMap };
     shader.uniforms.uGlow = { value: glowColor };
+    shader.uniforms.uLift = { value: lift };
     shader.fragmentShader = shader.fragmentShader
       .replace(
         "#include <lightmap_pars_fragment>",
         `#include <lightmap_pars_fragment>
 uniform float uNight;
 uniform sampler2D nightLightMap;
-uniform vec3 uGlow;`
+uniform vec3 uGlow;
+uniform float uLift;`
       )
       .replace(
         "vec4 lightMapTexel = texture2D( lightMap, vLightMapUv );",
@@ -74,7 +82,7 @@ uniform vec3 uGlow;`
       )
       .replace(
         "vec3 outgoingLight = reflectedLight.indirectDiffuse;",
-        "vec3 outgoingLight = reflectedLight.indirectDiffuse + uGlow * uNight;"
+        "vec3 outgoingLight = mix(reflectedLight.indirectDiffuse, diffuseColor.rgb, uLift * (1.0 - uNight)) + uGlow * uNight;"
       );
   };
   material.customProgramCacheKey = () => "lightmap-day-night";
@@ -145,7 +153,8 @@ export function lightmappedMaterials(gltfMaterials, dayMap, nightMap) {
         new MeshBasicMaterial({ name, side: gltfMaterial.side }),
         dayMap,
         nightMap,
-        materialGlow(name)
+        materialGlow(name),
+        materialLift(name)
       ),
     ])
   );

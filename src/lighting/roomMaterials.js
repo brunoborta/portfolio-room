@@ -98,3 +98,16 @@ export function materialColor(name, isLight) {
 export function materialGlow(name) {
   return MATERIAL_GLOW[name] ?? null;
 }
+
+// How far daylight lifts a material toward its own color (0 to 1). The air
+// purifier sits under the desk's side, where the baked daylight leaves its
+// white grey; it should read white, as it did with real lights. At night the
+// lift fades out and the table lamp beside it lights it.
+const MATERIAL_LIFT = {
+  "White.001": 0.6,
+  "Air Purifier.001": 0.6,
+};
+
+export function materialLift(name) {
+  return MATERIAL_LIFT[name] ?? 0;
+}
