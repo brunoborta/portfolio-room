@@ -689,6 +689,12 @@ def unwrap(model, size):
     margin = 4 / size
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.mesh.select_all(action="SELECT")
+    # glTF stores a mesh split at every seam of its colors and normals, so
+    # an imported curtain is thousands of loose strips, each unwrapped into
+    # an island thinner than a lightmap pixel that bakes black. Welding the
+    # shared vertices lets the unwrap keep whole surfaces together; the
+    # export splits them again where the per-corner data differs.
+    bpy.ops.mesh.remove_doubles(threshold=1e-5)
     bpy.ops.uv.smart_project(
         angle_limit=math.radians(66), island_margin=margin, scale_to_bounds=False
     )
