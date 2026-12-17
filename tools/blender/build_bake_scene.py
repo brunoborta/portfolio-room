@@ -14,6 +14,7 @@ import os
 import random
 import sys
 
+import bmesh
 import bpy
 from mathutils import Matrix, Vector
 
@@ -689,6 +690,103 @@ def leave_moving_parts_out():
         part["no_bake"] = True
 
 
+# The gadgets on the desk (GoXLR, stream deck, keyboards) are slanted
+# sheets with nothing under their sides: seen from the side, as the Two
+# Worlds view does, the desk shows through. Their open outlines rest on the
+# desk top, in Blender z between these heights, and rise no higher than
+# MAX_RISE: the statue's open seam starts on the desk too, and walls dropped
+# from it stand behind it.
+DESK_TOP_Z = (3.10, 3.115)
+MAX_RISE = 0.5
+CLOSED_SIDE = "closed_side"
+
+
+def desk_gadget_outlines(bm, world):
+    """The open outlines resting on the desk: loops of boundary edges whose
+    lowest point is on the desk top and which rise above it."""
+    boundary = [e for e in bm.edges if e.is_boundary]
+    neighbours = {}
+    for edge in boundary:
+        a, b = edge.verts
+        neighbours.setdefault(a, []).append(b)
+        neighbours.setdefault(b, []).append(a)
+    seen, outlines = set(), []
+    for start in neighbours:
+        if start in seen:
+            continue
+        stack, loop = [start], []
+        while stack:
+            vert = stack.pop()
+            if vert in seen:
+                continue
+            seen.add(vert)
+            loop.append(vert)
+            stack.extend(neighbours[vert])
+        heights = [(world @ v.co).z for v in loop]
+        low = min(heights)
+        rise = max(heights) - low
+        if DESK_TOP_Z[0] <= low <= DESK_TOP_Z[1] and 0.02 < rise <= MAX_RISE:
+            outlines.append((set(loop), low))
+    return outlines
+
+
+def close_on_desk(obj):
+    """Drops a wall from every raised edge of the gadgets' open outlines to
+    the desk: the end triangles and the back of each slanted sheet. Their
+    undersides stay open, flat on the desk where nobody sees them."""
+    bm = bmesh.from_edit_mesh(obj.data)
+    added = bm.faces.layers.int.get(CLOSED_SIDE) or bm.faces.layers.int.new(
+        CLOSED_SIDE
+    )
+    world = obj.matrix_world
+    local = world.inverted()
+    walls = 0
+    for loop, low in desk_gadget_outlines(bm, world):
+        below = {}
+
+        def on_desk(vert):
+            point = world @ vert.co
+            if point.z - low < 1e-4:
+                return vert
+            if vert not in below:
+                point.z = low
+                below[vert] = bm.verts.new(local @ point)
+            return below[vert]
+
+        edges = [e for e in bm.edges if e.is_boundary and e.verts[0] in loop]
+        for edge in edges:
+            face = edge.link_faces[0]
+            # Wind the wall against its neighbour, so it faces out with it.
+            corner = next(c for c in face.loops if c.edge == edge)
+            a, b = corner.vert, corner.link_loop_next.vert
+            ring = [b, a, on_desk(a), on_desk(b)]
+            ring = [v for i, v in enumerate(ring) if v not in ring[:i]]
+            if len(ring) < 3:
+                continue
+            wall = bm.faces.new(ring)
+            wall.material_index = face.material_index
+            wall[added] = 1
+            walls += 1
+    bmesh.update_edit_mesh(obj.data)
+    print(f"CLOSE {obj.name}: {walls} walls")
+
+
+def face_closed_sides_out(obj):
+    """Gives the added walls flat normals: the imported custom normals know
+    nothing of them, and the bake shades by normals."""
+    mesh = obj.data
+    layer = mesh.attributes.get(CLOSED_SIDE)
+    if layer is None:
+        return
+    normals = [n.vector.copy() for n in mesh.corner_normals]
+    for poly, flag in zip(mesh.polygons, layer.data):
+        if flag.value:
+            for index in poly.loop_indices:
+                normals[index] = poly.normal.copy()
+    mesh.normals_split_custom_set(normals)
+    mesh.attributes.remove(layer)
+
+
 def unwrap(model, size):
     meshes = [
         o for o in bpy.data.objects if o.get("model") == model and o.type == "MESH"
@@ -716,11 +814,18 @@ def unwrap(model, size):
     # like the statue on the desk, faceted: without it the weld averages
     # their normals and the bake shades them smooth, as if melted.
     bpy.ops.mesh.remove_doubles(threshold=1e-5, use_sharp_edge_from_normals=True)
+    if model == "Table":
+        for obj in meshes:
+            close_on_desk(obj)
+        bpy.ops.mesh.select_all(action="SELECT")
     bpy.ops.uv.smart_project(
         angle_limit=math.radians(66), island_margin=margin, scale_to_bounds=False
     )
     bpy.ops.uv.pack_islands(margin=margin, rotate=True)
     bpy.ops.object.mode_set(mode="OBJECT")
+    if model == "Table":
+        for obj in meshes:
+            face_closed_sides_out(obj)
     print(f"UNWRAP {model}: {len(meshes)} meshes")
 
 

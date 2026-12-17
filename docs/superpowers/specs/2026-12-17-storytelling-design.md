@@ -33,6 +33,12 @@ must come out of exploring, not out of a text to read top to bottom.
   desk view, where the right monitor shows the text. The right monitor has
   no ring and isn't clickable from the room; from the desk view it still
   zooms in. Its Two Worlds button is gone: Two Worlds is the Cristo's.
+- Two Worlds (Bruno): no button back to the journey either. From the Cristo,
+  clicking the right monitor zooms in on Two Worlds; zooming out returns to
+  the Cristo, and from the Cristo to the room.
+- The Two Worlds view showed the GoXLR and stream deck without sides; the
+  bake build now closes the open sides of the gadgets resting on the desk
+  (a few hundred triangles), rather than moving the camera.
 
 ## Desktop: the cursor
 
