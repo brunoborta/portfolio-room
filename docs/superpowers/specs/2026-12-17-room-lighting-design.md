@@ -103,9 +103,12 @@ Night, *my call* on the mood:
 - The two desk light panels: warm `#FBFF4D`, the color already used.
 - Monitor glow: cool, low.
 - **One new floor lamp** in the free corner between the record player and
-  the bike: a low-poly cone shade on a pole, built in the script, with a
-  warm point light inside. This is the "abajur", and the main fill at
-  night.
+  the bike. This is the "abajur", and the main fill at night.
+  - Tall, about window height. A fabric drum or cone shade sits on a thin
+    dark metal pole with a round base. Bruno approved this shape. It is
+    built in the script.
+  - A warm light inside makes the shade glow.
+  - Not a torchiere: with no ceiling, uplight would be lost.
 - The record player stays unlit.
 
 ### Lightmap layout
