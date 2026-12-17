@@ -13,6 +13,7 @@ export const MODELS = [
   "Trash",
   "Player",
   "Lamp",
+  "Tree",
 ];
 
 // The bake divides light by this before storing it in 8 bits so lamp
@@ -75,5 +76,36 @@ uniform vec3 uGlow;`
       );
   };
   material.customProgramCacheKey = () => "lightmap-day-night";
+  return material;
+}
+
+// Seconds, advanced by the tree each frame; shared by every twinkling bulb.
+export const twinkleTime = { value: 0 };
+
+// Makes a glowing lightmapped material pulse at night, each bulb out of step:
+// the mesh's vertex color red channel holds a per-bulb phase (TwinklePhase in
+// the bake). Only the glow pulses; the baked light stays still.
+export function applyTwinkle(material) {
+  if (material.userData.twinkle) return material;
+  material.userData.twinkle = true;
+  const lightmapped = material.onBeforeCompile;
+  material.vertexColors = true;
+  material.onBeforeCompile = (shader, renderer) => {
+    lightmapped(shader, renderer);
+    shader.uniforms.uTime = twinkleTime;
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        "uniform vec3 uGlow;",
+        `uniform vec3 uGlow;
+uniform float uTime;`
+      )
+      // The vertex color is a phase, not a tint.
+      .replace("#include <color_fragment>", "")
+      .replace(
+        "uGlow * uNight;",
+        "uGlow * uNight * (0.7 + 0.3 * sin(uTime * 2.0 + vColor.r * 6.2832));"
+      );
+  };
+  material.customProgramCacheKey = () => "lightmap-day-night-twinkle";
   return material;
 }

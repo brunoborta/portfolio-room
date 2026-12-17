@@ -10,6 +10,8 @@ import { Table } from "./models/Table";
 import { Trash } from "./models/Trash";
 import { Player } from "./models/Player";
 import { Lamp } from "./models/Lamp";
+import { Tree } from "./models/Tree";
+import { SEASON } from "../lighting/season";
 import { useFrame } from "@react-three/fiber";
 
 import { useMouseRotation } from "../hooks/useMouseRotation";
@@ -60,7 +62,8 @@ function Apartment() {
       <Room />
       <Chair />
       <Clock />
-      <Bike />
+      {/* Only the current season's model and lightmaps are downloaded. */}
+      {SEASON === "christmas" ? <Tree /> : <Bike />}
       <Drawer />
       <Purifier />
       <Table />

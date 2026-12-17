@@ -40,4 +40,5 @@ export function Bike(props) {
   );
 }
 
-useGLTF.preload("/models/Bike.gltf");
+// No preload: during the holidays the tree takes its place and the bike is
+// never downloaded (src/lighting/season.js).

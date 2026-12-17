@@ -9,6 +9,7 @@ import {
 import { useTheme } from "../hooks/useTheme";
 import { applyLightmap } from "./lightmaps";
 import { materialColor, materialGlow } from "./roomMaterials";
+import { lightmapUrl } from "./season";
 
 // Replaces a model's glTF materials with unlit ones lit by its baked day and
 // night lightmaps. Returns an object keyed like useGLTF's `materials`, plus
@@ -17,8 +18,8 @@ import { materialColor, materialGlow } from "./roomMaterials";
 export function useLightmappedMaterials(model, gltfMaterials, extraNames = []) {
   const { isLight } = useTheme();
   const [day, night] = useTexture([
-    `/lightmaps/${model}-day.webp`,
-    `/lightmaps/${model}-night.webp`,
+    lightmapUrl(model, "day"),
+    lightmapUrl(model, "night"),
   ]);
 
   const names = [...Object.keys(gltfMaterials), ...extraNames].join("|");

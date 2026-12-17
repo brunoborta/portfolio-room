@@ -66,12 +66,22 @@ export const MATERIAL_COLORS = {
   // Floor lamp
   "Lamp Metal": "#2B2B33",
   "Lamp Shade": "#F3E6D0",
+
+  // Christmas tree (1 Dec to 15 Jan, src/lighting/season.js)
+  "Tree Branches": "#2F5D50",
+  "Tree Trunk": "#6B4A3A",
+  "Tree Star": "#F2D16B",
+  "Tree Bulbs": "#FFD9A0",
+  "Ornament Yellow": "#F2D16B",
+  "Ornament Navy": "#2D3671",
+  "Ornament Lilac": "#A99CC8",
 };
 
 // Materials that light up at night, on top of their baked light.
 const MATERIAL_GLOW = {
   Light: "#FBFF4D",
   "Lamp Shade": "#FFC98A",
+  "Tree Bulbs": "#FFD9A0",
 };
 
 export function materialColor(name, isLight) {

@@ -4,8 +4,10 @@ import { Color, MeshBasicMaterial, Texture } from "three";
 import {
   LIGHTMAP_SCALE,
   applyLightmap,
+  applyTwinkle,
   nightMix,
   nightTimeline,
+  twinkleTime,
 } from "./lightmaps";
 
 afterEach(() => {
@@ -46,6 +48,7 @@ describe("applyLightmap", () => {
       uniforms: {},
       fragmentShader: [
         "#include <lightmap_pars_fragment>",
+        "#include <color_fragment>",
         "vec4 lightMapTexel = texture2D( lightMap, vLightMapUv );",
         "vec3 outgoingLight = reflectedLight.indirectDiffuse;",
       ].join("\n"),
@@ -73,5 +76,69 @@ describe("applyLightmap", () => {
     expect(patched("#FFFFFF").shader.uniforms.uGlow.value).toEqual(
       new Color(1, 1, 1)
     );
+  });
+});
+
+describe("applyTwinkle", () => {
+  const day = new Texture();
+  const night = new Texture();
+
+  const twinkling = () => {
+    const material = applyTwinkle(
+      applyLightmap(new MeshBasicMaterial(), day, night, "#FFD9A0")
+    );
+    const shader = {
+      uniforms: {},
+      fragmentShader: [
+        "#include <lightmap_pars_fragment>",
+        "#include <color_fragment>",
+        "vec4 lightMapTexel = texture2D( lightMap, vLightMapUv );",
+        "vec3 outgoingLight = reflectedLight.indirectDiffuse;",
+      ].join("\n"),
+    };
+    material.onBeforeCompile(shader);
+    return { material, shader };
+  };
+
+  it("keeps the day and night light of the material", () => {
+    const { shader } = twinkling();
+    expect(shader.uniforms.uNight).toBe(nightMix);
+    expect(shader.uniforms.nightLightMap.value).toBe(night);
+  });
+
+  it("pulses the glow by the shared clock and each bulb's phase", () => {
+    const { material, shader } = twinkling();
+    expect(shader.uniforms.uTime).toBe(twinkleTime);
+    expect(shader.fragmentShader).toContain("sin(uTime");
+    expect(shader.fragmentShader).toContain("vColor.r");
+    expect(material.vertexColors).toBe(true);
+  });
+
+  it("does not tint the bulbs with their phase", () => {
+    const { shader } = twinkling();
+    expect(shader.fragmentShader).not.toContain("#include <color_fragment>");
+  });
+
+  it("patches a material only once when applied twice", () => {
+    // React StrictMode runs the tree's useMemo twice in development.
+    const material = applyTwinkle(
+      applyTwinkle(applyLightmap(new MeshBasicMaterial(), day, night, "#FFF"))
+    );
+    const shader = {
+      uniforms: {},
+      fragmentShader: [
+        "#include <lightmap_pars_fragment>",
+        "vec3 outgoingLight = reflectedLight.indirectDiffuse;",
+      ].join("\n"),
+    };
+    material.onBeforeCompile(shader);
+    expect(shader.fragmentShader.match(/uniform float uTime;/g)).toHaveLength(
+      1
+    );
+  });
+
+  it("compiles as its own program", () => {
+    const { material } = twinkling();
+    expect(material.customProgramCacheKey()).not.toBe("lightmap-day-night");
   });
 });
