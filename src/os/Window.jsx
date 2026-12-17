@@ -1,5 +1,6 @@
 import styled from "styled-components";
 import { startDrag } from "./drag";
+import { entries } from "./fileSystem";
 import { useOsStore } from "./osStore";
 import { palette, pixelFont, raised } from "./retro";
 
@@ -56,8 +57,14 @@ const Body = styled.div`
   overflow: hidden;
 `;
 
-// The trash's window takes files dropped on it; other windows just stop a
-// drop from landing on the desktop behind them.
+// A folder's window takes files dropped on it, the trash's deletes them;
+// other windows just stop a drop from landing on the desktop behind them.
+function windowDropTarget(entryId) {
+  if (entryId === "trash") return "trash";
+  if (entries[entryId]?.type === "folder") return `folder:${entryId}`;
+  return "window";
+}
+
 const Window = ({ win, title, focused, desktopRef, children }) => {
   const focus = useOsStore((s) => s.focus);
   const close = useOsStore((s) => s.close);
@@ -75,7 +82,7 @@ const Window = ({ win, title, focused, desktopRef, children }) => {
     <Frame
       role="dialog"
       aria-label={title}
-      data-drop={win.entryId === "trash" ? "trash" : "window"}
+      data-drop={windowDropTarget(win.entryId)}
       style={{
         left: win.x,
         top: win.y,

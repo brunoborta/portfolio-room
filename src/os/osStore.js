@@ -28,6 +28,8 @@ const initialState = {
   menu: null,
   // Desktop icons the visitor moved, by id: their centers in desktop pixels.
   positions: {},
+  // Where files were moved to, by id: "desktop" or a folder's id.
+  locations: {},
   // The file being dragged and the pointer, in desktop pixels.
   dragging: null,
 };
@@ -35,8 +37,16 @@ const initialState = {
 // An icon is 160 px wide with its name; its center stays this far in.
 const ICON_MARGIN = { x: 80, y: 48 };
 
-// An entry and everything inside it, as window entry ids.
-const withChildren = (id) => [id, ...(entries[id]?.children ?? [])];
+// Where each file starts: on the desktop, or in the folder listing it.
+const startingLocation = Object.fromEntries([
+  ...desktopIds.map((id) => [id, "desktop"]),
+  ...Object.values(entries).flatMap((folder) =>
+    (folder.children ?? []).map((id) => [id, folder.id])
+  ),
+]);
+
+// Where an icon lands on the desktop when it has no place of its own there.
+const DESKTOP_CENTER = { x: DESKTOP.width / 2, y: DESKTOP.height / 2 };
 
 export const useOsStore = create((set, get) => {
   const topZ = () => Math.max(0, ...get().windows.map((w) => w.z));
@@ -93,12 +103,43 @@ export const useOsStore = create((set, get) => {
 
     setShowHidden: (showHidden) => set({ showHidden }),
 
+    // "desktop" or the id of the folder holding the file.
+    locationOf: (entryId) =>
+      get().locations[entryId] ?? startingLocation[entryId],
+
+    // The files in a folder (or on the desktop), trash aside, in file
+    // system order.
+    childrenOf: (place) =>
+      Object.keys(entries).filter(
+        (id) => get().locationOf(id) === place && !get().trashed.includes(id)
+      ),
+
+    // A file and everything inside it, folders within folders included.
+    withContents: (entryId) => [
+      entryId,
+      ...get()
+        .childrenOf(entryId)
+        .flatMap((id) => get().withContents(id)),
+    ],
+
+    // Whether `entryId` is `folderId` or holds it, however deep.
+    contains: (entryId, folderId) => {
+      for (
+        let at = folderId;
+        at && at !== "desktop";
+        at = get().locationOf(at)
+      ) {
+        if (at === entryId) return true;
+      }
+      return false;
+    },
+
     trash: (entryId) => {
       const { trashed, windows } = get();
       if (entryId === "trash" || !entries[entryId]) return;
       // Nothing is deleted from the trash itself.
       if (trashed.includes(entryId)) return;
-      const closing = withChildren(entryId);
+      const closing = get().withContents(entryId);
       set({
         trashed: [...trashed, entryId],
         windows: windows.filter((w) => !closing.includes(w.entryId)),
@@ -118,21 +159,36 @@ export const useOsStore = create((set, get) => {
 
     setDragging: (dragging) => set({ dragging }),
 
-    // Where a dragged file lands: the trash deletes it, the desktop moves a
-    // desktop icon (and brings it back out of the trash), anything else
-    // leaves it where it was. A folder's file only goes back to its folder.
+    // Where a dragged file lands: the trash deletes it; the desktop, or a
+    // folder ("folder:<id>"), moves it there, bringing it back out of the
+    // trash; anything else leaves it where it was. A folder never goes into
+    // itself, and the trash stays on the desktop.
     dropOn: (entryId, target, point) => {
       if (target === "trash") {
         get().trash(entryId);
         return;
       }
-      if (target !== "desktop") return;
+      const place =
+        target === "desktop" ? "desktop" : target?.split("folder:")[1];
+      if (!place) return;
+      if (
+        place !== "desktop" &&
+        (entryId === "trash" || get().contains(entryId, place))
+      )
+        return;
       if (get().trashed.includes(entryId)) get().restore(entryId);
-      if (!desktopIds.includes(entryId)) return;
-      const x = clamp(point.x, ICON_MARGIN.x, DESKTOP.width - ICON_MARGIN.x);
-      const y = clamp(point.y, ICON_MARGIN.y, DESKTOP.height - ICON_MARGIN.y);
-      set({ positions: { ...get().positions, [entryId]: { x, y } } });
+      const update = { locations: { ...get().locations, [entryId]: place } };
+      if (place === "desktop") {
+        const x = clamp(point.x, ICON_MARGIN.x, DESKTOP.width - ICON_MARGIN.x);
+        const y = clamp(point.y, ICON_MARGIN.y, DESKTOP.height - ICON_MARGIN.y);
+        update.positions = { ...get().positions, [entryId]: { x, y } };
+      }
+      set(update);
     },
+
+    // An icon's center on the desktop.
+    positionOf: (entryId) =>
+      get().positions[entryId] ?? entries[entryId]?.desktop ?? DESKTOP_CENTER,
 
     openMenu: (entryId, x, y) => set({ menu: { entryId, x, y } }),
 

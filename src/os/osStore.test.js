@@ -199,9 +199,46 @@ describe("dragging files", () => {
     expect(state().positions.todo).toEqual({ x: 300, y: 200 });
   });
 
-  it("leaves a folder's file in its folder when dropped on the desktop", () => {
+  it("takes a folder's file out onto the desktop", () => {
     state().dropOn("photo-1", "desktop", { x: 300, y: 200 });
-    expect(state().positions["photo-1"]).toBeUndefined();
+    expect(state().locationOf("photo-1")).toBe("desktop");
+    expect(state().positions["photo-1"]).toEqual({ x: 300, y: 200 });
+    expect(state().childrenOf("photos")).not.toContain("photo-1");
+  });
+
+  it("moves a file into the folder it is dropped on", () => {
+    state().dropOn("todo", "folder:projects", { x: 0, y: 0 });
+    expect(state().locationOf("todo")).toBe("projects");
+    expect(state().childrenOf("projects")).toContain("todo");
+    expect(state().childrenOf("desktop")).not.toContain("todo");
+  });
+
+  it("moves folders into folders, but never into themselves", () => {
+    state().dropOn("photos", "folder:projects", { x: 0, y: 0 });
+    expect(state().locationOf("photos")).toBe("projects");
+    state().dropOn("projects", "folder:photos", { x: 0, y: 0 });
+    expect(state().locationOf("projects")).toBe("desktop");
+    state().dropOn("photos", "folder:photos", { x: 0, y: 0 });
+    expect(state().locationOf("photos")).toBe("projects");
+  });
+
+  it("keeps the trash on the desktop", () => {
+    state().dropOn("trash", "folder:photos", { x: 0, y: 0 });
+    expect(state().locationOf("trash")).toBe("desktop");
+  });
+
+  it("restores a file into the folder it is dragged to from the trash", () => {
+    state().trash("todo");
+    state().dropOn("todo", "folder:photos", { x: 0, y: 0 });
+    expect(state().trashed).toEqual([]);
+    expect(state().childrenOf("photos")).toContain("todo");
+  });
+
+  it("closes what was inside a deleted folder, wherever it moved", () => {
+    state().dropOn("todo", "folder:projects", { x: 0, y: 0 });
+    state().open("todo");
+    state().trash("projects");
+    expect(state().windows).toHaveLength(0);
   });
 
   it("does nothing when dropped on another window", () => {

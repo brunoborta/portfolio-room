@@ -124,3 +124,25 @@ describe("Desktop: dragging", () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
   });
 });
+
+describe("Desktop: folders take files", () => {
+  const icon = (name) => screen.getByRole("button", { name: new RegExp(name) });
+  afterEach(() => delete document.elementFromPoint);
+
+  it("moves an icon dropped on a folder inside it", async () => {
+    render(<Desktop />);
+    document.elementFromPoint = () => icon("Projects");
+    fireEvent.pointerDown(icon("todo.txt"), {
+      clientX: 0,
+      clientY: 0,
+      button: 0,
+    });
+    fireEvent.pointerMove(window, { clientX: 400, clientY: 200 });
+    fireEvent.pointerUp(window, { clientX: 400, clientY: 200 });
+    expect(screen.queryByRole("button", { name: /todo\.txt/ })).toBeNull();
+    useOsStore.getState().open("projects");
+    expect(
+      await screen.findByRole("button", { name: /todo\.txt/ })
+    ).toBeTruthy();
+  });
+});

@@ -1,6 +1,6 @@
 import styled from "styled-components";
 import { deletable } from "../desktopPoint";
-import { draggable } from "../drag";
+import { draggable, dropTargetOf } from "../drag";
 import { entries } from "../fileSystem";
 import Icon from "../Icon";
 import { useOsStore, visibleEntries } from "../osStore";
@@ -63,9 +63,11 @@ const Folder = ({ entry }) => {
   const trashed = useOsStore((s) => s.trashed);
   const dragging = useOsStore((s) => s.dragging);
   const isTrash = entry.id === "trash";
+  useOsStore((s) => s.locations);
+  const childrenOf = useOsStore((s) => s.childrenOf);
   const children = isTrash
     ? trashed.map((id) => entries[id])
-    : visibleEntries(entry.children, false, entries, new Set(trashed));
+    : visibleEntries(childrenOf(entry.id), false);
 
   return (
     <Grid>
@@ -76,6 +78,7 @@ const Folder = ({ entry }) => {
             type="button"
             $selected={selectedId === child.id}
             $lifted={dragging?.entryId === child.id}
+            data-drop={dropTargetOf(child)}
             onClick={() =>
               selectedId === child.id ? open(child.id) : select(child.id)
             }

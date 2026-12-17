@@ -3,8 +3,8 @@ import styled from "styled-components";
 import AppView from "./apps/AppView";
 import ContextMenu from "./ContextMenu";
 import { deletable } from "./desktopPoint";
-import { draggable } from "./drag";
-import { DESKTOP, desktopIds, entries } from "./fileSystem";
+import { draggable, dropTargetOf } from "./drag";
+import { DESKTOP, entries } from "./fileSystem";
 import Icon from "./Icon";
 import { useOsStore, visibleEntries } from "./osStore";
 import { palette, pixelFont } from "./retro";
@@ -90,9 +90,12 @@ const Desktop = () => {
   const openMenu = useOsStore((s) => s.openMenu);
   const closeMenu = useOsStore((s) => s.closeMenu);
   const trashed = useOsStore((s) => s.trashed);
-  const positions = useOsStore((s) => s.positions);
+  // Read for their changes; childrenOf and positionOf use them.
+  useOsStore((s) => s.positions);
+  useOsStore((s) => s.locations);
+  const childrenOf = useOsStore((s) => s.childrenOf);
+  const positionOf = useOsStore((s) => s.positionOf);
   const dragging = useOsStore((s) => s.dragging);
-  const removed = new Set(trashed);
   const iconOf = (entry) =>
     entry.id === "trash" && trashed.length ? "trashFull" : entry.icon;
 
@@ -116,13 +119,13 @@ const Desktop = () => {
     >
       <Wallpaper center={entries["contact-me"].desktop} />
 
-      {visibleEntries(desktopIds, showHidden, entries, removed).map((entry) => {
-        const at = positions[entry.id] ?? entry.desktop;
+      {visibleEntries(childrenOf("desktop"), showHidden).map((entry) => {
+        const at = positionOf(entry.id);
         return (
           <IconButton
             key={entry.id}
             type="button"
-            data-drop={entry.id === "trash" ? "trash" : undefined}
+            data-drop={dropTargetOf(entry)}
             $selected={selectedId === entry.id}
             $lifted={dragging?.entryId === entry.id}
             style={{ left: at.x, top: at.y }}

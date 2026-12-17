@@ -14,6 +14,14 @@ export function toDesktop(desktop, clientX, clientY) {
   return { x: (clientX - rect.left) / scale, y: (clientY - rect.top) / scale };
 }
 
+// What dropping a file on an icon does: folders take it in, the trash
+// deletes it, other files ignore it (it lands on the desktop under them).
+export const dropTargetOf = (entry) => {
+  if (entry.id === "trash") return "trash";
+  if (entry.type === "folder") return `folder:${entry.id}`;
+  return undefined;
+};
+
 // What is under the pointer to drop on: the nearest [data-drop] around the
 // topmost element there ("desktop", "trash" or "window"), or null outside
 // the monitor.
