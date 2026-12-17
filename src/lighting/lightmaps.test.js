@@ -1,10 +1,18 @@
 import { afterEach, describe, expect, it } from "vitest";
 import gsap from "gsap";
-import { Color, MeshBasicMaterial, Texture } from "three";
+import {
+  Color,
+  DoubleSide,
+  FrontSide,
+  MeshBasicMaterial,
+  MeshStandardMaterial,
+  Texture,
+} from "three";
 import {
   LIGHTMAP_SCALE,
   applyLightmap,
   applyTwinkle,
+  lightmappedMaterials,
   nightMix,
   nightTimeline,
   shadeByNight,
@@ -170,5 +178,30 @@ describe("shadeByNight", () => {
     expect(material.lightMap).toBeNull();
     expect(material.toneMapped).toBe(false);
     expect(material.customProgramCacheKey()).toBe("shade-by-night-0.30");
+  });
+});
+
+describe("lightmappedMaterials", () => {
+  const day = new Texture();
+  const night = new Texture();
+  const gltf = {
+    Gold: new MeshStandardMaterial({ name: "Gold", side: DoubleSide }),
+    Wall: new MeshStandardMaterial({ name: "Wall", side: FrontSide }),
+  };
+
+  it("replaces each glTF material with a lightmapped one of the same name", () => {
+    const materials = lightmappedMaterials(gltf, day, night);
+    expect(Object.keys(materials)).toEqual(["Gold", "Wall"]);
+    expect(materials.Gold).toBeInstanceOf(MeshBasicMaterial);
+    expect(materials.Gold.name).toBe("Gold");
+    expect(materials.Gold.lightMap).toBe(day);
+  });
+
+  // Thin parts, like the gramophone horn, are single faces seen from both
+  // sides: dropping DoubleSide made half of them vanish.
+  it("keeps the glTF material's side", () => {
+    const materials = lightmappedMaterials(gltf, day, night);
+    expect(materials.Gold.side).toBe(DoubleSide);
+    expect(materials.Wall.side).toBe(FrontSide);
   });
 });
