@@ -97,7 +97,7 @@ PLAYER_PARTS = {
 CRANK_PARTS = {"Silver": "PlayerCrankArm", "Earth": "PlayerCrankHandle"}
 # The source's crank is too small to see turning from the room's camera.
 CRANK_SCALE = 1.6
-STAND_SIDE = 1.35  # a little wider than the case (1.29)
+STAND_SIDE = 0.9  # a hair inside the case (0.92), so the crank turns clear of it
 STAND_TOP_Y = 2.78  # the old stand's height
 STAND_ALONG = -0.32  # along the foam wall from where it meets x + z = 0
 STAND_DEPTH = 0.93  # from the foam wall to the stand's center
