@@ -12,7 +12,6 @@ import { Player } from "./models/Player";
 import { useFrame } from "@react-three/fiber";
 
 import { useMouseRotation } from "../hooks/useMouseRotation";
-import { Contact } from "./models/Contact";
 import { useTheme } from "../hooks/useTheme";
 import { useCameraView } from "../stores/cameraView";
 
@@ -66,7 +65,6 @@ function Apartment() {
       <Table />
       <Trash />
       <Player />
-      <Contact />
     </group>
   );
 }

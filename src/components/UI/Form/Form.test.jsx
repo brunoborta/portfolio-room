@@ -8,7 +8,6 @@ import {
 } from "@testing-library/react";
 import Form from ".";
 import { sendContactMessage } from "../../../services/contact";
-import { useEmailSuccess } from "../../../hooks/useEmailSuccess";
 
 vi.mock("../../../services/contact", () => ({ sendContactMessage: vi.fn() }));
 
@@ -28,7 +27,6 @@ function fillAndSend() {
 afterEach(() => {
   cleanup();
   vi.mocked(sendContactMessage).mockReset();
-  useEmailSuccess.setState({ emailSuccess: false });
 });
 
 describe("Form", () => {
@@ -45,12 +43,13 @@ describe("Form", () => {
     );
   });
 
-  it("flags success for the rest of the scene", async () => {
+  it("confirms when the message was sent", async () => {
     vi.mocked(sendContactMessage).mockResolvedValue({ ok: true });
     render(<Form />);
     fillAndSend();
-    await waitFor(() =>
-      expect(useEmailSuccess.getState().emailSuccess).toBe(true)
+    expect(await screen.findByRole("status")).toHaveProperty(
+      "textContent",
+      "Sent! Talk soon."
     );
   });
 
@@ -63,7 +62,6 @@ describe("Form", () => {
       "Couldn't send. Try again?"
     );
     expect(screen.getByPlaceholderText("Message").value).toBe("Hi!");
-    expect(useEmailSuccess.getState().emailSuccess).toBe(false);
     expect(screen.getByRole("button", { name: /send me/i })).toBeTruthy();
   });
 });

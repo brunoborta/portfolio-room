@@ -1,14 +1,12 @@
 import { useForm } from "react-hook-form";
 import { useState } from "react";
 import { PushButton } from "../../../os/retro";
-import { useEmailSuccess } from "../../../hooks/useEmailSuccess";
 import { sendContactMessage } from "../../../services/contact";
 import { Actions, Container, Input, StatusLine, TextArea } from "./styles";
 
 const Form = () => {
   const { register, reset, handleSubmit } = useForm();
   const [status, setStatus] = useState("idle");
-  const { setEmailSuccess } = useEmailSuccess();
 
   const onSubmit = async ({ name, email, message }) => {
     setStatus("sending");
@@ -17,7 +15,6 @@ const Form = () => {
       setStatus("failed");
       return;
     }
-    setEmailSuccess(true);
     setStatus("sent");
     // Leave the confirmation on screen for a moment before clearing.
     setTimeout(() => {
