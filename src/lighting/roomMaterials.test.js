@@ -31,3 +31,20 @@ describe("materialGlow", () => {
     expect(materialGlow("Wall")).toBeNull();
   });
 });
+
+describe("Tree.gltf", () => {
+  const meshesWithPhase = (model) =>
+    JSON.parse(readFileSync(`public/models/${model}.gltf`, "utf8"))
+      .meshes.filter((mesh) =>
+        mesh.primitives.some((p) => "COLOR_0" in p.attributes)
+      )
+      .map((mesh) => mesh.name);
+
+  // Without it every bulb gets phase 0 and they all pulse together.
+  it("gives only the bulbs a per-bulb twinkle phase", () => {
+    expect(meshesWithPhase("Tree")).toEqual(["TreeBulbs"]);
+    for (const model of MODELS.filter((m) => m !== "Tree")) {
+      expect(meshesWithPhase(model)).toEqual([]);
+    }
+  });
+});

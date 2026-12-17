@@ -1,10 +1,18 @@
-// Rebuild the bake scene from public/models, bake the day and night
-// lightmaps into public/lightmaps and write the models back with the
-// lightmap UV. Extra arguments go to the bake (e.g. --samples 256).
+// Rebuild the bake scene from public/models, bake both lightmap sets (normal
+// and christmas, day and night) and write the models back with the new
+// lightmap UV. Only --samples may be passed: a partial bake would leave the
+// lightmaps it skips on the old UVs (bakeArgs.mjs).
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { partialBakeError } from "./bakeArgs.mjs";
+
+const partial = partialBakeError(process.argv.slice(2));
+if (partial) {
+  console.error(partial);
+  process.exit(1);
+}
 
 const here = dirname(fileURLToPath(import.meta.url));
 const blender =
