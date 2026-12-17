@@ -2,15 +2,15 @@ import {
   Title,
   Subtitle,
   Comment,
-  Mouse,
+  Hint,
   PortfolioWrapper,
   TitleWrapper,
   SectionFull,
   BigAsTitle,
 } from "../styles";
 
-const Hero = ({ mouseRef, id }) => (
-  <SectionFull id={id}>
+const Hero = () => (
+  <SectionFull>
     <PortfolioWrapper>
       <Title>Bruno Borta</Title>
       <Subtitle>Portfolio</Subtitle>
@@ -20,7 +20,7 @@ const Hero = ({ mouseRef, id }) => (
       <Subtitle>Welcome to my (actual) room!</Subtitle>
       <Comment>(inspired by boko33&apos;s amazing website)</Comment>
     </TitleWrapper>
-    <Mouse ref={mouseRef} />
+    <Hint>Psst… try clicking the computer.</Hint>
   </SectionFull>
 );
 

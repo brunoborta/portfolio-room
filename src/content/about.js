@@ -1,4 +1,4 @@
-// Copy shared by the scroll cards and the right monitor's document.
+// Copy for the right monitor's document.
 
 export const developerJourney = {
   title: "The Developer Journey",

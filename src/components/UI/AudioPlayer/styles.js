@@ -14,7 +14,8 @@ export const Container = styled.div`
   color: var(--color-text);
   max-height: 15dvh;
   width: 40dvw;
-  z-index: 10;
+  /* Above the exit backdrop (20) and the monitors' screens (30-40). */
+  z-index: 50;
 
   box-shadow: 0 1rem 1.5rem rgba(21, 24, 51, 0.12);
   border-radius: 10px;

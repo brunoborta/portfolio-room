@@ -13,8 +13,8 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 
 // The room waits a bit further back behind the intro overlay and glides in
-// as it clears. Lives on a wrapper group: the camera belongs to the scroll
-// timeline, which would overwrite any tween on it.
+// as it clears. Lives on a wrapper group: the camera belongs to the
+// CameraRig, which would overwrite any tween on it.
 const DOLLY_START_Z = -2.5;
 
 const THEME_SETTINGS = {

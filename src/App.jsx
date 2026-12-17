@@ -9,14 +9,12 @@ import Navigation from "./components/UI/Navigation";
 import { useMouseRotation } from "./hooks/useMouseRotation";
 
 import GlobalStyle from "./globalStyles";
-import { Scroll, ScrollControls } from "@react-three/drei";
 
 import Intro from "./components/UI/Intro";
 import ToggleMode from "./components/UI/ToggleMode";
 import LoadingScreen from "./components/UI/LoadingScreen";
 import { useIntro } from "./hooks/useIntro";
 import { useTheme } from "./hooks/useTheme";
-import { useCameraView } from "./stores/cameraView";
 import ExitBackdrop from "./components/UI/ExitBackdrop";
 
 function App() {
@@ -25,7 +23,6 @@ function App() {
   const { handlePointerMove } = useMouseRotation();
   const { setLoadingCompleted } = useIntro();
   const { getActualTheme } = useTheme();
-  const inRoom = useCameraView((s) => s.view === "room");
 
   const handleLoadComplete = () => {
     setIsLoading(false);
@@ -47,6 +44,7 @@ function App() {
       <Navigation />
       <Leva hidden={hideDebug} />
       <AudioPlayer />
+      <Interface />
       <ExitBackdrop />
       <Canvas
         camera={{
@@ -60,12 +58,7 @@ function App() {
         onPointerMove={handlePointerMove}
       >
         <Suspense fallback={null}>
-          <ScrollControls damping={0.2} pages={9} enabled={inRoom}>
-            <Experience />
-            <Scroll html>
-              <Interface />
-            </Scroll>
-          </ScrollControls>
+          <Experience />
         </Suspense>
       </Canvas>
       {isLoading && <LoadingScreen onLoadComplete={handleLoadComplete} />}

@@ -52,8 +52,8 @@ function facing(mesh, camera) {
   });
 }
 
-// Camera pose for a named place, or null for "room" (the scroll timeline
-// drives it) and while the anchors it needs are not registered yet.
+// Camera pose for a named place, or null for "room" (the CameraRig keeps a
+// fixed pose for it) and while the anchors it needs are not registered yet.
 export function placePose(view, anchors, camera) {
   const { leftScreen, rightScreen, cristo } = anchors;
   const lens = { fov: camera.fov, aspect: camera.aspect, margin: 1.05 };

@@ -9,7 +9,8 @@ export const Container = styled.nav`
   flex-direction: row;
   align-items: center;
   gap: 1.5rem;
-  z-index: 10;
+  /* Above the exit backdrop (20) and the monitors' screens (30-40). */
+  z-index: 50;
   background: var(--color-card);
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);

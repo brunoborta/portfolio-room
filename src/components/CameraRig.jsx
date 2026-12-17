@@ -7,15 +7,15 @@ import { useCameraView } from "../stores/cameraView";
 import { anchors } from "../three/sceneAnchors";
 import { placePose } from "../three/placePoses";
 
+const ROOM_POSITION = new Vector3(0.5, 9, 18);
 const ROOM_TARGET = new Vector3(-0.5, 3, -2.5);
 const TWEEN = { duration: 1.2, ease: "power2.inOut" };
 
-// The only writer of the camera. In "room" it follows roomPosition (driven
-// by the scroll timeline for now); every other place is a pose computed
-// from the scene. Tweens always start from the live camera state, so a
-// view change mid-tween never jumps.
+// The only writer of the camera. "room" is a fixed pose; every other place
+// is a pose computed from the scene. Tweens always start from the live
+// camera state, so a view change mid-tween never jumps.
 export default function CameraRig() {
-  const { cameraRef, roomPosition } = useCamera();
+  const { cameraRef } = useCamera();
   const view = useCameraView((s) => s.view);
   const target = useRef(ROOM_TARGET.clone());
   const followRoom = useRef(true);
@@ -37,8 +37,7 @@ export default function CameraRig() {
       t: 1,
       ...TWEEN,
       onUpdate: () => {
-        // Room's end point is read live: the timeline may still be moving.
-        const toPosition = toRoom ? roomPosition.current : pose.position;
+        const toPosition = toRoom ? ROOM_POSITION : pose.position;
         const toTarget = toRoom ? ROOM_TARGET : pose.target;
         camera.position.lerpVectors(fromPosition, toPosition, progress.t);
         target.current.lerpVectors(fromTarget, toTarget, progress.t);
@@ -49,13 +48,13 @@ export default function CameraRig() {
     });
 
     return () => tween.kill();
-  }, [view, cameraRef, roomPosition]);
+  }, [view, cameraRef]);
 
   useFrame(() => {
     const camera = cameraRef.current;
     if (!camera) return;
     if (followRoom.current) {
-      camera.position.copy(roomPosition.current);
+      camera.position.copy(ROOM_POSITION);
       target.current.copy(ROOM_TARGET);
     }
     camera.lookAt(target.current);
