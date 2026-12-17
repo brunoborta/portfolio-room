@@ -69,6 +69,8 @@ function startDrag(event, { desktop, win, moveWindow }) {
     const dx = (move.clientX - start.x) / scale;
     const dy = (move.clientY - start.y) / scale;
     if (!dragging && Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
+    // Iframes would swallow the pointer while it passes over them.
+    desktop.dataset.dragging = "true";
     dragging = true;
     moveWindow(win.id, win.x + dx, win.y + dy);
   };
@@ -82,6 +84,7 @@ function startDrag(event, { desktop, win, moveWindow }) {
     window.removeEventListener("pointermove", onMove, true);
     window.removeEventListener("pointerup", onUp, true);
     window.removeEventListener("pointercancel", onUp, true);
+    delete desktop.dataset.dragging;
     if (!dragging) return;
     // The click that follows a drag is not a click on whatever is under
     // the cursor. If no click follows, stop waiting for it.

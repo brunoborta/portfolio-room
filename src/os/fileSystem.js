@@ -47,7 +47,7 @@ export const entries = {
     app: "photos",
     children: photos.map((p) => p.id),
     desktop: { x: 88, y: 56 },
-    size: { w: 460, h: 320 },
+    size: { w: 480, h: 372 },
   },
   "about-me": {
     id: "about-me",

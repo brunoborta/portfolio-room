@@ -91,7 +91,7 @@ const Desktop = () => {
             focused={win.z === topZ}
             desktopRef={surfaceRef}
           >
-            <AppView entry={entry} />
+            <AppView entry={entry} focused={win.z === topZ} />
           </Window>
         );
       })}
