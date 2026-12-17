@@ -3,6 +3,7 @@ import styled from "styled-components";
 import AppView from "./apps/AppView";
 import ContextMenu from "./ContextMenu";
 import { deletable } from "./desktopPoint";
+import { draggable } from "./drag";
 import { DESKTOP, desktopIds, entries } from "./fileSystem";
 import Icon from "./Icon";
 import { useOsStore, visibleEntries } from "./osStore";
@@ -34,6 +35,8 @@ const IconButton = styled.button`
   font: 400 16px ${pixelFont};
   color: ${palette.titleText};
   cursor: pointer;
+  touch-action: none;
+  opacity: ${({ $lifted }) => ($lifted ? 0.4 : 1)};
 
   span {
     padding: 0 4px;
@@ -59,6 +62,23 @@ const keepFocusPut = (event) => {
   if (!event.target.closest("input, textarea, select")) event.preventDefault();
 };
 
+// The file being dragged, following the pointer above everything.
+const Ghost = styled.div`
+  position: absolute;
+  z-index: 10001;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  opacity: 0.8;
+  pointer-events: none;
+  font: 400 16px ${pixelFont};
+  color: ${palette.titleText};
+  text-shadow: 1px 1px 0 ${palette.dark};
+  white-space: nowrap;
+`;
+
 const Desktop = () => {
   const surfaceRef = useRef(null);
   const windows = useOsStore((s) => s.windows);
@@ -70,7 +90,11 @@ const Desktop = () => {
   const openMenu = useOsStore((s) => s.openMenu);
   const closeMenu = useOsStore((s) => s.closeMenu);
   const trashed = useOsStore((s) => s.trashed);
+  const positions = useOsStore((s) => s.positions);
+  const dragging = useOsStore((s) => s.dragging);
   const removed = new Set(trashed);
+  const iconOf = (entry) =>
+    entry.id === "trash" && trashed.length ? "trashFull" : entry.icon;
 
   const topZ = Math.max(0, ...windows.map((w) => w.z));
 
@@ -78,6 +102,7 @@ const Desktop = () => {
     <Surface
       ref={surfaceRef}
       data-desktop
+      data-drop="desktop"
       onMouseDownCapture={keepFocusPut}
       onPointerDownCapture={(event) => {
         if (!event.target.closest("[role=menu]")) closeMenu();
@@ -91,31 +116,33 @@ const Desktop = () => {
     >
       <Wallpaper center={entries["contact-me"].desktop} />
 
-      {visibleEntries(desktopIds, showHidden, entries, removed).map((entry) => (
-        <IconButton
-          key={entry.id}
-          type="button"
-          $selected={selectedId === entry.id}
-          style={{ left: entry.desktop.x, top: entry.desktop.y }}
-          onClick={(event) => {
-            event.stopPropagation();
-            // A second click on a selected icon opens it: double clicks are
-            // unreliable on touch screens.
-            if (selectedId === entry.id) open(entry.id);
-            else select(entry.id);
-          }}
-          onDoubleClick={() => open(entry.id)}
-          onKeyDown={(event) => event.key === "Enter" && open(entry.id)}
-          {...deletable(entry.id, { trash, openMenu })}
-        >
-          <Icon
-            kind={
-              entry.id === "trash" && trashed.length ? "trashFull" : entry.icon
-            }
-          />
-          <span>{entry.name}</span>
-        </IconButton>
-      ))}
+      {visibleEntries(desktopIds, showHidden, entries, removed).map((entry) => {
+        const at = positions[entry.id] ?? entry.desktop;
+        return (
+          <IconButton
+            key={entry.id}
+            type="button"
+            data-drop={entry.id === "trash" ? "trash" : undefined}
+            $selected={selectedId === entry.id}
+            $lifted={dragging?.entryId === entry.id}
+            style={{ left: at.x, top: at.y }}
+            onClick={(event) => {
+              event.stopPropagation();
+              // A second click on a selected icon opens it: double clicks are
+              // unreliable on touch screens.
+              if (selectedId === entry.id) open(entry.id);
+              else select(entry.id);
+            }}
+            onDoubleClick={() => open(entry.id)}
+            onKeyDown={(event) => event.key === "Enter" && open(entry.id)}
+            {...deletable(entry.id, { trash, openMenu })}
+            {...draggable(entry.id)}
+          >
+            <Icon kind={iconOf(entry)} />
+            <span>{entry.name}</span>
+          </IconButton>
+        );
+      })}
 
       {windows.map((win) => {
         const entry = entries[win.entryId];
@@ -133,6 +160,13 @@ const Desktop = () => {
       })}
 
       <ContextMenu />
+
+      {dragging && (
+        <Ghost style={{ left: dragging.x, top: dragging.y }}>
+          <Icon kind={iconOf(entries[dragging.entryId])} />
+          <span>{entries[dragging.entryId].name}</span>
+        </Ghost>
+      )}
     </Surface>
   );
 };

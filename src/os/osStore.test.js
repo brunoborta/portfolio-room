@@ -176,3 +176,37 @@ describe("text files", () => {
     expect(state().textOf("todo")).toBe("[x] touch grass");
   });
 });
+
+describe("dragging files", () => {
+  it("puts a desktop icon where it is dropped, kept on the desktop", () => {
+    state().dropOn("todo", "desktop", { x: 300, y: 200 });
+    expect(state().positions.todo).toEqual({ x: 300, y: 200 });
+    state().dropOn("todo", "desktop", { x: -50, y: 9999 });
+    const { x, y } = state().positions.todo;
+    expect(x).toBeGreaterThan(0);
+    expect(y).toBeLessThan(DESKTOP.height);
+  });
+
+  it("deletes what is dropped on the trash", () => {
+    state().dropOn("photo-1", "trash", { x: 0, y: 0 });
+    expect(state().trashed).toEqual(["photo-1"]);
+  });
+
+  it("restores what is dragged out of the trash onto the desktop", () => {
+    state().trash("todo");
+    state().dropOn("todo", "desktop", { x: 300, y: 200 });
+    expect(state().trashed).toEqual([]);
+    expect(state().positions.todo).toEqual({ x: 300, y: 200 });
+  });
+
+  it("leaves a folder's file in its folder when dropped on the desktop", () => {
+    state().dropOn("photo-1", "desktop", { x: 300, y: 200 });
+    expect(state().positions["photo-1"]).toBeUndefined();
+  });
+
+  it("does nothing when dropped on another window", () => {
+    state().dropOn("todo", "window", { x: 300, y: 200 });
+    expect(state().positions.todo).toBeUndefined();
+    expect(state().trashed).toEqual([]);
+  });
+});

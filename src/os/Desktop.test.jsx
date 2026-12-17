@@ -3,6 +3,9 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import Desktop from "./Desktop";
 import { useOsStore } from "./osStore";
 
+// jsdom has no PointerEvent nor hit testing.
+globalThis.PointerEvent ??= class PointerEvent extends MouseEvent {};
+
 const openIds = () => useOsStore.getState().windows.map((w) => w.entryId);
 
 beforeEach(() => useOsStore.setState(useOsStore.getInitialState(), true));
@@ -84,5 +87,40 @@ describe("Desktop: text files", () => {
     const editor = screen.getByRole("textbox", { name: "todo.txt" });
     fireEvent.change(editor, { target: { value: "hello" } });
     expect(useOsStore.getState().textOf("todo")).toBe("hello");
+  });
+});
+
+describe("Desktop: dragging", () => {
+  const icon = (name) => screen.getByRole("button", { name: new RegExp(name) });
+  const dragTo = (element, target, to) => {
+    document.elementFromPoint = () => target;
+    fireEvent.pointerDown(element, { clientX: 100, clientY: 100, button: 0 });
+    fireEvent.pointerMove(window, to);
+    fireEvent.pointerUp(window, to);
+  };
+  afterEach(() => delete document.elementFromPoint);
+
+  it("moves an icon to where it is dropped", () => {
+    const { container } = render(<Desktop />);
+    const desktop = container.querySelector("[data-desktop]");
+    dragTo(icon("todo.txt"), desktop, { clientX: 300, clientY: 200 });
+    expect(useOsStore.getState().positions.todo).toEqual({ x: 300, y: 200 });
+  });
+
+  it("deletes an icon dropped on the trash", () => {
+    render(<Desktop />);
+    dragTo(icon("todo.txt"), icon("Trash"), { clientX: 900, clientY: 430 });
+    expect(useOsStore.getState().trashed).toEqual(["todo"]);
+  });
+
+  it("doesn't open the icon on the click that ends a drag", async () => {
+    const { container } = render(<Desktop />);
+    const desktop = container.querySelector("[data-desktop]");
+    const todo = icon("todo.txt");
+    fireEvent.click(todo);
+    dragTo(todo, desktop, { clientX: 300, clientY: 200 });
+    fireEvent.click(todo);
+    expect(openIds()).toEqual([]);
+    await new Promise((resolve) => setTimeout(resolve, 0));
   });
 });

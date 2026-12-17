@@ -1,5 +1,6 @@
 import styled from "styled-components";
 import { deletable } from "../desktopPoint";
+import { draggable } from "../drag";
 import { entries } from "../fileSystem";
 import Icon from "../Icon";
 import { useOsStore, visibleEntries } from "../osStore";
@@ -32,6 +33,8 @@ const Thumb = styled.button`
   color: ${({ $selected }) => ($selected ? palette.selectText : palette.ink)};
   font: 400 15px ${pixelFont};
   cursor: pointer;
+  touch-action: none;
+  opacity: ${({ $lifted }) => ($lifted ? 0.4 : 1)};
 
   img {
     width: 100%;
@@ -58,6 +61,7 @@ const Folder = ({ entry }) => {
   const trash = useOsStore((s) => s.trash);
   const openMenu = useOsStore((s) => s.openMenu);
   const trashed = useOsStore((s) => s.trashed);
+  const dragging = useOsStore((s) => s.dragging);
   const isTrash = entry.id === "trash";
   const children = isTrash
     ? trashed.map((id) => entries[id])
@@ -71,12 +75,14 @@ const Folder = ({ entry }) => {
           <Thumb
             type="button"
             $selected={selectedId === child.id}
+            $lifted={dragging?.entryId === child.id}
             onClick={() =>
               selectedId === child.id ? open(child.id) : select(child.id)
             }
             onDoubleClick={() => open(child.id)}
             onKeyDown={(event) => event.key === "Enter" && open(child.id)}
             {...deletable(child.id, { trash, openMenu })}
+            {...draggable(child.id)}
           >
             {child.src ? (
               <img src={child.src} alt="" draggable={false} />

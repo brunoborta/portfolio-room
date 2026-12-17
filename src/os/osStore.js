@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { DESKTOP, entries } from "./fileSystem";
+import { DESKTOP, desktopIds, entries } from "./fileSystem";
 
 const CASCADE = 24;
 const FIRST = { x: 120, y: 40 };
@@ -26,7 +26,14 @@ const initialState = {
   texts: {},
   // The right-click menu: the entry it is for and where, in desktop pixels.
   menu: null,
+  // Desktop icons the visitor moved, by id: their centers in desktop pixels.
+  positions: {},
+  // The file being dragged and the pointer, in desktop pixels.
+  dragging: null,
 };
+
+// An icon is 160 px wide with its name; its center stays this far in.
+const ICON_MARGIN = { x: 80, y: 48 };
 
 // An entry and everything inside it, as window entry ids.
 const withChildren = (id) => [id, ...(entries[id]?.children ?? [])];
@@ -108,6 +115,24 @@ export const useOsStore = create((set, get) => {
 
     write: (entryId, text) =>
       set({ texts: { ...get().texts, [entryId]: text } }),
+
+    setDragging: (dragging) => set({ dragging }),
+
+    // Where a dragged file lands: the trash deletes it, the desktop moves a
+    // desktop icon (and brings it back out of the trash), anything else
+    // leaves it where it was. A folder's file only goes back to its folder.
+    dropOn: (entryId, target, point) => {
+      if (target === "trash") {
+        get().trash(entryId);
+        return;
+      }
+      if (target !== "desktop") return;
+      if (get().trashed.includes(entryId)) get().restore(entryId);
+      if (!desktopIds.includes(entryId)) return;
+      const x = clamp(point.x, ICON_MARGIN.x, DESKTOP.width - ICON_MARGIN.x);
+      const y = clamp(point.y, ICON_MARGIN.y, DESKTOP.height - ICON_MARGIN.y);
+      set({ positions: { ...get().positions, [entryId]: { x, y } } });
+    },
 
     openMenu: (entryId, x, y) => set({ menu: { entryId, x, y } }),
 

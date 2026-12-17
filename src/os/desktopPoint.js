@@ -1,16 +1,10 @@
-import { DESKTOP } from "./fileSystem";
+import { toDesktop } from "./drag";
 
-// A pointer event's position in desktop pixels. The desktop is drawn
-// scaled (and in 3D) on the monitor, so client pixels don't match.
+// A pointer event's position in desktop pixels.
 export function desktopPoint(event) {
   const surface = event.currentTarget.closest("[data-desktop]");
-  const rect = surface?.getBoundingClientRect();
-  if (!rect?.width) return { x: 0, y: 0 };
-  const scale = DESKTOP.width / rect.width;
-  return {
-    x: (event.clientX - rect.left) * scale,
-    y: (event.clientY - rect.top) * scale,
-  };
+  if (!surface) return { x: 0, y: 0 };
+  return toDesktop(surface, event.clientX, event.clientY);
 }
 
 // Handlers that make a file deletable: Delete or Backspace while it has
