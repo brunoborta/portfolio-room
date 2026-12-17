@@ -71,7 +71,12 @@ GRAMOPHONE_SCALE = 0.78  # keeps the record 0.71 across, as it was
 # In the source the horn opens toward -y and the crank sticks out at +x;
 # turned by -135 degrees, still square to the wall, the crank faces the open
 # room (so the camera sees it turn) and the horn opens toward the lamp.
-GRAMOPHONE_YAW = -3 * math.pi / 4
+# The source turns the whole gramophone -38.7 degrees; the build squares it
+# up first, so these yaws are the case's and the stand's own. -45 degrees
+# (128.7 on the #debug panel from the old -135) sets the case square to the
+# foam wall, horn to the side and crank toward the room.
+GRAMOPHONE_YAW = -math.pi / 4
+STAND_YAW = -3 * math.pi / 4
 # Source materials -> the names the app colors.
 GRAMOPHONE_MATERIALS = {
     "Wood.001": "Earth",
@@ -502,6 +507,18 @@ def build_player():
     for obj in imported:
         for slot in obj.material_slots:
             slot.material = player_material(GRAMOPHONE_MATERIALS[slot.material.name])
+    # Square the source up: it turns everything about z by the case's yaw.
+    source_yaw = next(o for o in imported if o.name == "Plane.039").matrix_world.to_euler().z
+    square = Matrix.Rotation(-source_yaw, 4, "Z")
+    for obj in imported:
+        obj.matrix_world = square @ obj.matrix_world
+    # The crank turns about its arm's own x axis, through the arm's origin,
+    # as the old app turned it: the rod into the case lies on that axis and
+    # stays still, the arm and handle go round.
+    arm = next(o for o in imported if o.name == "Vert.003")
+    axis = arm.matrix_world.to_3x3() @ Vector((1, 0, 0))
+    assert axis.normalized().dot(Vector((1, 0, 0))) > 0.999, axis
+    arm_origin = arm.matrix_world.translation.copy()
     crank = [o for o in imported if o.name in ("Vert.003", "Cylinder.003")]
     body = join_and_split(
         [o for o in imported if o not in crank],
@@ -509,9 +526,8 @@ def build_player():
     )
     crank = join_and_split(crank, CRANK_PARTS)
 
-    # Pivot on the case's bottom center. The crank turns about +x, through
-    # where its rod leaves the case (part of the rod hides inside the case,
-    # bent away from the axle, so only the points at the wall count).
+    # Pivot on the case's bottom center. The axle point sits where the rod
+    # leaves the case, so the bigger crank grows outward from the wall.
     case = [v.co for v in body["PlayerCase"].data.vertices]
     case_max_x = max(v.x for v in case)
     pivot = Vector((
@@ -519,16 +535,7 @@ def build_player():
         (min(v.y for v in case) + max(v.y for v in case)) / 2,
         min(v.z for v in case),
     ))
-    inside = [
-        v.co
-        for v in crank["PlayerCrankArm"].data.vertices
-        if abs(v.co.x - case_max_x) < 0.06
-    ]
-    axle = Vector((
-        case_max_x,
-        sum(v.y for v in inside) / len(inside),
-        sum(v.z for v in inside) / len(inside),
-    ))
+    axle = Vector((case_max_x, arm_origin.y, arm_origin.z))
 
     x, z = by_foam_wall(STAND_ALONG, STAND_DEPTH)
     place = (
@@ -558,10 +565,10 @@ def build_player():
         bpy.ops.mesh.primitive_cube_add(size=1)
         box = bpy.context.active_object
         box.scale = (sx, sy, z1 - z0)
-        offset = Matrix.Rotation(GRAMOPHONE_YAW, 2) @ Vector((dx, dy))
+        offset = Matrix.Rotation(STAND_YAW, 2) @ Vector((dx, dy))
         centre = three_to_blender(x, (z0 + z1) / 2, z)
         box.location = (centre[0] + offset.x, centre[1] + offset.y, centre[2])
-        box.rotation_euler = (0, 0, GRAMOPHONE_YAW)
+        box.rotation_euler = (0, 0, STAND_YAW)
         box.data.materials.append(player_material("Table Top"))
         stand.append(box)
     join_and_split(stand, {"Table Top": "PlayerStand"})
