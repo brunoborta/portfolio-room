@@ -33,9 +33,9 @@ function ToggleMode() {
     { dependencies: [introCompleted] }
   );
 
-  // The knob covers the other mode's icon, so the one beside it shows the
-  // current mode: by day the knob sits left of the sun, at night right of
-  // the moon.
+  // The knob covers the current mode's icon, so the one beside it shows
+  // where a click goes: by day the moon on the right, at night the sun on
+  // the left.
   return (
     <Container ref={containerRef} style={{ opacity: 0 }}>
       <Toggle
@@ -47,7 +47,8 @@ function ToggleMode() {
       >
         <Icon
           data-icon="moon"
-          $side="left"
+          data-side="right"
+          $side="right"
           aria-hidden="true"
           xmlns="http://www.w3.org/2000/svg"
           viewBox="0 -960 960 960"
@@ -56,7 +57,8 @@ function ToggleMode() {
         </Icon>
         <Icon
           data-icon="sun"
-          $side="right"
+          data-side="left"
+          $side="left"
           aria-hidden="true"
           xmlns="http://www.w3.org/2000/svg"
           viewBox="0 -960 960 960"

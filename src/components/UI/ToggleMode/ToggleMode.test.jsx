@@ -35,8 +35,19 @@ describe("ToggleMode", () => {
     expect(toggle.querySelector("[data-icon='moon']")).toBeTruthy();
   });
 
-  // The knob follows the theme, also when the page opens at night.
-  it("puts the knob over the other mode's icon", () => {
+  // The knob covers the current mode's icon, so the one beside it shows
+  // where a click goes; it follows the theme, also when the page opens at
+  // night.
+  it("shows the mode a click switches to beside the knob", () => {
+    render(<ToggleMode />);
+    const toggle = screen.getByRole("switch", { name: "Night mode" });
+    const side = (icon) =>
+      toggle.querySelector(`[data-icon='${icon}']`).dataset.side;
+    expect(toggle.querySelector("[data-knob]").dataset.knob).toBe(side("sun"));
+    expect(side("moon")).not.toBe(side("sun"));
+  });
+
+  it("starts the knob on the night side when the page opens at night", () => {
     act(() => useTheme.setState({ isLight: false }));
     render(<ToggleMode />);
     const knob = screen
