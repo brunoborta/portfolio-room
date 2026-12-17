@@ -1,44 +1,51 @@
-import Button from "../Button";
-import { Container, ErrorLine, Input, TextArea } from "./styles";
 import { useForm } from "react-hook-form";
 import { useState } from "react";
-import { Loader } from "../Loader";
+import { PushButton } from "../../../os/retro";
 import { useEmailSuccess } from "../../../hooks/useEmailSuccess";
 import { sendContactMessage } from "../../../services/contact";
+import { Actions, Container, Input, StatusLine, TextArea } from "./styles";
 
 const Form = () => {
   const { register, reset, handleSubmit } = useForm();
-  const [loading, setLoading] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [status, setStatus] = useState("idle");
   const { setEmailSuccess } = useEmailSuccess();
 
   const onSubmit = async ({ name, email, message }) => {
-    setLoading(true);
-    setFailed(false);
+    setStatus("sending");
     const { ok } = await sendContactMessage({ name, email, message });
     if (!ok) {
-      setLoading(false);
-      setFailed(true);
+      setStatus("failed");
       return;
     }
     setEmailSuccess(true);
-    // Leave the success check on screen for a moment before clearing.
+    setStatus("sent");
+    // Leave the confirmation on screen for a moment before clearing.
     setTimeout(() => {
       reset();
-      setLoading(false);
+      setStatus("idle");
     }, 3000);
   };
+
+  const busy = status === "sending" || status === "sent";
+
   return (
     <Container onSubmit={handleSubmit(onSubmit)}>
       <Input type="text" placeholder="Name" {...register("name")} />
-      <Input type="email" {...register("email")} placeholder="Email" />
+      <Input type="email" placeholder="Email" {...register("email")} />
       <TextArea placeholder="Message" {...register("message")} />
-      {failed && (
-        <ErrorLine role="alert">Couldn&apos;t send. Try again?</ErrorLine>
-      )}
-      <Button type="submit" marginTop="0" withArrow={!loading}>
-        {loading ? <Loader /> : "Send me!"}
-      </Button>
+      <Actions>
+        {status === "failed" && (
+          <StatusLine $error role="alert">
+            Couldn&apos;t send. Try again?
+          </StatusLine>
+        )}
+        {status === "sent" && (
+          <StatusLine role="status">Sent! Talk soon.</StatusLine>
+        )}
+        <PushButton type="submit" disabled={busy}>
+          {status === "sending" ? "Sending…" : "Send me!"}
+        </PushButton>
+      </Actions>
     </Container>
   );
 };

@@ -1,5 +1,6 @@
 import styled from "styled-components";
 import { palette } from "../retro";
+import ContactMe from "./ContactMe";
 import DragonCraft from "./DragonCraft";
 import ImageViewer from "./ImageViewer";
 import Photos from "./Photos";
@@ -20,6 +21,7 @@ const APPS = {
   image: ImageViewer,
   snake: Snake,
   dragoncraft: DragonCraft,
+  contact: ContactMe,
 };
 
 // Picks what a window shows for its entry.

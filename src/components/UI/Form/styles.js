@@ -1,80 +1,58 @@
-import styled from "styled-components";
+import styled, { css } from "styled-components";
+import { palette, pixelFont, sunken } from "../../../os/retro";
 
+// The form lives inside BortaOS, so it wears the OS's retro look.
 export const Container = styled.form`
-  margin-top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-family: ${pixelFont};
 `;
 
-const basicValidationStyles = `
-background-size: 1.2rem;
-    background-repeat: no-repeat;
-    background-position: calc(100% - 1rem) center;
-`;
+const field = css`
+  ${sunken};
+  box-sizing: border-box;
+  width: 100%;
+  border: none;
+  padding: 8px 10px;
+  font: 400 18px ${pixelFont};
+  color: ${palette.ink};
 
-const fieldColors = `
-  background-color: var(--color-surface);
-  color: var(--color-text);
-  transition: all var(--time-animation-theme) ease;
   &::placeholder {
-    color: var(--color-text-muted);
+    color: ${palette.shadow};
+  }
+
+  &:focus {
+    outline: 2px dotted ${palette.ink};
+    outline-offset: -6px;
+  }
+
+  &:invalid:not(:placeholder-shown) {
+    color: #a01818;
   }
 `;
 
 export const Input = styled.input`
-  ${fieldColors}
-  width: 100%;
-  height: 2.5rem;
-  margin: 0.5rem 0;
-  padding: 0 2.5rem 0 1rem;
-  border: 1px solid var(--color-border);
-  border-radius: 2rem;
-  font-size: medium;
-  box-shadow:
-    rgba(50, 50, 93, 0.25) 0px 13px 27px -5px,
-    rgba(0, 0, 0, 0.3) 0px 8px 16px -8px;
-  &:invalid:not(:placeholder-shown) {
-    border-color: firebrick;
-    background-image: url(/media/checked_red.png);
-    ${basicValidationStyles};
-  }
-  &:valid {
-    background-image: url(/media/checked_green.png);
-    ${basicValidationStyles};
-  }
-  &:focus {
-    outline-color: var(--color-text);
-    outline-width: 2px;
-  }
+  ${field};
+  height: 38px;
 `;
 
 export const TextArea = styled.textarea`
-  ${fieldColors}
-  width: 100%;
-  height: 8rem;
-  margin: 0.5rem 0;
-  padding: 1rem;
-  border: 1px solid var(--color-border);
-  border-radius: 2rem;
-  font-size: large;
-  box-shadow:
-    rgba(50, 50, 93, 0.25) 0px 13px 27px -5px,
-    rgba(0, 0, 0, 0.3) 0px 8px 16px -8px;
-  &:invalid:not(:placeholder-shown) {
-    border-color: firebrick;
-    background-image: url(/media/checked_red.png);
-    ${basicValidationStyles};
-  }
-  &:valid {
-    background-image: url(/media/checked_green.png);
-    ${basicValidationStyles};
-  }
-  &:focus {
-    outline-color: var(--color-text);
-    outline-width: 2px;
-  }
+  ${field};
+  height: 120px;
+  resize: none;
 `;
 
-export const ErrorLine = styled.p`
-  margin: 0 0 0.75rem;
-  color: firebrick;
-  font-size: 0.95rem;
+export const Actions = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+`;
+
+export const StatusLine = styled.p`
+  flex: 1;
+  margin: 0;
+  font-size: 16px;
+  color: ${({ $error }) => ($error ? "#a01818" : "#1f6b1f")};
 `;
