@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import { Vector3 } from "three";
 import gsap from "gsap";
 import { useCamera } from "../hooks/useCamera";
@@ -17,6 +17,8 @@ const TWEEN = { duration: 1.2, ease: "power2.inOut" };
 export default function CameraRig() {
   const { cameraRef } = useCamera();
   const view = useCameraView((s) => s.view);
+  // A resize changes the lens aspect, so the pose is refit.
+  const { width, height } = useThree((s) => s.size);
   const target = useRef(ROOM_TARGET.clone());
   const followRoom = useRef(true);
 
@@ -48,7 +50,7 @@ export default function CameraRig() {
     });
 
     return () => tween.kill();
-  }, [view, cameraRef]);
+  }, [view, cameraRef, width, height]);
 
   useFrame(() => {
     const camera = cameraRef.current;
