@@ -771,67 +771,75 @@ def close_on_desk(obj):
     print(f"CLOSE {obj.name}: {walls} walls")
 
 
-# The desk's feet end in a slope whose quad came out twisted: its two
-# triangles use bottom edges 3 cm apart and cross each other, so the same
-# patch is drawn twice. It flickers as the room turns, and bakes a black
-# wedge where one triangle shades the other. Below this Blender height.
-FEET_TOP_Z = 1.5
+# The desk's legs and feet came in twice over: the same surfaces in two
+# different triangulations, sharing vertices. Drawn twice, they fight in
+# the depth buffer and flicker as the room turns with the mouse, and the
+# bake shades one copy with the other (black wedges on the feet). Below
+# this Blender height, under the desk top.
+LEGS_TOP_Z = 3.05
 
 
-def untwist_feet(obj):
-    """Replaces the second triangle of each crossing pair on the feet with
-    the one that completes the first one's quad (or just drops it when that
-    one exists): no more overlap."""
-    from mathutils.geometry import intersect_point_tri
+def flatten_doubled_legs(obj):
+    """Rebuilds each flat patch of the legs and feet that is covered twice
+    (its triangles add up to more than its outline) as one face spanning
+    that outline. Every such patch here is convex: a side, a top, a slope."""
+    from mathutils.geometry import convex_hull_2d
 
     bm = bmesh.from_edit_mesh(obj.data)
     world = obj.matrix_world
-    low = [
+    rotation = world.to_3x3()
+    below = [
         f
         for f in bm.faces
-        if len(f.verts) == 3
-        and (world @ f.calc_center_median()).z < FEET_TOP_Z
-        and f.calc_area() > 1e-6
+        if all((world @ v.co).z < LEGS_TOP_Z for v in f.verts)
+        and f.calc_area() > 1e-9
     ]
-    fixed = 0
-    used = set()
-    for a in low:
-        if not a.is_valid or a in used:
-            continue
-        for b in low:
-            if not b.is_valid or b is a or b in used:
+    planes = {}
+    for face in below:
+        normal = (rotation @ face.normal).normalized()
+        point = world @ face.verts[0].co
+        key = (*(round(c, 3) for c in normal), round(normal.dot(point), 4))
+        planes.setdefault(key, []).append(face)
+
+    rebuilt = 0
+    for faces in planes.values():
+        # Patches of one plane that touch each other.
+        groups = []
+        for face in faces:
+            touching = [g for g in groups if any(set(face.verts) & set(f.verts) for f in g)]
+            merged = [face]
+            for group in touching:
+                merged += group
+                groups.remove(group)
+            groups.append(merged)
+        for group in groups:
+            if len(group) < 2:
                 continue
-            if set(a.verts) & set(b.verts):
+            normal = group[0].normal
+            axis_u = (group[0].verts[1].co - group[0].verts[0].co).normalized()
+            axis_v = normal.cross(axis_u)
+            verts = list({v for f in group for v in f.verts})
+            flat = [(v.co.dot(axis_u), v.co.dot(axis_v)) for v in verts]
+            hull = [verts[i] for i in convex_hull_2d(flat)]
+            outline = sum(
+                flat_a[0] * flat_b[1] - flat_b[0] * flat_a[1]
+                for flat_a, flat_b in zip(
+                    [(v.co.dot(axis_u), v.co.dot(axis_v)) for v in hull],
+                    [(v.co.dot(axis_u), v.co.dot(axis_v)) for v in hull[1:] + hull[:1]],
+                )
+            ) / 2
+            covered = sum(f.calc_area() for f in group)
+            if len(hull) < 3 or covered <= abs(outline) * 1.02:
                 continue
-            if a.normal.dot(b.normal) < 0.999:
-                continue
-            if abs(b.normal.dot(a.verts[0].co - b.verts[0].co)) > 1e-4:
-                continue
-            centre = a.calc_center_median()
-            if not intersect_point_tri(centre, *[v.co for v in b.verts]):
-                continue
-            # a = top corner + bottom edge; b's top corner closes the quad.
-            height = lambda v: (world @ v.co).z
-            a_top = max(a.verts, key=height)
-            b_top = max(b.verts, key=height)
-            a_bottom = [v for v in a.verts if v is not a_top]
-            near = min(a_bottom, key=lambda v: (v.co - b_top.co).length)
-            ring = [a_top, near, b_top]
-            material, smooth = b.material_index, b.smooth
-            bm.faces.remove(b)
-            used.add(a)
-            # Where the quad's other half is already there, b was a stray
-            # copy and removing it is the whole fix.
-            if bm.faces.get(ring) is None:
-                new = bm.faces.new(ring)
-                if new.normal.dot(a.normal) < 0:
-                    new.normal_flip()
-                new.material_index, new.smooth = material, smooth
-                used.add(new)
-            fixed += 1
-            break
+            material, smooth = group[0].material_index, group[0].smooth
+            bmesh.ops.delete(bm, geom=group, context="FACES_ONLY")
+            new = bm.faces.new(hull)
+            if new.normal.dot(normal) < 0:
+                new.normal_flip()
+            new.material_index, new.smooth = material, smooth
+            rebuilt += 1
     bmesh.update_edit_mesh(obj.data)
-    print(f"UNTWIST {obj.name}: {fixed} feet")
+    print(f"FLATTEN {obj.name}: {rebuilt} doubled patches")
 
 
 def face_closed_sides_out(obj):
@@ -880,7 +888,7 @@ def unwrap(model, size):
     if model == "Table":
         for obj in meshes:
             close_on_desk(obj)
-            untwist_feet(obj)
+            flatten_doubled_legs(obj)
         bpy.ops.mesh.select_all(action="SELECT")
     bpy.ops.uv.smart_project(
         angle_limit=math.radians(66), island_margin=margin, scale_to_bounds=False
