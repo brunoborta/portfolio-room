@@ -83,10 +83,8 @@ def set_theme(scene, theme):
         bsdf.inputs["Emission Strength"].default_value = strength if night else 0
 
 
-def bake_target(model, size, theme):
-    image = bpy.data.images.new(
-        f"{model}-{theme}", size, size, alpha=False, float_buffer=True
-    )
+def bake_target(model, size, name):
+    image = bpy.data.images.new(name, size, size, alpha=False, float_buffer=True)
     for obj in model_meshes(model):
         for slot in obj.material_slots:
             nodes = slot.material.node_tree.nodes
@@ -132,12 +130,23 @@ def denoise_scene():
     denoise.inputs["HDR"].default_value = False
     output = tree.nodes.new("NodeGroupOutput")
     tree.links.new(source.outputs["Image"], denoise.inputs["Image"])
+    # Denoising a lightmap blurs across its islands' texels with no idea of
+    # the shape, smearing the light of one facet into the next: faceted
+    # models came out melted. The model's normals, baked into the same UVs,
+    # show it where the surface folds; OpenImageDenoise takes them only with
+    # an albedo, and a lightmap holds light alone, so that one is white.
+    normal = tree.nodes.new("CompositorNodeImage")
+    normal.name = "Normal"
+    tree.links.new(normal.outputs["Image"], denoise.inputs["Normal"])
+    albedo = tree.nodes.new("CompositorNodeImage")
+    albedo.name = "Albedo"
+    tree.links.new(albedo.outputs["Image"], denoise.inputs["Albedo"])
     tree.links.new(denoise.outputs["Image"], output.inputs[0])
     scene.compositing_node_group = tree
     return scene
 
 
-def save(image, path):
+def save(image, normal, path):
     pixels = np.empty(image.size[0] * image.size[1] * 4, dtype=np.float32)
     image.pixels.foreach_get(pixels)
     pixels = pixels.reshape(-1, 4)
@@ -147,10 +156,49 @@ def save(image, path):
 
     scene = denoise_scene()
     scene.render.resolution_x, scene.render.resolution_y = image.size
-    scene.compositing_node_group.nodes["Source"].image = image
+    nodes = scene.compositing_node_group.nodes
+    nodes["Source"].image = image
+    nodes["Normal"].image = normal
+    nodes["Albedo"].image = white(*image.size)
     scene.render.filepath = path
     bpy.ops.render.render(write_still=True, scene=scene.name)
     return os.path.getsize(path)
+
+
+def white(width, height):
+    image = bpy.data.images.get("White Albedo")
+    if image and tuple(image.size) == (width, height):
+        return image
+    if image:
+        bpy.data.images.remove(image)
+    image = bpy.data.images.new("White Albedo", width, height, float_buffer=True)
+    image.pixels.foreach_set(np.ones(width * height * 4, dtype=np.float32))
+    return image
+
+
+def bake_normals(model, size, margin):
+    """The model's object-space normals in its lightmap UVs, from -1 to 1,
+    as the denoiser's guide."""
+    image = bake_target(model, size, f"{model}-normal")
+    scene = bpy.context.scene
+    samples = scene.cycles.samples
+    scene.cycles.samples = 16
+    bpy.ops.object.bake(
+        type="NORMAL",
+        normal_space="OBJECT",
+        margin=margin,
+        margin_type="EXTEND",
+        use_clear=True,
+        target="IMAGE_TEXTURES",
+        uv_layer=LIGHTMAP_UV,
+    )
+    scene.cycles.samples = samples
+    pixels = np.empty(size * size * 4, dtype=np.float32)
+    image.pixels.foreach_get(pixels)
+    pixels = pixels.reshape(-1, 4)
+    pixels[:, :3] = pixels[:, :3] * 2 - 1
+    image.pixels.foreach_set(pixels.ravel())
+    return image
 
 
 def main():
@@ -183,24 +231,26 @@ def main():
 def bake_model(model, theme, folder, set_name):
     """Bakes one model's light for the current set and theme; returns bytes."""
     size = MODELS[model]
-    image = bake_target(model, size, theme)
+    margin = max(4, size // 128)
     meshes = model_meshes(model)
     bpy.ops.object.select_all(action="DESELECT")
     for obj in meshes:
         obj.data.uv_layers.active = obj.data.uv_layers[LIGHTMAP_UV]
         obj.select_set(True)
     bpy.context.view_layer.objects.active = meshes[0]
+    normal = bake_normals(model, size, margin)
+    image = bake_target(model, size, f"{model}-{theme}")
     bpy.ops.object.bake(
         type="DIFFUSE",
         pass_filter={"DIRECT", "INDIRECT"},
-        margin=max(4, size // 128),
+        margin=margin,
         margin_type="EXTEND",
         use_clear=True,
         target="IMAGE_TEXTURES",
         uv_layer=LIGHTMAP_UV,
     )
     path = os.path.join(folder, f"{model}-{theme}.webp")
-    size_bytes = save(image, path)
+    size_bytes = save(image, normal, path)
     print(f"BAKED {set_name} {model}-{theme}: {size}px {size_bytes / 1024:.0f} KB")
     return size_bytes
 

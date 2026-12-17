@@ -700,8 +700,11 @@ def unwrap(model, size):
     # an imported curtain is thousands of loose strips, each unwrapped into
     # an island thinner than a lightmap pixel that bakes black. Welding the
     # shared vertices lets the unwrap keep whole surfaces together; the
-    # export splits them again where the per-corner data differs.
-    bpy.ops.mesh.remove_doubles(threshold=1e-5)
+    # export splits them again where the per-corner data differs. Marking
+    # the welded edges whose normals differed as sharp keeps faceted models,
+    # like the statue on the desk, faceted: without it the weld averages
+    # their normals and the bake shades them smooth, as if melted.
+    bpy.ops.mesh.remove_doubles(threshold=1e-5, use_sharp_edge_from_normals=True)
     bpy.ops.uv.smart_project(
         angle_limit=math.radians(66), island_margin=margin, scale_to_bounds=False
     )
