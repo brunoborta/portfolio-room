@@ -102,14 +102,51 @@ def model_meshes(model):
     ]
 
 
-def save(image, path, scene):
+def denoise_scene():
+    """A tiny Workbench scene whose compositor runs OpenImageDenoise on an
+    image; rendering it writes the denoised lightmap."""
+    scene = bpy.data.scenes.get("Denoise")
+    if scene:
+        return scene
+    scene = bpy.data.scenes.new("Denoise")
+    scene.render.engine = "BLENDER_WORKBENCH"
+    scene.render.use_compositing = True
+    scene.render.resolution_percentage = 100
+    camera = bpy.data.objects.new("Denoise Camera", bpy.data.cameras.new("Denoise"))
+    scene.collection.objects.link(camera)
+    scene.camera = camera
+    scene.view_settings.view_transform = "Standard"
+    scene.view_settings.look = "None"
+    scene.render.image_settings.file_format = "WEBP"
+    scene.render.image_settings.color_mode = "RGB"
+    scene.render.image_settings.quality = 90
+
+    tree = bpy.data.node_groups.new("Denoise Lightmap", "CompositorNodeTree")
+    tree.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
+    source = tree.nodes.new("CompositorNodeImage")
+    source.name = "Source"
+    denoise = tree.nodes.new("CompositorNodeDenoise")
+    denoise.inputs["HDR"].default_value = False
+    output = tree.nodes.new("NodeGroupOutput")
+    tree.links.new(source.outputs["Image"], denoise.inputs["Image"])
+    tree.links.new(denoise.outputs["Image"], output.inputs[0])
+    scene.compositing_node_group = tree
+    return scene
+
+
+def save(image, path):
     pixels = np.empty(image.size[0] * image.size[1] * 4, dtype=np.float32)
     image.pixels.foreach_get(pixels)
     pixels = pixels.reshape(-1, 4)
     pixels[:, :3] = np.clip(pixels[:, :3] / LIGHTMAP_SCALE, 0, 1)
     pixels[:, 3] = 1
     image.pixels.foreach_set(pixels.ravel())
-    image.save_render(path, scene=scene)
+
+    scene = denoise_scene()
+    scene.render.resolution_x, scene.render.resolution_y = image.size
+    scene.compositing_node_group.nodes["Source"].image = image
+    scene.render.filepath = path
+    bpy.ops.render.render(write_still=True, scene=scene.name)
     return os.path.getsize(path)
 
 
@@ -142,7 +179,7 @@ def main():
                 uv_layer=LIGHTMAP_UV,
             )
             path = os.path.join(LIGHTMAPS_DIR, f"{model}-{theme}.webp")
-            size_bytes = save(image, path, scene)
+            size_bytes = save(image, path)
             total += size_bytes
             print(f"BAKED {model}-{theme}: {size}px {size_bytes / 1024:.0f} KB")
     print(f"BAKE OK total {total / 1024 / 1024:.2f} MB")

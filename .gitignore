@@ -27,3 +27,5 @@ dist-ssr
 
 # Lightmap bake scratch (rebuilt by yarn bake)
 tools/blender/out/
+
+__pycache__/

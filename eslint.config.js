@@ -13,7 +13,7 @@ export default [
   reactHooks.configs.flat.recommended,
   prettierRecommended,
   {
-    files: ["**/*.{js,jsx}"],
+    files: ["**/*.{js,jsx,mjs}"],
     languageOptions: {
       ecmaVersion: "latest",
       sourceType: "module",
@@ -69,7 +69,7 @@ export default [
     },
   },
   {
-    files: ["vite.config.js", "eslint.config.js"],
+    files: ["vite.config.js", "eslint.config.js", "tools/**/*.mjs"],
     languageOptions: { globals: { ...globals.node } },
   },
 ];
