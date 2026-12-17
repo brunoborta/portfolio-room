@@ -1,7 +1,10 @@
 import { useGLTF } from "@react-three/drei";
 import { useLightmappedMaterials } from "../../lighting/useLightmappedMaterials";
 import { useFrame } from "@react-three/fiber";
-import { useRef } from "react";
+import { useMemo, useRef } from "react";
+import { MeshBasicMaterial } from "three";
+import { shadeByNight } from "../../lighting/lightmaps";
+import { materialColor } from "../../lighting/roomMaterials";
 import { useWaveSurfer } from "../../hooks/useWaveSurfer";
 import _ from "lodash";
 import { useAudioBadge } from "../../hooks/useAudioBadge";
@@ -27,6 +30,21 @@ export function Player(props) {
   const crankRef = useRef();
   const { nodes, materials: gltfMaterials } = useGLTF("/models/Player.gltf");
   const materials = useLightmappedMaterials("Player", gltfMaterials);
+  // The crank turns while it plays, so its light can't be baked (the bake
+  // leaves it out): flat colors, dimmed at night.
+  const crankMaterials = useMemo(
+    () =>
+      Object.fromEntries(
+        Object.entries(CRANK).map(([name, material]) => [
+          name,
+          shadeByNight(
+            new MeshBasicMaterial({ color: materialColor(material, true) }),
+            0.45
+          ),
+        ])
+      ),
+    []
+  );
   const { isPlaying, handlePlayPause } = useWaveSurfer();
 
   useFrame(() => {
@@ -104,12 +122,12 @@ export function Player(props) {
             scale={crank.scale}
           >
             <group ref={crankRef}>
-              {Object.entries(CRANK).map(([name, material]) => (
+              {Object.keys(CRANK).map((name) => (
                 <mesh
                   key={name}
                   name={name}
                   geometry={nodes[name].geometry}
-                  material={materials[material]}
+                  material={crankMaterials[name]}
                 />
               ))}
             </group>

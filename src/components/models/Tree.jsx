@@ -32,32 +32,26 @@ export function Tree(props) {
   });
 
   const center = nodes.TreeTrunk.position;
-  const place = useControls({
+  // The foam wall runs diagonally, so moving along it takes x and z
+  // together: the panel moves the tree along the wall and out from it.
+  const { along, out, y, degrees } = useControls({
     Árvore: folder(
       {
-        x: {
-          value: center.x,
-          min: center.x - 1.5,
-          max: center.x + 1.5,
-          step: 0.01,
-        },
+        along: { value: 0, min: -2, max: 2, step: 0.01, label: "na parede" },
+        out: { value: 0, min: -1, max: 1, step: 0.01, label: "da parede" },
         // Height above where it stands now; 0 keeps it on the floor.
         y: { value: 0, min: -1, max: 1, step: 0.01 },
-        z: {
-          value: center.z,
-          min: center.z - 1.5,
-          max: center.z + 1.5,
-          step: 0.01,
-        },
         degrees: { value: 0, min: -180, max: 180, step: 1 },
       },
       { collapsed: true }
     ),
   });
+  const x = center.x + (along - out) * Math.SQRT1_2;
+  const z = center.z + (along + out) * Math.SQRT1_2;
 
   return (
     <group {...props} dispose={null}>
-      <Placed center={center} {...place}>
+      <Placed center={center} x={x} y={y} z={z} degrees={degrees}>
         {Object.entries(PARTS).map(([name, material]) => {
           const node = nodes[name];
           return (

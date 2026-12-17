@@ -51,9 +51,13 @@ SMALL_SHADE_BOTTOM, SMALL_SHADE_TOP = 3.5, 3.85
 # The holiday tree takes the bike's spot (measured bike center: 2.95, -0.33),
 # a little closer to the foam wall, and stays below the foam panels
 # (lowest at y 4.94). The room lies on the -x +z side of the foam wall.
-TREE_X, TREE_Z = 3.0, -0.38
 TREE_TOP = 4.75
 INTO_ROOM = (-math.sqrt(0.5), math.sqrt(0.5))
+# The tree stands out from the foam wall, centred, from the room's camera,
+# under the gap between the second and third foam panels.
+TREE_ALONG, TREE_DEPTH = 2.65, 0.95  # as by_foam_wall measures them
+TREE_X = FOAM_WALL / 2 + TREE_ALONG * math.sqrt(0.5) + TREE_DEPTH * INTO_ROOM[0]
+TREE_Z = -FOAM_WALL / 2 + TREE_ALONG * math.sqrt(0.5) + TREE_DEPTH * INTO_ROOM[1]
 
 # A wall sconce above the clock lights it at night, so the hands, which
 # follow the visitor's time, can be seen. The clock hangs on the window wall
@@ -668,14 +672,21 @@ def build_lights():
     )
 
 
-def leave_clock_hands_out():
-    """The hands turn with the visitor's time, so the bake must not cast
-    their shadow on the clock face at one fixed time. The app draws them
-    unlit instead (src/components/models/Clock.jsx)."""
-    for name in ("HourHand", "MinuteHand"):
-        hand = bpy.data.objects[prefixed("Clock", name)]
-        hand.hide_render = True
-        hand["no_bake"] = True
+def leave_moving_parts_out():
+    """The clock's hands turn with the visitor's time and the gramophone's
+    crank turns while it plays, so the bake must not cast their shadows on
+    the clock face, the case or the stand where they stood at bake time, nor
+    bake their own light, which would turn with them. The app draws them
+    unlit instead (src/components/models/Clock.jsx, Player.jsx)."""
+    for model, name in (
+        ("Clock", "HourHand"),
+        ("Clock", "MinuteHand"),
+        ("Player", "PlayerCrankArm"),
+        ("Player", "PlayerCrankHandle"),
+    ):
+        part = bpy.data.objects[prefixed(model, name)]
+        part.hide_render = True
+        part["no_bake"] = True
 
 
 def unwrap(model, size):
@@ -723,7 +734,7 @@ def main():
     build_tree()
     build_sconce()
     build_player()
-    leave_clock_hands_out()
+    leave_moving_parts_out()
     build_lights()
     for name, size in MODELS.items():
         unwrap(name, size)
