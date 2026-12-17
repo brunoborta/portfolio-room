@@ -10,7 +10,8 @@ LIGHTMAPS_DIR = os.path.join(ROOT, "public", "lightmaps")
 OUT_DIR = os.path.join(HERE, "out")
 BAKE_BLEND = os.path.join(OUT_DIR, "bake.blend")
 
-# Lightmap size per model. "Lamp" is built by build_bake_scene.py.
+# Lightmap size per model. GENERATED models are built by build_bake_scene.py
+# instead of imported.
 MODELS = {
     "Room": 2048,
     "Table": 1024,
@@ -22,7 +23,18 @@ MODELS = {
     "Trash": 256,
     "Player": 512,
     "Lamp": 256,
+    "Tree": 512,
 }
+GENERATED = ("Lamp", "Tree")
+
+# Two lightmap sets baked from the same scene and UVs: the year-round room
+# with the bike, and the holiday room with the tree in its place
+# (src/lighting/season.js picks one). Each set hides one model.
+SETS = {
+    "normal": LIGHTMAPS_DIR,
+    "christmas": os.path.join(LIGHTMAPS_DIR, "christmas"),
+}
+SET_HIDES = {"normal": "Tree", "christmas": "Bike"}
 
 # Light values are divided by this before they are stored in 8 bits, so
 # lamp hotspots above 1.0 survive; the app multiplies it back
@@ -36,6 +48,10 @@ SEP = "::"
 
 BAKE_IMAGE_NODE = "LIGHTMAP_BAKE"
 LIGHTMAP_UV = "lightmap"
+
+# Per-bulb random value the app uses to make the tree's bulbs twinkle out
+# of step (exported as COLOR_0 on the TreeBulbs mesh only).
+TWINKLE_ATTRIBUTE = "TwinklePhase"
 
 
 def prefixed(model, name):

@@ -2,8 +2,8 @@
 
 Run: blender -b --factory-startup --python build_bake_scene.py
 
-Imports every model in common.MODELS (all but "Lamp"), adds the floor lamp
-and the day and night light rigs, gives every mesh a `lightmap` UV map,
+Imports every model in common.MODELS except the GENERATED ones, builds the
+floor lamp and the Christmas tree, adds the day and night light rigs, gives every mesh a `lightmap` UV map,
 and saves tools/blender/out/bake.blend. Never touches Bruno's own .blend
 files.
 """
@@ -11,6 +11,7 @@ files.
 import json
 import math
 import os
+import random
 import sys
 
 import bpy
@@ -19,10 +20,12 @@ from mathutils import Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import (  # noqa: E402
     BAKE_BLEND,
+    GENERATED,
     LIGHTMAP_UV,
     MODELS,
     MODELS_DIR,
     OUT_DIR,
+    TWINKLE_ATTRIBUTE,
     prefixed,
     three_to_blender,
 )
@@ -35,6 +38,13 @@ CORNER = (-0.345, -5.069)
 LAMP_X, LAMP_Z = CORNER[0], CORNER[1] + 0.75
 SHADE_BOTTOM, SHADE_TOP = 5.0, 5.9
 
+# The holiday tree takes the bike's spot (measured bike center: 2.95, -0.33),
+# a little closer to the foam wall, and stays below the foam panels
+# (lowest at y 4.94). The room lies on the -x +z side of the foam wall.
+TREE_X, TREE_Z = 3.0, -0.38
+TREE_TOP = 4.75
+INTO_ROOM = (-math.sqrt(0.5), math.sqrt(0.5))
+
 # Light travels into the room through the window (the window wall's inward
 # normal is +x +z) and slightly down.
 SUN_TRAVEL = (1.0, -0.55, 1.0)
@@ -46,6 +56,7 @@ NIGHT_EMITTERS = {
     ("Table", "Screen 1"): ("#8FA4FF", 1.2),
     ("Table", "Screen 2"): ("#8FA4FF", 1.2),
     ("Lamp", "Lamp Shade"): ("#FFC98A", 5.0),
+    ("Tree", "Tree Bulbs"): ("#FFD9A0", 8.0),
 }
 
 
@@ -87,27 +98,51 @@ def material(name, color, roughness=0.6, metallic=0.0):
     return mat
 
 
-def add_mesh_object(name, mesh_op, mat, **kwargs):
+def add_mesh_object(model, name, mesh_op, mat, **kwargs):
     mesh_op(**kwargs)
     obj = bpy.context.active_object
-    obj.name = prefixed("Lamp", name)
-    obj.data.name = prefixed("Lamp", name)
+    obj.name = prefixed(model, name)
+    obj.data.name = prefixed(model, name)
     obj.data.materials.append(mat)
-    obj["model"] = "Lamp"
+    obj["model"] = model
     return obj
 
 
-def build_lamp():
-    collection = bpy.data.collections.new("Lamp")
+def model_collection(name):
+    """A new collection that receives the objects created next."""
+    collection = bpy.data.collections.new(name)
     bpy.context.scene.collection.children.link(collection)
-    layer_collection = bpy.context.view_layer.layer_collection.children["Lamp"]
+    layer_collection = bpy.context.view_layer.layer_collection.children[name]
     bpy.context.view_layer.active_layer_collection = layer_collection
+
+
+def end_model_collection():
+    bpy.context.view_layer.active_layer_collection = (
+        bpy.context.view_layer.layer_collection
+    )
+
+
+def join(objects, name):
+    bpy.ops.object.select_all(action="DESELECT")
+    for obj in objects:
+        obj.select_set(True)
+    bpy.context.view_layer.objects.active = objects[0]
+    bpy.ops.object.join()
+    joined = bpy.context.active_object
+    joined.name = name
+    joined.data.name = name
+    return joined
+
+
+def build_lamp():
+    model_collection("Lamp")
 
     metal = material(prefixed("Lamp", "Lamp Metal"), "#2B2B33", 0.4, 0.6)
     shade = material(prefixed("Lamp", "Lamp Shade"), "#F3E6D0", 0.9)
 
     pole_bottom = FLOOR_Y + 0.08
     add_mesh_object(
+        "Lamp",
         "LampBase",
         bpy.ops.mesh.primitive_cylinder_add,
         metal,
@@ -118,6 +153,7 @@ def build_lamp():
     )
     pole_height = SHADE_BOTTOM + 0.35 - pole_bottom
     add_mesh_object(
+        "Lamp",
         "LampPole",
         bpy.ops.mesh.primitive_cylinder_add,
         metal,
@@ -129,6 +165,7 @@ def build_lamp():
     # An open drum shade: a truncated cone without caps, so light leaves
     # through the top and the bottom as well as through the fabric.
     shade_obj = add_mesh_object(
+        "Lamp",
         "LampShade",
         bpy.ops.mesh.primitive_cone_add,
         shade,
@@ -145,10 +182,144 @@ def build_lamp():
     solidify.thickness = 0.02
     bpy.context.view_layer.objects.active = shade_obj
     bpy.ops.object.modifier_apply(modifier=solidify.name)
-    bpy.context.view_layer.active_layer_collection = (
-        bpy.context.view_layer.layer_collection
-    )
+    end_model_collection()
     print(f"LAMP at three ({LAMP_X:.3f}, {FLOOR_Y:.3f}, {LAMP_Z:.3f})")
+
+
+def tree_point(height, radius, angle):
+    """three.js position on the tree's axis frame (height above the floor)."""
+    return three_to_blender(
+        TREE_X + radius * math.cos(angle),
+        FLOOR_Y + height,
+        TREE_Z + radius * math.sin(angle),
+    )
+
+
+def build_tree():
+    model_collection("Tree")
+    rng = random.Random(25)  # the same tree on every build
+
+    branches = material(prefixed("Tree", "Tree Branches"), "#2F5D50", 0.8)
+    trunk = material(prefixed("Tree", "Tree Trunk"), "#6B4A3A", 0.9)
+    star = material(prefixed("Tree", "Tree Star"), "#F2D16B", 0.4, 0.3)
+    bulbs = material(prefixed("Tree", "Tree Bulbs"), "#FFD9A0", 0.3)
+    ornaments = {
+        "Yellow": material(prefixed("Tree", "Ornament Yellow"), "#F2D16B", 0.3, 0.4),
+        "Navy": material(prefixed("Tree", "Ornament Navy"), "#2D3671", 0.3, 0.4),
+        "Lilac": material(prefixed("Tree", "Ornament Lilac"), "#A99CC8", 0.3, 0.4),
+    }
+
+    add_mesh_object(
+        "Tree",
+        "TreeTrunk",
+        bpy.ops.mesh.primitive_cylinder_add,
+        trunk,
+        vertices=8,
+        radius=0.13,
+        depth=0.4,
+        location=tree_point(0.2, 0, 0),
+    )
+
+    # Stacked faceted cones, low-poly like the rest of the room. Each tier
+    # starts inside the one below so no gap shows.
+    base, depth, step = 0.3, 1.15, 0.72
+    radii = (0.85, 0.7, 0.54, 0.38)
+    tiers = []
+    for i, radius in enumerate(radii):
+        bottom = base + i * step
+        tier = add_mesh_object(
+            "Tree",
+            f"TreeTier{i}",
+            bpy.ops.mesh.primitive_cone_add,
+            branches,
+            vertices=9,
+            radius1=radius,
+            radius2=0,
+            depth=depth,
+            location=tree_point(bottom + depth / 2, 0, 0),
+            rotation=(0, 0, rng.uniform(0, math.pi)),
+        )
+        tiers.append((tier, bottom, radius))
+    branch_top = base + (len(radii) - 1) * step + depth
+    join([t for t, _, _ in tiers], prefixed("Tree", "TreeBranches"))
+
+    add_mesh_object(
+        "Tree",
+        "TreeStar",
+        bpy.ops.mesh.primitive_ico_sphere_add,
+        star,
+        subdivisions=1,
+        radius=0.15,
+        location=tree_point(branch_top + 0.05, 0, 0),
+    )
+
+    def surface_radius(height):
+        """The outermost tier's radius at a height above the floor."""
+        best = 0
+        for _, bottom, radius in tiers:
+            if bottom <= height <= bottom + depth:
+                best = max(best, radius * (1 - (height - bottom) / depth))
+        return best
+
+    # Ornaments hang just under each tier's rim, spread around it.
+    names = list(ornaments)
+    balls = {name: [] for name in names}
+    count = 0
+    for i, (_, bottom, radius) in enumerate(tiers):
+        per_tier = 5 - i
+        for j in range(per_tier):
+            height = bottom + 0.18
+            angle = (j + rng.uniform(-0.2, 0.2)) * 2 * math.pi / per_tier + i
+            name = names[count % len(names)]
+            count += 1
+            balls[name].append(
+                add_mesh_object(
+                    "Tree",
+                    f"Ornament{count}",
+                    bpy.ops.mesh.primitive_uv_sphere_add,
+                    ornaments[name],
+                    segments=8,
+                    ring_count=6,
+                    radius=0.09,
+                    location=tree_point(
+                        height, surface_radius(height) + 0.04, angle
+                    ),
+                )
+            )
+    for name, objects in balls.items():
+        join(objects, prefixed("Tree", f"TreeOrnaments{name}"))
+
+    # A strand of bulbs spiralling up the tree, each with its own random
+    # twinkle phase, stored per vertex for the app.
+    strand = []
+    bulb_count, turns = 42, 5.5
+    for i in range(bulb_count):
+        t = (i + 0.5) / bulb_count
+        height = base + 0.1 + t * (branch_top - base - 0.35)
+        angle = t * turns * 2 * math.pi
+        strand.append(
+            add_mesh_object(
+                "Tree",
+                f"Bulb{i}",
+                bpy.ops.mesh.primitive_ico_sphere_add,
+                bulbs,
+                subdivisions=1,
+                radius=0.045,
+                location=tree_point(height, surface_radius(height) + 0.02, angle),
+            )
+        )
+    verts_per_bulb = len(strand[0].data.vertices)
+    bulb_mesh = join(strand, prefixed("Tree", "TreeBulbs"))
+    phases = [rng.random() for _ in range(bulb_count)]
+    attribute = bulb_mesh.data.color_attributes.new(
+        TWINKLE_ATTRIBUTE, "FLOAT_COLOR", "POINT"
+    )
+    for index, value in enumerate(attribute.data):
+        phase = phases[index // verts_per_bulb]
+        value.color = (phase, 0, 0, 1)
+
+    end_model_collection()
+    print(f"TREE at three ({TREE_X:.3f}, {FLOOR_Y:.3f}, {TREE_Z:.3f})")
 
 
 def light_collection(name):
@@ -183,6 +354,19 @@ def build_lights():
         LAMP_X, (SHADE_BOTTOM + SHADE_TOP) / 2, LAMP_Z
     )
     night.objects.link(bulb_obj)
+
+    # The tree's warm glow, in front of it so the branches don't swallow it.
+    # Only the Christmas night bake shows it (bake_lightmaps.py).
+    tree_lights = light_collection("Tree Lights")
+    glow = bpy.data.lights.new("Tree Glow", "POINT")
+    glow.color = hex_rgb("#FFD9A0")
+    glow.energy = 120
+    glow.shadow_soft_size = 0.6
+    glow_obj = bpy.data.objects.new("Tree Glow", glow)
+    glow_obj.location = three_to_blender(
+        TREE_X + INTO_ROOM[0] * 1.0, FLOOR_Y + 1.8, TREE_Z + INTO_ROOM[1] * 1.0
+    )
+    tree_lights.objects.link(glow_obj)
 
     for name, color, strength in (
         ("Day World", "#DCD6EE", 1.0),
@@ -235,9 +419,10 @@ def main():
     os.makedirs(OUT_DIR, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     for name in MODELS:
-        if name != "Lamp":
+        if name not in GENERATED:
             import_model(name)
     build_lamp()
+    build_tree()
     build_lights()
     for name, size in MODELS.items():
         unwrap(name, size)

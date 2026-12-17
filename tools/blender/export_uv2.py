@@ -22,6 +22,7 @@ from common import (  # noqa: E402
     MODELS,
     MODELS_DIR,
     OUT_DIR,
+    TWINKLE_ATTRIBUTE,
     unprefixed,
 )
 
@@ -80,6 +81,9 @@ def export_model(model, path):
         export_extras=False,
         export_apply=False,
         export_draco_mesh_compression_enable=True,
+        # Only the tree's bulbs carry it: their twinkle phase, as COLOR_0.
+        export_vertex_color="NAME",
+        export_vertex_color_name=TWINKLE_ATTRIBUTE,
     )
 
 

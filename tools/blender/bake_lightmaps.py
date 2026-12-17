@@ -1,12 +1,12 @@
 """Bake the day and night lightmaps from tools/blender/out/bake.blend.
 
 Run: blender -b out/bake.blend --python bake_lightmaps.py -- [--samples N]
-     [--only Model,Model] [--themes day,night]
+     [--only Model,Model] [--themes day,night] [--sets normal,christmas]
 
 Bakes light only (diffuse direct + indirect, no surface color) into the
-`lightmap` UV map of every model and writes
-public/lightmaps/<Model>-<theme>.webp, sRGB-encoded after dividing by
-LIGHTMAP_SCALE.
+`lightmap` UV map of every model and writes <set folder>/<Model>-<theme>.webp
+(common.SETS), sRGB-encoded after dividing by LIGHTMAP_SCALE. Both sets come
+from this one scene, so they share its UVs; never rebuild between them.
 """
 
 import json
@@ -21,8 +21,9 @@ from common import (  # noqa: E402
     BAKE_IMAGE_NODE,
     LIGHTMAP_SCALE,
     LIGHTMAP_UV,
-    LIGHTMAPS_DIR,
     MODELS,
+    SET_HIDES,
+    SETS,
     script_args,
 )
 
@@ -155,34 +156,51 @@ def main():
     use_gpu(scene, int(option("--samples", "1024")))
     only = option("--only", ",".join(MODELS)).split(",")
     themes = option("--themes", "day,night").split(",")
-    os.makedirs(LIGHTMAPS_DIR, exist_ok=True)
+    sets = option("--sets", ",".join(SETS)).split(",")
 
     total = 0
-    for theme in themes:
-        set_theme(scene, theme)
-        for model in only:
-            size = MODELS[model]
-            image = bake_target(model, size, theme)
-            meshes = model_meshes(model)
-            bpy.ops.object.select_all(action="DESELECT")
-            for obj in meshes:
-                obj.data.uv_layers.active = obj.data.uv_layers[LIGHTMAP_UV]
-                obj.select_set(True)
-            bpy.context.view_layer.objects.active = meshes[0]
-            bpy.ops.object.bake(
-                type="DIFFUSE",
-                pass_filter={"DIRECT", "INDIRECT"},
-                margin=max(4, size // 128),
-                margin_type="EXTEND",
-                use_clear=True,
-                target="IMAGE_TEXTURES",
-                uv_layer=LIGHTMAP_UV,
+    for set_name in sets:
+        folder = SETS[set_name]
+        os.makedirs(folder, exist_ok=True)
+        hidden = SET_HIDES[set_name]
+        for model in MODELS:
+            bpy.data.collections[model].hide_render = model == hidden
+        for theme in themes:
+            set_theme(scene, theme)
+            # The tree's glow belongs to the holiday night only.
+            bpy.data.collections["Tree Lights"].hide_render = not (
+                set_name == "christmas" and theme == "night"
             )
-            path = os.path.join(LIGHTMAPS_DIR, f"{model}-{theme}.webp")
-            size_bytes = save(image, path)
-            total += size_bytes
-            print(f"BAKED {model}-{theme}: {size}px {size_bytes / 1024:.0f} KB")
+            for model in only:
+                if model == hidden:
+                    continue
+                total += bake_model(model, theme, folder, set_name)
     print(f"BAKE OK total {total / 1024 / 1024:.2f} MB")
+
+
+def bake_model(model, theme, folder, set_name):
+    """Bakes one model's light for the current set and theme; returns bytes."""
+    size = MODELS[model]
+    image = bake_target(model, size, theme)
+    meshes = model_meshes(model)
+    bpy.ops.object.select_all(action="DESELECT")
+    for obj in meshes:
+        obj.data.uv_layers.active = obj.data.uv_layers[LIGHTMAP_UV]
+        obj.select_set(True)
+    bpy.context.view_layer.objects.active = meshes[0]
+    bpy.ops.object.bake(
+        type="DIFFUSE",
+        pass_filter={"DIRECT", "INDIRECT"},
+        margin=max(4, size // 128),
+        margin_type="EXTEND",
+        use_clear=True,
+        target="IMAGE_TEXTURES",
+        uv_layer=LIGHTMAP_UV,
+    )
+    path = os.path.join(folder, f"{model}-{theme}.webp")
+    size_bytes = save(image, path)
+    print(f"BAKED {set_name} {model}-{theme}: {size}px {size_bytes / 1024:.0f} KB")
+    return size_bytes
 
 
 main()
