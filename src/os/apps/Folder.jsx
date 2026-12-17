@@ -1,0 +1,93 @@
+import styled from "styled-components";
+import { deletable } from "../desktopPoint";
+import { entries } from "../fileSystem";
+import Icon from "../Icon";
+import { useOsStore, visibleEntries } from "../osStore";
+import { palette, pixelFont, sunken } from "../retro";
+
+const Grid = styled.ul`
+  ${sunken};
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-content: start;
+  gap: 12px;
+  height: 100%;
+  margin: 0;
+  padding: 14px;
+  overflow: auto;
+  list-style: none;
+`;
+
+const Thumb = styled.button`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: 4px;
+  border: none;
+  background: ${({ $selected }) => ($selected ? palette.select : "none")};
+  color: ${({ $selected }) => ($selected ? palette.selectText : palette.ink)};
+  font: 400 15px ${pixelFont};
+  cursor: pointer;
+
+  img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    image-rendering: pixelated;
+  }
+`;
+
+const Empty = styled.p`
+  grid-column: 1 / -1;
+  margin: 0;
+  font: 400 16px ${pixelFont};
+  color: ${palette.shadow};
+`;
+
+// A folder window: thumbnails select on click and open on double click, and
+// can be deleted like the desktop's icons. The trash is one too, showing what
+// was deleted.
+const Folder = ({ entry }) => {
+  const selectedId = useOsStore((s) => s.selectedId);
+  const select = useOsStore((s) => s.select);
+  const open = useOsStore((s) => s.open);
+  const trash = useOsStore((s) => s.trash);
+  const openMenu = useOsStore((s) => s.openMenu);
+  const trashed = useOsStore((s) => s.trashed);
+  const isTrash = entry.id === "trash";
+  const children = isTrash
+    ? trashed.map((id) => entries[id])
+    : visibleEntries(entry.children, false, entries, new Set(trashed));
+
+  return (
+    <Grid>
+      {children.length === 0 && <Empty>This folder is empty.</Empty>}
+      {children.map((child) => (
+        <li key={child.id}>
+          <Thumb
+            type="button"
+            $selected={selectedId === child.id}
+            onClick={() =>
+              selectedId === child.id ? open(child.id) : select(child.id)
+            }
+            onDoubleClick={() => open(child.id)}
+            onKeyDown={(event) => event.key === "Enter" && open(child.id)}
+            {...deletable(child.id, { trash, openMenu })}
+          >
+            {child.src ? (
+              <img src={child.src} alt="" draggable={false} />
+            ) : (
+              <Icon kind={child.icon} />
+            )}
+            <span>{child.name}</span>
+          </Thumb>
+        </li>
+      ))}
+    </Grid>
+  );
+};
+
+export default Folder;

@@ -1,6 +1,8 @@
 import { useRef } from "react";
 import styled from "styled-components";
 import AppView from "./apps/AppView";
+import ContextMenu from "./ContextMenu";
+import { deletable } from "./desktopPoint";
 import { DESKTOP, desktopIds, entries } from "./fileSystem";
 import Icon from "./Icon";
 import { useOsStore, visibleEntries } from "./osStore";
@@ -49,6 +51,14 @@ const IconButton = styled.button`
   }
 `;
 
+// A mouse press on a button would focus it, and the browser scrolls the
+// monitor's 3D-placed page to "show" what got focus, moving the screen from
+// under the pointer before the click lands. Buttons take clicks without
+// focus; text fields still take it, and the keyboard still moves it.
+const keepFocusPut = (event) => {
+  if (!event.target.closest("input, textarea, select")) event.preventDefault();
+};
+
 const Desktop = () => {
   const surfaceRef = useRef(null);
   const windows = useOsStore((s) => s.windows);
@@ -56,14 +66,32 @@ const Desktop = () => {
   const showHidden = useOsStore((s) => s.showHidden);
   const select = useOsStore((s) => s.select);
   const open = useOsStore((s) => s.open);
+  const trash = useOsStore((s) => s.trash);
+  const openMenu = useOsStore((s) => s.openMenu);
+  const closeMenu = useOsStore((s) => s.closeMenu);
+  const trashed = useOsStore((s) => s.trashed);
+  const removed = new Set(trashed);
 
   const topZ = Math.max(0, ...windows.map((w) => w.z));
 
   return (
-    <Surface ref={surfaceRef} onClick={() => select(null)}>
+    <Surface
+      ref={surfaceRef}
+      data-desktop
+      onMouseDownCapture={keepFocusPut}
+      onPointerDownCapture={(event) => {
+        if (!event.target.closest("[role=menu]")) closeMenu();
+      }}
+      onClick={() => select(null)}
+      onContextMenu={(event) => {
+        event.preventDefault();
+        closeMenu();
+      }}
+      onKeyDown={(event) => event.key === "Escape" && closeMenu()}
+    >
       <Wallpaper center={entries["contact-me"].desktop} />
 
-      {visibleEntries(desktopIds, showHidden).map((entry) => (
+      {visibleEntries(desktopIds, showHidden, entries, removed).map((entry) => (
         <IconButton
           key={entry.id}
           type="button"
@@ -78,8 +106,13 @@ const Desktop = () => {
           }}
           onDoubleClick={() => open(entry.id)}
           onKeyDown={(event) => event.key === "Enter" && open(entry.id)}
+          {...deletable(entry.id, { trash, openMenu })}
         >
-          <Icon kind={entry.icon} />
+          <Icon
+            kind={
+              entry.id === "trash" && trashed.length ? "trashFull" : entry.icon
+            }
+          />
           <span>{entry.name}</span>
         </IconButton>
       ))}
@@ -98,6 +131,8 @@ const Desktop = () => {
           </Window>
         );
       })}
+
+      <ContextMenu />
     </Surface>
   );
 };

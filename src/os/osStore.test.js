@@ -117,3 +117,62 @@ describe("visibleEntries", () => {
     ]);
   });
 });
+
+describe("the trash", () => {
+  const onDesktop = () =>
+    visibleEntries(desktopIds, false, entries, new Set(state().trashed)).map(
+      (e) => e.id
+    );
+
+  it("is on the desktop, next to a Projects folder", () => {
+    expect(desktopIds).toContain("trash");
+    expect(entries.trash.name).toBe("Trash");
+    expect(desktopIds).toContain("projects");
+    expect(entries.projects.children.length).toBeGreaterThan(0);
+  });
+
+  it("takes a deleted file off the desktop and closes its window", () => {
+    state().open("todo");
+    state().trash("todo");
+    expect(onDesktop()).not.toContain("todo");
+    expect(state().trashed).toEqual(["todo"]);
+    expect(state().windows).toHaveLength(0);
+  });
+
+  it("can't be thrown in itself", () => {
+    state().trash("trash");
+    expect(state().trashed).toEqual([]);
+  });
+
+  it("takes a deleted file out of its folder", () => {
+    state().trash("photo-2");
+    const inFolder = visibleEntries(
+      entries.photos.children,
+      false,
+      entries,
+      new Set(state().trashed)
+    ).map((e) => e.id);
+    expect(inFolder).not.toContain("photo-2");
+  });
+
+  it("puts a restored file back where it was", () => {
+    state().trash("todo");
+    state().restore("todo");
+    expect(onDesktop()).toContain("todo");
+    expect(state().trashed).toEqual([]);
+  });
+
+  it("keeps what is in it: nothing is deleted from the trash", () => {
+    state().trash("todo");
+    state().trash("todo");
+    expect(state().trashed).toEqual(["todo"]);
+  });
+});
+
+describe("text files", () => {
+  it("keep what the visitor writes in them", () => {
+    expect(state().textOf("todo")).toBe(entries.todo.content);
+    state().write("todo", "[x] touch grass");
+    expect(state().textOf("todo")).toBe("[x] touch grass");
+  });
+});

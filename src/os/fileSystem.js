@@ -18,6 +18,19 @@ const photo = (n) => ({
 
 const photos = [1, 2, 3, 4, 5, 6].map(photo);
 
+// TODO(bruno): real project images.
+const project = (n) => ({
+  id: `project-${n}`,
+  name: `project-${n}.svg`,
+  icon: "image",
+  type: "image",
+  app: "image",
+  src: `/media/projects/placeholder-${n}.svg`,
+  size: { w: 420, h: 340 },
+});
+
+const projects = [1, 2, 3, 4].map(project);
+
 const ABOUT_ME = `Welcome to my digital lair!
 
 This is where all the magic happens. Literally.
@@ -44,7 +57,7 @@ export const entries = {
     name: "Photos",
     icon: "folder",
     type: "folder",
-    app: "photos",
+    app: "folder",
     children: photos.map((p) => p.id),
     desktop: { x: 88, y: 56 },
     size: { w: 480, h: 372 },
@@ -99,7 +112,29 @@ export const entries = {
     desktop: { x: DESKTOP.width - 88, y: 156 },
     size: { w: 760, h: 470 },
   },
+  projects: {
+    id: "projects",
+    name: "Projects",
+    icon: "folder",
+    type: "folder",
+    app: "folder",
+    children: projects.map((p) => p.id),
+    desktop: { x: DESKTOP.width - 88, y: 256 },
+    size: { w: 480, h: 372 },
+  },
+  // A folder like any other, holding what was deleted; its files can be
+  // opened or put back, but not deleted. It can't be deleted either.
+  trash: {
+    id: "trash",
+    name: "Trash",
+    icon: "trash",
+    type: "folder",
+    app: "folder",
+    desktop: { x: DESKTOP.width - 88, y: DESKTOP.height - 64 },
+    size: { w: 440, h: 320 },
+  },
   ...Object.fromEntries(photos.map((p) => [p.id, p])),
+  ...Object.fromEntries(projects.map((p) => [p.id, p])),
 };
 
 export const desktopIds = [
@@ -109,5 +144,7 @@ export const desktopIds = [
   "todo",
   "snake",
   "dragoncraft",
+  "projects",
   "contact-me",
+  "trash",
 ];

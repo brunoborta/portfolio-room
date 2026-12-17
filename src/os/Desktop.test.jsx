@@ -37,3 +37,52 @@ describe("Desktop", () => {
     expect(useOsStore.getState().selectedId).toBeNull();
   });
 });
+
+describe("Desktop: deleting", () => {
+  const icon = (name) => screen.getByRole("button", { name: new RegExp(name) });
+
+  it("moves the selected icon to the trash with the Delete key", () => {
+    render(<Desktop />);
+    fireEvent.click(icon("todo.txt"));
+    fireEvent.keyDown(icon("todo.txt"), { key: "Delete" });
+    expect(screen.queryByRole("button", { name: /todo\.txt/ })).toBeNull();
+  });
+
+  it("offers Delete on right click", () => {
+    render(<Desktop />);
+    fireEvent.contextMenu(icon("todo.txt"));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Delete" }));
+    expect(useOsStore.getState().trashed).toEqual(["todo"]);
+  });
+
+  // The trash is a folder like any other, except nothing is deleted there.
+  it("shows the trash as a folder, where files open but can't be deleted", () => {
+    useOsStore.getState().trash("todo");
+    useOsStore.getState().open("trash");
+    render(<Desktop />);
+    const file = screen.getByRole("button", { name: /^todo\.txt/ });
+    fireEvent.contextMenu(file);
+    expect(screen.queryByRole("menuitem", { name: "Delete" })).toBeNull();
+    fireEvent.click(screen.getByRole("menuitem", { name: "Open" }));
+    expect(openIds()).toContain("todo");
+  });
+
+  it("puts a file back from its menu in the trash", () => {
+    useOsStore.getState().trash("todo");
+    useOsStore.getState().open("trash");
+    render(<Desktop />);
+    fireEvent.contextMenu(screen.getByRole("button", { name: /^todo\.txt/ }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Restore" }));
+    expect(useOsStore.getState().trashed).toEqual([]);
+  });
+});
+
+describe("Desktop: text files", () => {
+  it("can be written in", () => {
+    useOsStore.getState().open("todo");
+    render(<Desktop />);
+    const editor = screen.getByRole("textbox", { name: "todo.txt" });
+    fireEvent.change(editor, { target: { value: "hello" } });
+    expect(useOsStore.getState().textOf("todo")).toBe("hello");
+  });
+});

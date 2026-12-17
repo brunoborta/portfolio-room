@@ -14,7 +14,22 @@ const fit = (x, y, w, h) => ({
 
 let nextWindowId = 1;
 
-const initialState = { windows: [], selectedId: null, showHidden: false };
+// Deleting is for the visit only: a reload brings every file back, with its
+// original text.
+const initialState = {
+  windows: [],
+  selectedId: null,
+  showHidden: false,
+  // Deleted files, in the trash.
+  trashed: [],
+  // Text files as the visitor rewrote them, by id.
+  texts: {},
+  // The right-click menu: the entry it is for and where, in desktop pixels.
+  menu: null,
+};
+
+// An entry and everything inside it, as window entry ids.
+const withChildren = (id) => [id, ...(entries[id]?.children ?? [])];
 
 export const useOsStore = create((set, get) => {
   const topZ = () => Math.max(0, ...get().windows.map((w) => w.z));
@@ -70,8 +85,43 @@ export const useOsStore = create((set, get) => {
     select: (entryId) => set({ selectedId: entryId }),
 
     setShowHidden: (showHidden) => set({ showHidden }),
+
+    trash: (entryId) => {
+      const { trashed, windows } = get();
+      if (entryId === "trash" || !entries[entryId]) return;
+      // Nothing is deleted from the trash itself.
+      if (trashed.includes(entryId)) return;
+      const closing = withChildren(entryId);
+      set({
+        trashed: [...trashed, entryId],
+        windows: windows.filter((w) => !closing.includes(w.entryId)),
+        selectedId: null,
+        menu: null,
+      });
+    },
+
+    restore: (entryId) =>
+      set({ trashed: get().trashed.filter((id) => id !== entryId) }),
+
+    textOf: (entryId) =>
+      get().texts[entryId] ?? entries[entryId]?.content ?? "",
+
+    write: (entryId, text) =>
+      set({ texts: { ...get().texts, [entryId]: text } }),
+
+    openMenu: (entryId, x, y) => set({ menu: { entryId, x, y } }),
+
+    closeMenu: () => set({ menu: null }),
   };
 });
 
-export const visibleEntries = (ids, showHidden, lookup = entries) =>
-  ids.map((id) => lookup[id]).filter((e) => e && (showHidden || !e.hidden));
+export const visibleEntries = (
+  ids,
+  showHidden,
+  lookup = entries,
+  removed = new Set()
+) =>
+  ids
+    .filter((id) => !removed.has(id))
+    .map((id) => lookup[id])
+    .filter((e) => e && (showHidden || !e.hidden));

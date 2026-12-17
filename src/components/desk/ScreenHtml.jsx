@@ -32,6 +32,26 @@ const Glass = styled.button`
 // handlers and from the exit backdrop.
 const stop = (event) => event.stopPropagation();
 
+// Focusing something on the screen (a menu item, a text box) makes the
+// browser scroll drei's clipped containers to "show" it at its unscaled
+// layout position, which throws the whole screen off the monitor. They never
+// scroll on purpose: put them straight back. A callback ref, because drei
+// mounts the screen's DOM in a root of its own, after this component.
+function holdStill(frame) {
+  const containers = [];
+  for (let el = frame?.parentElement; el && el !== document.body;) {
+    containers.push(el);
+    el = el.parentElement;
+  }
+  const reset = (event) => {
+    const el = event.currentTarget;
+    if (el.scrollTop || el.scrollLeft) el.scrollTo(0, 0);
+  };
+  containers.forEach((el) => el.addEventListener("scroll", reset));
+  return () =>
+    containers.forEach((el) => el.removeEventListener("scroll", reset));
+}
+
 // DOM content laid flat on a screen quad. Until the screen is `active` a
 // sheet of glass covers it: clicking the glass calls `onActivate`. Without
 // `onActivate` there is no glass, and clicks pass through to the room.
@@ -58,6 +78,7 @@ const ScreenHtml = ({
       zIndexRange={[40, 30]}
     >
       <Frame
+        ref={holdStill}
         style={{ width: widthPx, height: heightPx }}
         onPointerDown={stop}
         onPointerUp={stop}

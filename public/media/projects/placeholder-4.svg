@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 640 480">
+  <rect width="640" height="480" fill="#2D3671"/>
+  <rect x="60" y="150" width="520" height="290" rx="8" fill="#F4EFE2" opacity="0.12"/>
+  <rect x="60" y="150" width="520" height="34" rx="8" fill="#F2D16B" opacity="0.5"/>
+  <text x="40" y="80" font-family="monospace" font-size="40" fill="#F2D16B">project 4</text>
+  <text x="40" y="124" font-family="monospace" font-size="22" fill="#F2D16B" opacity="0.8">placeholder</text>
+</svg>

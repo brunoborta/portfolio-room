@@ -3,9 +3,9 @@ import { palette } from "../retro";
 import ContactMe from "./ContactMe";
 import DragonCraft from "./DragonCraft";
 import ImageViewer from "./ImageViewer";
-import Photos from "./Photos";
 import Snake from "./Snake";
-import TextViewer from "./TextViewer";
+import TextEditor from "./TextEditor";
+import Folder from "./Folder";
 
 const Placeholder = styled.div`
   display: grid;
@@ -16,8 +16,8 @@ const Placeholder = styled.div`
 `;
 
 const APPS = {
-  text: TextViewer,
-  photos: Photos,
+  text: TextEditor,
+  folder: Folder,
   image: ImageViewer,
   snake: Snake,
   dragoncraft: DragonCraft,

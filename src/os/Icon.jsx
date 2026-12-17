@@ -33,6 +33,22 @@ const shapes = {
     ["#B35400", 10, 5, 2, 1],
     ["#B35400", 12, 4, 2, 1],
   ],
+  // A bin, and the same bin with paper sticking out once something is in it.
+  trash: [
+    ["#9AA0B4", 3, 3, 10, 2],
+    ["#9AA0B4", 7, 1, 2, 2],
+    ["#C3C8D8", 4, 5, 8, 10],
+    ["#7B7B86", 6, 7, 1, 7],
+    ["#7B7B86", 9, 7, 1, 7],
+  ],
+  trashFull: [
+    [palette.paper, 5, 0, 4, 3],
+    [palette.paper, 8, 1, 4, 3],
+    ["#9AA0B4", 3, 3, 10, 2],
+    ["#C3C8D8", 4, 5, 8, 10],
+    ["#7B7B86", 6, 7, 1, 7],
+    ["#7B7B86", 9, 7, 1, 7],
+  ],
   snake: [
     ["#111118", 1, 1, 14, 14],
     ["#7BD36B", 3, 8, 6, 2],
