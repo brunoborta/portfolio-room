@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { findEgg } from "../../eggs/eggStore";
 import styled from "styled-components";
 import { useCameraView } from "../../stores/cameraView";
-import { palette, pixelFont } from "../retro";
+import { palette, pixelFont, raised } from "../retro";
 import { createGame, step, turn } from "./snakeLogic";
+import { usesMouse } from "../../utils/pointer";
 
 const COLS = 20;
 const ROWS = 18;
@@ -37,6 +38,43 @@ const Layout = styled.div`
   }
 `;
 
+// The arrows for the thumb, laid out like a keyboard's (one up, three
+// below), and R on its own to the right.
+const Pad = styled.div`
+  display: flex;
+  /* R lines up with the bottom row of arrows. */
+  align-items: flex-end;
+  gap: 24px;
+  margin-top: 12px;
+`;
+
+const Arrows = styled.div`
+  display: grid;
+  grid-template-areas:
+    ". up ."
+    "left down right";
+  gap: 6px;
+`;
+
+const PadButton = styled.button`
+  ${raised};
+  grid-area: ${({ $area }) => $area};
+  width: 64px;
+  height: 64px;
+  border: none;
+  font: 600 26px ${pixelFont};
+  color: ${palette.ink};
+  touch-action: manipulation;
+  user-select: none;
+`;
+
+const ARROWS = [
+  { dir: "up", label: "Up", glyph: "▲" },
+  { dir: "left", label: "Left", glyph: "◀" },
+  { dir: "right", label: "Right", glyph: "▶" },
+  { dir: "down", label: "Down", glyph: "▼" },
+];
+
 function draw(canvas, game) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
@@ -65,7 +103,11 @@ const Snake = ({ focused }) => {
     createGame({ cols: COLS, rows: ROWS })
   );
   const [started, setStarted] = useState(false);
-  const usingOs = useCameraView((s) => s.view === "os");
+  // No keyboard on a touch screen: arrows under the board instead.
+  const [touch] = useState(() => !usesMouse());
+  // BortaOS is in use on the monitor, or full screen out of the phone on
+  // touch screens.
+  const usingOs = useCameraView((s) => s.view === "os" || s.view === "phoneOs");
   const playing = started && focused && usingOs && !game.over;
 
   useEffect(() => {
@@ -74,17 +116,24 @@ const Snake = ({ focused }) => {
     return () => clearInterval(id);
   }, [playing]);
 
+  const steer = (dir) => {
+    setStarted(true);
+    setGame((g) => turn(g, dir));
+  };
+  const restart = () => {
+    setStarted(false);
+    setGame(createGame({ cols: COLS, rows: ROWS }));
+  };
+
   useEffect(() => {
     if (!focused || !usingOs) return;
     const onKeyDown = (event) => {
       if (KEYS[event.key]) {
         event.preventDefault();
-        setStarted(true);
-        setGame((g) => turn(g, KEYS[event.key]));
+        steer(KEYS[event.key]);
       } else if (event.key === "r" || event.key === "R") {
         event.preventDefault();
-        setStarted(false);
-        setGame(createGame({ cols: COLS, rows: ROWS }));
+        restart();
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -102,10 +151,34 @@ const Snake = ({ focused }) => {
   return (
     <Layout>
       <p>
-        {started ? `Score: ${game.score}` : "Press an arrow key to start"}
+        {started
+          ? `Score: ${game.score}`
+          : touch
+            ? "Tap an arrow to start"
+            : "Press an arrow key to start"}
         {game.over ? " · Game over! Press R" : ""}
       </p>
       <canvas ref={canvasRef} width={COLS * CELL} height={ROWS * CELL} />
+      {touch && (
+        <Pad>
+          <Arrows>
+            {ARROWS.map(({ dir, label, glyph }) => (
+              <PadButton
+                key={dir}
+                type="button"
+                aria-label={label}
+                $area={dir}
+                onClick={() => steer(dir)}
+              >
+                {glyph}
+              </PadButton>
+            ))}
+          </Arrows>
+          <PadButton type="button" aria-label="Restart" onClick={restart}>
+            R
+          </PadButton>
+        </Pad>
+      )}
     </Layout>
   );
 };
