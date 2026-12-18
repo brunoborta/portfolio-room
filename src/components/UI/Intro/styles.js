@@ -37,6 +37,7 @@ const Line = styled.p`
 export const Name = styled(Line).attrs({ as: "h1" })`
   top: 18dvh;
   right: 4rem;
+  margin-left: 2rem;
   font-size: clamp(3.5rem, 9vw, 8rem);
   text-align: right;
 
@@ -45,12 +46,34 @@ export const Name = styled(Line).attrs({ as: "h1" })`
   }
 `;
 
-export const Welcome = styled(Line).attrs({ as: "h2" })`
+// The small line above the name.
+export const Lead = styled.span`
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: clamp(1.25rem, 2.5vw, 2.25rem);
+  font-weight: 500;
+`;
+
+export const Welcome = styled(Line).attrs({ as: "div" })`
   top: 36dvh;
   left: 4rem;
-  font-size: clamp(2.25rem, 5vw, 4.5rem);
+  margin-right: 2rem;
+
+  h2 {
+    margin: 0;
+    font-size: clamp(2.25rem, 5vw, 4.5rem);
+  }
 
   @media (width <= 425px) {
     left: 2rem;
   }
+`;
+
+// The smaller line under the welcome: who and where, which the chapter 1
+// card doesn't say.
+export const Note = styled.p`
+  margin: 1rem 0 0;
+  font-size: clamp(1.1rem, 1.8vw, 1.6rem);
+  font-weight: 500;
+  color: var(--color-text-muted);
 `;

@@ -31,8 +31,13 @@ afterEach(cleanup);
 describe("Intro", () => {
   it("says who and where over the blurred room", () => {
     render(<Intro />);
-    expect(screen.getByText("Bruno Borta")).toBeTruthy();
-    expect(screen.getByText("Welcome to my room!")).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
+      "Hey there! My name is Bruno Borta."
+    );
+    expect(screen.getByRole("heading", { level: 2 }).textContent).toBe(
+      "Welcome to my digital lair."
+    );
+    expect(screen.getByText(/creative developer/i)).toBeTruthy();
   });
 
   it("waits for the loading before it plays", () => {

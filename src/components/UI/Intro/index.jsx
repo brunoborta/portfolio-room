@@ -2,7 +2,7 @@ import { useRef } from "react";
 import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
 
-import { Container, Name, Welcome } from "./styles";
+import { Container, Lead, Name, Note, Welcome } from "./styles";
 import { useIntro } from "../../../hooks/useIntro";
 
 // Each line rises in, holds, and fades away before the next one.
@@ -48,8 +48,14 @@ const Intro = () => {
 
   return (
     <Container ref={containerRef}>
-      <Name ref={nameRef}>Bruno Borta</Name>
-      <Welcome ref={welcomeRef}>Welcome to my room!</Welcome>
+      <Name ref={nameRef}>
+        <Lead>Hey there! My name is </Lead>
+        Bruno Borta.
+      </Name>
+      <Welcome ref={welcomeRef}>
+        <h2>Welcome to my digital lair.</h2>
+        <Note>Creative developer from Brazil, based in Berlin.</Note>
+      </Welcome>
     </Container>
   );
 };
