@@ -3,6 +3,7 @@ import { deletable } from "../desktopPoint";
 import { draggable, dropTargetOf } from "../drag";
 import { entries } from "../fileSystem";
 import Icon from "../Icon";
+import PhonePhoto from "../PhonePhoto";
 import { useOsStore, visibleEntries } from "../osStore";
 import { palette, pixelFont, sunken } from "../retro";
 
@@ -36,11 +37,9 @@ const Thumb = styled.button`
   touch-action: none;
   opacity: ${({ $lifted }) => ($lifted ? 0.4 : 1)};
 
-  img {
-    width: 100%;
+  canvas {
     aspect-ratio: 4 / 3;
-    object-fit: cover;
-    image-rendering: pixelated;
+    height: auto;
   }
 `;
 
@@ -88,7 +87,7 @@ const Folder = ({ entry }) => {
             {...draggable(child.id)}
           >
             {child.src ? (
-              <img src={child.src} alt="" draggable={false} />
+              <PhonePhoto src={child.src} alt="" fit="cover" />
             ) : (
               <Icon kind={child.icon} />
             )}
