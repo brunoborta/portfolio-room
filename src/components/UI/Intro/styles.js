@@ -42,7 +42,7 @@ export const Name = styled(Line).attrs({ as: "h1" })`
   text-align: right;
 
   /* On a phone the name shrinks to stay on one line. */
-  @media (width <= 425px) {
+  @media (width <= 480px) {
     top: 30dvh;
     right: 2rem;
     font-size: 14vw;
@@ -69,7 +69,7 @@ export const Welcome = styled(Line).attrs({ as: "div" })`
   }
 
   /* On a phone both lines gather around the middle of the tall screen. */
-  @media (width <= 425px) {
+  @media (width <= 480px) {
     top: 44dvh;
     left: 2rem;
 
