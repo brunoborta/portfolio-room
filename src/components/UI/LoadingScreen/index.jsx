@@ -110,7 +110,7 @@ const LoadingScreen = ({ onLoadComplete }) => {
   return (
     <Container ref={containerRef}>
       <Content>
-        <Logo>BR</Logo>
+        <Logo>BB</Logo>
         <LoadingText>Loading Experience...</LoadingText>
         <ProgressBar>
           <ProgressFill ref={progressFillRef} />

@@ -9,7 +9,7 @@ const AFTER_ENTRANCE = "1.6s";
 
 // Above the monitors' screens (drei layers them from 30 to 40, and they sweep
 // across the page while the camera flies back to the room), below the
-// cursor (45) and the navigation (50).
+// cursor (45) and the theme switch (50).
 const LAYER = 42;
 
 // The open chapter's text, floating over the room like the old scroll's

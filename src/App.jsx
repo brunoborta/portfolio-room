@@ -3,7 +3,6 @@ import { Canvas } from "@react-three/fiber";
 import { Leva } from "leva";
 import Experience from "./components/Experience";
 import AudioPlayer from "./components/UI/AudioPlayer";
-import Navigation from "./components/UI/Navigation";
 
 import { useMouseRotation } from "./hooks/useMouseRotation";
 
@@ -37,7 +36,6 @@ function App() {
       <GlobalStyle theme={getActualTheme()} />
       <ToggleMode />
       {!skipIntro && <Intro />}
-      <Navigation />
       <Leva hidden={hideDebug} />
       <AudioPlayer />
       <ExitBackdrop />
