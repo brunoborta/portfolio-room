@@ -7,7 +7,10 @@ import { useCameraView } from "../stores/cameraView";
 import { anchors } from "../three/sceneAnchors";
 import { placePose } from "../three/placePoses";
 
-const ROOM_POSITION = new Vector3(0.5, 9, 18);
+// As framed at fov 40 from (0.5, 9, 18), but at the scene's fov 50: closer
+// along the same line of sight. (A narrower lens made the Cristo view back
+// off until the chair stood in front of it.)
+const ROOM_POSITION = new Vector3(0.28, 7.68, 13.5);
 const ROOM_TARGET = new Vector3(-0.5, 3, -2.5);
 const ROOM_UP = new Vector3(0, 1, 0);
 const TWEEN = { duration: 1.2, ease: "power2.inOut" };

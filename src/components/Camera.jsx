@@ -12,7 +12,7 @@ export default function Camera() {
   const { fov, near, far } = useControls({
     "Perspective Camera": folder(
       {
-        fov: { value: 40, min: 10, max: 120, step: 1 },
+        fov: { value: 50, min: 10, max: 120, step: 1 },
         near: { value: 0.1, min: 0.1, max: 1000, step: 0.1 },
         far: { value: 40, min: 1, max: 1000, step: 1 },
       },
@@ -42,8 +42,8 @@ export default function Camera() {
       <PerspectiveCamera
         shadows
         ref={cameraRef}
-        position={[0.5, 9, 18]}
-        fov={40}
+        position={[0.28, 7.68, 13.5]}
+        fov={50}
         near={0.1}
         far={40}
       />
