@@ -4,6 +4,8 @@
 //
 // Each paragraph is JSX, so it can hold <strong>bold</strong>, <em>, links…
 // An apostrophe is written &apos; (JSX's lint asks for it).
+import ContactPlace from "./ContactPlace";
+
 export const VAULT = {
   title: "My Work Vault",
   paragraphs: [
@@ -15,7 +17,9 @@ export const VAULT = {
     </>,
     <>
       Go ahead. Click around. If you want to{" "}
-      <strong>contact me, check the computer!</strong>
+      <strong>
+        contact me, check the <ContactPlace />!
+      </strong>
     </>,
   ],
 };

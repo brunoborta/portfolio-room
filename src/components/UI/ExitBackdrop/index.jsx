@@ -26,7 +26,12 @@ const ExitBackdrop = () => {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [away, back]);
 
-  return away ? <Layer data-testid="exit-backdrop" onClick={back} /> : null;
+  // At the phone on the desk (touch screens only) the taps go to the 3D
+  // scene: on the phone they open its apps, beside it they go back
+  // (src/components/models/Phone.jsx). Escape still goes back.
+  return away && view !== "phone" ? (
+    <Layer data-testid="exit-backdrop" data-zoom="out" onClick={back} />
+  ) : null;
 };
 
 export default ExitBackdrop;

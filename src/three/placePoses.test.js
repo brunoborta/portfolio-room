@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   BoxGeometry,
+  BufferGeometry,
+  Float32BufferAttribute,
   Group,
   Mesh,
   PerspectiveCamera,
@@ -23,9 +25,28 @@ function makeScene() {
   const cristo = new Mesh(new BoxGeometry(0.5, 1, 0.5));
   cristo.position.set(4, 0, 0);
 
-  parent.add(leftScreen, rightScreen, cristo);
+  // As Phone.gltf has its screen: a unit plane lying flat in its own
+  // geometry, sized by its object's scale and stood up by its rotation.
+  const flat = new BufferGeometry();
+  flat.setAttribute(
+    "position",
+    new Float32BufferAttribute(
+      [-0.5, 0, -0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 0, 0.5],
+      3
+    )
+  );
+  flat.setAttribute(
+    "normal",
+    new Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], 3)
+  );
+  const phone = new Mesh(flat);
+  phone.position.set(-1.5, -0.8, 0.5);
+  phone.scale.set(0.2, 1, 0.4);
+  phone.rotation.x = Math.PI / 2;
+
+  parent.add(leftScreen, rightScreen, cristo, phone);
   parent.updateMatrixWorld(true);
-  return { leftScreen, rightScreen, cristo };
+  return { leftScreen, rightScreen, cristo, phone };
 }
 
 const camera = new PerspectiveCamera(50, 16 / 9);
@@ -86,6 +107,64 @@ describe("placePose", () => {
     const zoom = placePose("twoWorldsText", anchors, camera);
     const text = placePose("text", anchors, camera);
     expect(zoom.position.distanceTo(text.position)).toBeCloseTo(0, 6);
+  });
+
+  it("has no phone pose until the phone is registered", () => {
+    expect(placePose("phone", { ...anchors, phone: null }, camera)).toBeNull();
+    expect(
+      placePose("phoneOs", { ...anchors, phone: null }, camera)
+    ).toBeNull();
+  });
+
+  // Chapter 2 on touch screens: the phone with a little of the desk around
+  // it, then its screen filling the view as its apps open.
+  it("looks at the phone, then closes in on its screen for its apps", () => {
+    const phone = placePose("phone", anchors, camera);
+    const apps = placePose("phoneOs", anchors, camera);
+    for (const pose of [phone, apps]) {
+      expect(pose.target.x).toBeCloseTo(10 - 0.75, 6);
+      expect(pose.position.x).toBeCloseTo(pose.target.x, 6);
+      expect(pose.position.z).toBeGreaterThan(pose.target.z);
+      // From a little above, over the microphone arm in front of it.
+      expect(pose.position.y).toBeGreaterThan(pose.target.y);
+    }
+    expect(apps.target.y).toBeCloseTo(2 - 0.4, 6);
+    expect(phone.position.distanceTo(phone.target)).toBeGreaterThan(
+      apps.position.distanceTo(apps.target)
+    );
+    // Upright, not on its side.
+    expect(apps.up.y).toBeCloseTo(1, 6);
+    expect(apps.up.x).toBeCloseTo(0, 6);
+  });
+
+  // Entering the phone: its screen covers the whole view, so the apps open
+  // out of it.
+  it("covers the whole view with the phone's screen for its apps", () => {
+    for (const lens of [camera, new PerspectiveCamera(50, 0.46)]) {
+      const { position, target } = placePose("phoneOs", anchors, lens);
+      const viewHeight =
+        2 * position.distanceTo(target) * Math.tan((25 * Math.PI) / 180);
+      // The screen is 0.1 wide and 0.2 tall in the world.
+      expect(viewHeight).toBeLessThanOrEqual(0.2 + 1e-6);
+      expect(viewHeight * lens.aspect).toBeLessThanOrEqual(0.1 + 1e-6);
+    }
+  });
+
+  // On touch screens the chapter card takes the bottom of the screen, so
+  // the phone and the Cristo sit in its upper part.
+  it("leaves the bottom of the view to the chapter card", () => {
+    const phone = placePose("phone", anchors, camera);
+    expect(phone.target.y).toBeLessThan(2 - 0.4);
+    const cristo = placePose("cristo", anchors, camera);
+    expect(cristo.target.y).toBeLessThan(2);
+  });
+
+  // Chapter 3 on touch screens: the Cristo alone, without the monitor.
+  it("frames the Cristo alone, from the monitor's side", () => {
+    const { position, target } = placePose("cristo", anchors, camera);
+    expect(target.x).toBeCloseTo(12, 6);
+    expect(position.x).toBeCloseTo(12, 6);
+    expect(position.z).toBeGreaterThan(target.z);
   });
 
   it("returns fresh vectors the caller may tween", () => {

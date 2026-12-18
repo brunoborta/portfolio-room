@@ -22,6 +22,14 @@ describe("ExitBackdrop", () => {
     expect(view()).toBe("desk");
   });
 
+  // On touch screens the phone on the desk is tapped in the 3D scene
+  // itself, which handles a tap beside it (src/components/models/Phone.jsx).
+  it("leaves the phone view's taps to the scene", () => {
+    goTo("phone");
+    const { queryByTestId } = render(<ExitBackdrop />);
+    expect(queryByTestId("exit-backdrop")).toBeNull();
+  });
+
   it("goes back one level on Escape", () => {
     goTo("text");
     render(<ExitBackdrop />);

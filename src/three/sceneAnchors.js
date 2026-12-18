@@ -4,4 +4,5 @@ export const anchors = {
   leftScreen: null,
   rightScreen: null,
   cristo: null,
+  phone: null,
 };

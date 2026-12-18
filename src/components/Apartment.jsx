@@ -7,6 +7,7 @@ import { Drawer } from "./models/Drawer";
 import { Purifier } from "./models/Purifier";
 import { Room } from "./models/Room";
 import { Table } from "./models/Table";
+import { Phone } from "./models/Phone";
 import { Trash } from "./models/Trash";
 import { Player } from "./models/Player";
 import { Lamp } from "./models/Lamp";
@@ -68,6 +69,7 @@ function Apartment() {
       <Drawer />
       <Purifier />
       <Table />
+      <Phone />
       <Trash />
       <Player />
       <Lamp />

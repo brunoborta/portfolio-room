@@ -63,6 +63,7 @@ export default [
             "shadow-mapSize-height",
             "target-position",
             "toneMapped",
+            "onPointerMissed",
           ],
         },
       ],

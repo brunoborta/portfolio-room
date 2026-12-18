@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   act,
   cleanup,
@@ -33,6 +33,29 @@ describe("ChapterCard", () => {
     render(<ChapterCard />);
     expect(card()).toBeNull();
     expect(tab()).toBeNull();
+  });
+
+  it("sends to the computer with a mouse", () => {
+    render(<ChapterCard />);
+    start();
+    expect(card().textContent).toMatch(/check the computer!/);
+  });
+
+  // On touch screens BortaOS opens out of the phone on the desk.
+  it("sends to the phone on a touch screen", () => {
+    vi.stubGlobal("matchMedia", (query) => ({
+      matches: false,
+      media: query,
+      addEventListener() {},
+      removeEventListener() {},
+    }));
+    try {
+      render(<ChapterCard />);
+      start();
+      expect(card().textContent).toMatch(/check the phone!/);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("opens the first chapter once the room is shown", () => {

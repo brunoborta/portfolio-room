@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useVideoTexture } from "@react-three/drei";
 import { MeshBasicMaterial } from "three";
 import Desktop from "../../os/Desktop";
@@ -8,6 +8,7 @@ import { anchors } from "../../three/sceneAnchors";
 import { planeFromQuad } from "../../three/screenPlane";
 import ScreenHtml from "./ScreenHtml";
 import { roomClick } from "./roomClick";
+import { usesMouse } from "../../utils/pointer";
 
 const WIDTH_PX = 1024;
 
@@ -32,7 +33,10 @@ function rightScreenZoom(view, setView) {
 export default function Screens({ nodes }) {
   const view = useCameraView((s) => s.view);
   const setView = useCameraView((s) => s.setView);
-  const screensaver = useCameraView((s) => s.screensaver);
+  // On touch screens the monitors are too small to use: they keep the
+  // screensaver and take no taps, and the phone on the desk is chapter 2.
+  const [touch] = useState(() => !usesMouse());
+  const screensaver = useCameraView((s) => s.screensaver) || touch;
 
   const video = useVideoTexture("/media/matrix.mp4");
   const materials = useMemo(() => {
@@ -53,7 +57,7 @@ export default function Screens({ nodes }) {
   // From the room only the left monitor is clickable: chapter 2, the
   // developer journey, which the desk view shows on the right monitor. From
   // the desk each screen zooms in: the left to BortaOS, the right to the text.
-  const goToDesk = roomClick(() => setView("desk"), 2);
+  const goToDesk = touch ? {} : roomClick(() => setView("desk"), 2);
 
   return (
     <>

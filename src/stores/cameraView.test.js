@@ -16,6 +16,18 @@ describe("parentOf", () => {
     expect(parentOf("twoWorldsText")).toBe("twoWorlds");
   });
 
+  // On touch screens chapter 2 is the phone on the desk; its apps open
+  // from it and close back to it.
+  it("goes from the phone's apps to the phone, and from the phone to the room", () => {
+    expect(parentOf("phoneOs")).toBe("phone");
+    expect(parentOf("phone")).toBe("room");
+  });
+
+  // Chapter 3 on touch screens: the Cristo alone, from the room.
+  it("goes from the Cristo alone back to the room", () => {
+    expect(parentOf("cristo")).toBe("room");
+  });
+
   it("goes from the desk up to the room, and stays there", () => {
     expect(parentOf("desk")).toBe("room");
     expect(parentOf("room")).toBe("room");
