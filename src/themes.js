@@ -12,6 +12,14 @@ export const lightTheme = {
     accent: "#B35400",
     action: "#2D3671",
     onAction: "#EEE8F5",
+    // The monitors' screens: BortaOS's desktop and the right monitor's page.
+    screen: "#F4EFE2",
+    screenPattern: "#E2D9C4",
+    screenText: "#2D3671",
+    screenTextShadow: "rgba(255, 255, 255, 0.7)",
+    screenPaper: "#F4EFE2",
+    screenInk: "#111118",
+    screenHeading: "#2D3671",
   },
 };
 
@@ -26,6 +34,13 @@ export const darkTheme = {
     accent: "#F2D16B",
     action: "#EDE7F6",
     onAction: "#151833",
+    screen: "#1E2450",
+    screenPattern: "#2B3366",
+    screenText: "#EDE7F6",
+    screenTextShadow: "#0D1030",
+    screenPaper: "#1E2450",
+    screenInk: "#EDE7F6",
+    screenHeading: "#D3B4E6",
   },
 };
 

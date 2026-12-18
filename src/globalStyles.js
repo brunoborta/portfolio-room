@@ -18,6 +18,13 @@ html {
   --color-accent: ${({ theme }) => theme.colors.accent};
   --color-action: ${({ theme }) => theme.colors.action};
   --color-on-action: ${({ theme }) => theme.colors.onAction};
+  --color-screen: ${({ theme }) => theme.colors.screen};
+  --color-screen-pattern: ${({ theme }) => theme.colors.screenPattern};
+  --color-screen-text: ${({ theme }) => theme.colors.screenText};
+  --color-screen-text-shadow: ${({ theme }) => theme.colors.screenTextShadow};
+  --color-screen-paper: ${({ theme }) => theme.colors.screenPaper};
+  --color-screen-ink: ${({ theme }) => theme.colors.screenInk};
+  --color-screen-heading: ${({ theme }) => theme.colors.screenHeading};
 
   --font-display: ${fonts.display};
   --font-body: ${fonts.body};

@@ -16,6 +16,24 @@ describe("themes", () => {
     }
   });
 
+  // The monitors follow the theme: a light screen by day, a dark one by
+  // night, so the cursor reads on them as it does on the room.
+  it("colors the monitors' screens for day and night", () => {
+    for (const theme of [lightTheme, darkTheme]) {
+      for (const token of [
+        "screen",
+        "screenPattern",
+        "screenText",
+        "screenTextShadow",
+        "screenPaper",
+        "screenInk",
+        "screenHeading",
+      ]) {
+        expect(theme.colors[token], token).toBeTruthy();
+      }
+    }
+  });
+
   it("names the three font roles", () => {
     expect(Object.keys(fonts).sort()).toEqual(["body", "display", "mono"]);
   });

@@ -1,10 +1,14 @@
 import styled, { css } from "styled-components";
 
-// BortaOS's own palette. It ignores the site's light/dark theme on purpose:
-// the screen is a different computer.
+// BortaOS's own palette. The windows keep their grey retro look in either
+// theme; the desktop behind them follows the site's light/dark theme, so
+// the cursor reads on the screen as it does on the room.
 export const palette = {
-  desktop: "#3B4A8C",
-  arrows: "#5A69AD",
+  desktop: "var(--color-screen)",
+  arrows: "var(--color-screen-pattern)",
+  // The desktop's icon names.
+  label: "var(--color-screen-text)",
+  labelShadow: "var(--color-screen-text-shadow)",
   face: "#C3C3CB",
   light: "#FFFFFF",
   shadow: "#7B7B86",

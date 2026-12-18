@@ -27,7 +27,7 @@ const Wallpaper = ({ center }) => {
         <path
           key={`${x.toFixed(1)}:${y.toFixed(1)}`}
           d="M -14 -3 H 4 V -8 L 14 0 L 4 8 V 3 H -14 Z"
-          fill={palette.arrows}
+          style={{ fill: palette.arrows }}
           transform={`translate(${x} ${y}) rotate(${(angle * 180) / Math.PI})`}
           shapeRendering="crispEdges"
         />

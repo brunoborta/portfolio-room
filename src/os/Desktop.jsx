@@ -33,7 +33,7 @@ const IconButton = styled.button`
   border: none;
   background: none;
   font: 400 16px ${pixelFont};
-  color: ${palette.titleText};
+  color: ${palette.label};
   cursor: pointer;
   touch-action: none;
   opacity: ${({ $lifted }) => ($lifted ? 0.4 : 1)};
@@ -46,11 +46,11 @@ const IconButton = styled.button`
     outline: ${({ $selected }) =>
       $selected ? `1px dotted ${palette.selectText}` : "none"};
     text-shadow: ${({ $selected }) =>
-      $selected ? "none" : `1px 1px 0 ${palette.dark}`};
+      $selected ? "none" : `1px 1px 0 ${palette.labelShadow}`};
   }
 
   &:focus-visible {
-    outline: 1px dotted ${palette.titleText};
+    outline: 1px dotted ${palette.label};
   }
 `;
 
@@ -74,8 +74,8 @@ const Ghost = styled.div`
   opacity: 0.8;
   pointer-events: none;
   font: 400 16px ${pixelFont};
-  color: ${palette.titleText};
-  text-shadow: 1px 1px 0 ${palette.dark};
+  color: ${palette.label};
+  text-shadow: 1px 1px 0 ${palette.labelShadow};
   white-space: nowrap;
 `;
 

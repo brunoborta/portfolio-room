@@ -1,7 +1,7 @@
 import styled from "styled-components";
 import { developerJourney, twoWorlds } from "../content/about";
 import { useCameraView } from "../stores/cameraView";
-import { palette, pixelFont } from "./retro";
+import { pixelFont } from "./retro";
 
 // Two Worlds is read from further away, framed with the Cristo: bigger type,
 // kept when zoomed in so the page reads the same.
@@ -12,13 +12,13 @@ const Page = styled.article`
   height: 100%;
   padding: 28px 44px;
   box-sizing: border-box;
-  background: #f4efe2;
-  color: ${palette.ink};
+  background: var(--color-screen-paper);
+  color: var(--color-screen-ink);
 
   h1 {
     margin: 0;
     font: 600 34px ${pixelFont};
-    color: ${palette.title};
+    color: var(--color-screen-heading);
   }
 
   p {
