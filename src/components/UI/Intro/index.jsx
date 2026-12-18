@@ -5,15 +5,12 @@ import { useGSAP } from "@gsap/react";
 import { Container, Lead, Name, Note, Welcome } from "./styles";
 import { useIntro } from "../../../hooks/useIntro";
 
-// Each line rises in, holds, and fades away before the next one.
+// The name rises in, the welcome joins it, and after a hold the three
+// pieces leave one by one, half a second apart.
 const IN = { y: 0, opacity: 1, duration: 0.9, ease: "power3.out" };
-const OUT = {
-  y: -24,
-  opacity: 0,
-  duration: 0.6,
-  ease: "power2.in",
-  delay: 1.2,
-};
+const HOLD = 1.2;
+const OUT = { y: -24, opacity: 0, duration: 0.6, ease: "power2.in" };
+const GAP = 0.5;
 
 // The entrance over the blurred room: the name, then the welcome, then the
 // blur clears as the room glides in (Experience) and the first chapter's
@@ -22,6 +19,8 @@ const Intro = () => {
   const containerRef = useRef();
   const nameRef = useRef();
   const welcomeRef = useRef();
+  const titleRef = useRef();
+  const noteRef = useRef();
   const loadingCompleted = useIntro((s) => s.loadingCompleted);
   const setIntroCompleted = useIntro((s) => s.setIntroCompleted);
 
@@ -31,9 +30,10 @@ const Intro = () => {
       gsap
         .timeline()
         .to(nameRef.current, IN)
-        .to(nameRef.current, OUT)
-        .to(welcomeRef.current, { ...IN, delay: 0.2 })
-        .to(welcomeRef.current, OUT)
+        .to(welcomeRef.current, { ...IN, delay: HOLD + 0.2 })
+        .to(nameRef.current, { ...OUT, delay: HOLD })
+        .to(titleRef.current, OUT, `<${GAP}`)
+        .to(noteRef.current, OUT, `<${GAP}`)
         .call(() => setIntroCompleted(true))
         .to(containerRef.current, {
           "--intro-blur": "0px",
@@ -53,8 +53,10 @@ const Intro = () => {
         Bruno Borta
       </Name>
       <Welcome ref={welcomeRef}>
-        <h2>Welcome to my digital lair.</h2>
-        <Note>Excuse the mess. I wasn&apos;t expecting visitors.</Note>
+        <h2 ref={titleRef}>Welcome to my digital lair.</h2>
+        <Note ref={noteRef}>
+          Excuse the mess. I wasn&apos;t expecting visitors.
+        </Note>
       </Welcome>
     </Container>
   );

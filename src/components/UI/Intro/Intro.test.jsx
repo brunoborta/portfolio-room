@@ -9,10 +9,11 @@ import { useIntro } from "../../../hooks/useIntro";
 const play = () => {
   act(() => useIntro.setState({ loadingCompleted: true }));
   const root = gsap.exportRoot();
+  const start = root.time();
   return {
     at: (seconds) =>
       act(() => {
-        root.time(seconds);
+        root.time(start + seconds);
       }),
     finish: () =>
       act(() => {
@@ -56,6 +57,28 @@ describe("Intro", () => {
     expect(useIntro.getState().introCompleted).toBe(false);
     entrance.finish();
     expect(useIntro.getState().introCompleted).toBe(true);
+  });
+
+  it("holds both lines together, then lets them go one by one", () => {
+    render(<Intro />);
+    const name = screen.getByRole("heading", { level: 1 });
+    const welcome = screen.getByRole("heading", { level: 2 });
+    const note = screen.getByText(/excuse the mess/i);
+    const opacity = (el) => Number(getComputedStyle(el).opacity);
+    const entrance = play();
+
+    entrance.at(3.5);
+    expect(opacity(name)).toBe(1);
+    expect(opacity(welcome.parentElement)).toBe(1);
+
+    entrance.at(5.2);
+    expect(opacity(name)).toBe(0);
+    expect(opacity(welcome)).toBeGreaterThan(0);
+
+    entrance.at(5.7);
+    expect(opacity(welcome)).toBe(0);
+    expect(opacity(note)).toBeGreaterThan(0);
+    expect(useIntro.getState().introCompleted).toBe(false);
   });
 
   it("clears away once the blur is gone", () => {
