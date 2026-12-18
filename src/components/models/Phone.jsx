@@ -10,6 +10,7 @@ import { usesMouse } from "../../utils/pointer";
 import { quadTransform } from "../../utils/quadTransform";
 import { useTheme } from "../../hooks/useTheme";
 import { darkTheme, lightTheme } from "../../themes";
+import { asset } from "../../utils/asset";
 
 // Mesh name in Phone.gltf → material name.
 const PARTS = {
@@ -35,7 +36,9 @@ const NEXT = { room: "phone", phone: "phoneOs" };
 // touch screens, where the monitors are too small to use, it is chapter 2:
 // its screen is on, and tapping it opens BortaOS full screen (PhoneOS).
 export function Phone(props) {
-  const { nodes, materials: gltfMaterials } = useGLTF("/models/Phone.gltf");
+  const { nodes, materials: gltfMaterials } = useGLTF(
+    asset("/models/Phone.gltf")
+  );
   const materials = useLightmappedMaterials("Phone", gltfMaterials);
   const [touch] = useState(() => !usesMouse());
   const screen = nodes.PhoneScreen;
@@ -168,4 +171,4 @@ function HomeScreen() {
   );
 }
 
-useGLTF.preload("/models/Phone.gltf");
+useGLTF.preload(asset("/models/Phone.gltf"));

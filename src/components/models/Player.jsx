@@ -13,6 +13,7 @@ import { useShowBadge } from "../../hooks/useShowBadge";
 import { folder, useControls } from "leva";
 import { Placed } from "./Placed";
 import { hoverRing } from "../../cursor/cursorTarget";
+import { asset } from "../../utils/asset";
 
 // Mesh name in Player.gltf → material name. The record player is built by
 // the bake script (tools/blender/build_bake_scene.py) from the original
@@ -30,7 +31,9 @@ export function Player(props) {
   const { audioBadgeRef } = useAudioBadge();
   const showHideBadge = useShowBadge();
   const crankRef = useRef();
-  const { nodes, materials: gltfMaterials } = useGLTF("/models/Player.gltf");
+  const { nodes, materials: gltfMaterials } = useGLTF(
+    asset("/models/Player.gltf")
+  );
   const materials = useLightmappedMaterials("Player", gltfMaterials);
   // The crank turns while it plays, so its light can't be baked (the bake
   // leaves it out): flat colors, dimmed at night.
@@ -141,4 +144,4 @@ export function Player(props) {
   );
 }
 
-useGLTF.preload("/models/Player.gltf");
+useGLTF.preload(asset("/models/Player.gltf"));

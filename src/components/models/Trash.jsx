@@ -4,6 +4,7 @@ import gsap from "gsap";
 import { roomClick } from "../desk/roomClick";
 import { findEgg } from "../../eggs/eggStore";
 import { useLightmappedMaterials } from "../../lighting/useLightmappedMaterials";
+import { asset } from "../../utils/asset";
 
 // The lid's hinge, in the bin's own space: the back edge of the lid (the
 // pedal is at the front, +z).
@@ -12,7 +13,9 @@ const OPEN = -1.1;
 
 // A pedal bin: a click steps on the pedal, the lid flips up and falls back.
 export function Trash(props) {
-  const { nodes, materials: gltfMaterials } = useGLTF("/models/Trash.gltf");
+  const { nodes, materials: gltfMaterials } = useGLTF(
+    asset("/models/Trash.gltf")
+  );
   const materials = useLightmappedMaterials("Trash", gltfMaterials);
   const lidRef = useRef();
   const pedalRef = useRef();
@@ -63,4 +66,4 @@ export function Trash(props) {
   );
 }
 
-useGLTF.preload("/models/Trash.gltf");
+useGLTF.preload(asset("/models/Trash.gltf"));

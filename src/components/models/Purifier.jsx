@@ -6,10 +6,13 @@ import { useState } from "react";
 import _ from "lodash";
 import { folder, useControls } from "leva";
 import { hoverRing } from "../../cursor/cursorTarget";
+import { asset } from "../../utils/asset";
 
 export function Purifier(props) {
   const [clicked, setClicked] = useState(false);
-  const { nodes, materials: gltfMaterials } = useGLTF("/models/Purifier.gltf");
+  const { nodes, materials: gltfMaterials } = useGLTF(
+    asset("/models/Purifier.gltf")
+  );
   const materials = useLightmappedMaterials("Purifier", gltfMaterials);
 
   const debounceHandleSteam = _.debounce(
@@ -72,4 +75,4 @@ export function Purifier(props) {
   );
 }
 
-useGLTF.preload("/models/Purifier.gltf");
+useGLTF.preload(asset("/models/Purifier.gltf"));

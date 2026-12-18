@@ -9,6 +9,7 @@ import { planeFromQuad } from "../../three/screenPlane";
 import ScreenHtml from "./ScreenHtml";
 import { roomClick } from "./roomClick";
 import { usesMouse } from "../../utils/pointer";
+import { asset } from "../../utils/asset";
 
 const WIDTH_PX = 1024;
 
@@ -38,7 +39,7 @@ export default function Screens({ nodes }) {
   const [touch] = useState(() => !usesMouse());
   const screensaver = useCameraView((s) => s.screensaver) || touch;
 
-  const video = useVideoTexture("/media/matrix.mp4");
+  const video = useVideoTexture(asset("/media/matrix.mp4"));
   const materials = useMemo(() => {
     video.flipY = false;
     return {

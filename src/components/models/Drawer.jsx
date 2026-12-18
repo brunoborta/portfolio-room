@@ -1,9 +1,12 @@
 import { useGLTF } from "@react-three/drei";
 import { useLightmappedMaterials } from "../../lighting/useLightmappedMaterials";
 import { folder, useControls } from "leva";
+import { asset } from "../../utils/asset";
 
 export function Drawer(props) {
-  const { nodes, materials: gltfMaterials } = useGLTF("/models/Drawer.gltf");
+  const { nodes, materials: gltfMaterials } = useGLTF(
+    asset("/models/Drawer.gltf")
+  );
   const materials = useLightmappedMaterials("Drawer", gltfMaterials);
 
   const { positionX, positionY, positionZ } = useControls({
@@ -41,4 +44,4 @@ export function Drawer(props) {
   );
 }
 
-useGLTF.preload("/models/Drawer.gltf");
+useGLTF.preload(asset("/models/Drawer.gltf"));

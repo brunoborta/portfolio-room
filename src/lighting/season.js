@@ -1,3 +1,4 @@
+import { asset } from "../utils/asset";
 // The holiday set (a Christmas tree in place of the bike, with its own
 // lightmaps) runs from 1 December to 15 January in the visitor's local time.
 export function isChristmas(date) {
@@ -16,6 +17,9 @@ export function pickSeason(date, search) {
 export const SEASON = pickSeason(new Date(), window.location.search);
 
 export function lightmapUrl(model, theme, season = SEASON) {
-  const folder = season === "christmas" ? "/lightmaps/christmas" : "/lightmaps";
+  const folder =
+    season === "christmas"
+      ? asset("/lightmaps/christmas")
+      : asset("/lightmaps");
   return `${folder}/${model}-${theme}.webp`;
 }

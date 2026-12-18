@@ -1,9 +1,12 @@
 import { useGLTF } from "@react-three/drei";
 import { useLightmappedMaterials } from "../../lighting/useLightmappedMaterials";
+import { asset } from "../../utils/asset";
 
 // The room shell. Its light, day and night, is baked (src/lighting).
 export function Room(props) {
-  const { nodes, materials: gltfMaterials } = useGLTF("/models/Room.gltf");
+  const { nodes, materials: gltfMaterials } = useGLTF(
+    asset("/models/Room.gltf")
+  );
   const materials = useLightmappedMaterials("Room", gltfMaterials);
 
   return (
@@ -34,4 +37,4 @@ export function Room(props) {
   );
 }
 
-useGLTF.preload("/models/Room.gltf");
+useGLTF.preload(asset("/models/Room.gltf"));

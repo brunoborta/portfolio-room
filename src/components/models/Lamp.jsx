@@ -1,5 +1,6 @@
 import { useGLTF } from "@react-three/drei";
 import { useLightmappedMaterials } from "../../lighting/useLightmappedMaterials";
+import { asset } from "../../utils/asset";
 
 // Mesh name in Lamp.gltf → material name.
 const PARTS = {
@@ -15,7 +16,9 @@ const PARTS = {
 // Both are built by the bake script (tools/blender/build_bake_scene.py), and
 // their shades glow at night.
 export function Lamp(props) {
-  const { nodes, materials: gltfMaterials } = useGLTF("/models/Lamp.gltf");
+  const { nodes, materials: gltfMaterials } = useGLTF(
+    asset("/models/Lamp.gltf")
+  );
   const materials = useLightmappedMaterials("Lamp", gltfMaterials);
 
   return (
@@ -33,4 +36,4 @@ export function Lamp(props) {
   );
 }
 
-useGLTF.preload("/models/Lamp.gltf");
+useGLTF.preload(asset("/models/Lamp.gltf"));

@@ -4,6 +4,7 @@ import { MeshBasicMaterial } from "three";
 import { useLightmappedMaterials } from "../../lighting/useLightmappedMaterials";
 import { shadeByNight } from "../../lighting/lightmaps";
 import { materialColor } from "../../lighting/roomMaterials";
+import { asset } from "../../utils/asset";
 
 function clockHands() {
   const now = new Date();
@@ -19,7 +20,9 @@ function clockHands() {
 export function Clock(props) {
   const [time, setTime] = useState(clockHands);
 
-  const { nodes, materials: gltfMaterials } = useGLTF("/models/Clock.gltf");
+  const { nodes, materials: gltfMaterials } = useGLTF(
+    asset("/models/Clock.gltf")
+  );
   const materials = useLightmappedMaterials("Clock", gltfMaterials);
   // The hands follow the visitor's time, so their light can't be baked (the
   // bake leaves them out). At night the sconce above lights the clock, so
@@ -68,4 +71,4 @@ export function Clock(props) {
   );
 }
 
-useGLTF.preload("/models/Clock.gltf");
+useGLTF.preload(asset("/models/Clock.gltf"));

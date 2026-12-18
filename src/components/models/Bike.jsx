@@ -1,8 +1,11 @@
 import { useGLTF } from "@react-three/drei";
 import { useLightmappedMaterials } from "../../lighting/useLightmappedMaterials";
+import { asset } from "../../utils/asset";
 
 export function Bike(props) {
-  const { nodes, materials: gltfMaterials } = useGLTF("/models/Bike.gltf");
+  const { nodes, materials: gltfMaterials } = useGLTF(
+    asset("/models/Bike.gltf")
+  );
   const materials = useLightmappedMaterials("Bike", gltfMaterials);
   return (
     <group {...props} dispose={null}>

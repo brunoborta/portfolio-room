@@ -2,9 +2,12 @@ import { useGLTF } from "@react-three/drei";
 import { useLightmappedMaterials } from "../../lighting/useLightmappedMaterials";
 import Screens from "../desk/Screens";
 import CristoTarget from "../desk/CristoTarget";
+import { asset } from "../../utils/asset";
 
 export function Table(props) {
-  const { nodes, materials: gltfMaterials } = useGLTF("/models/Table.gltf");
+  const { nodes, materials: gltfMaterials } = useGLTF(
+    asset("/models/Table.gltf")
+  );
   const materials = useLightmappedMaterials("Table", gltfMaterials);
 
   return (
@@ -117,4 +120,4 @@ export function Table(props) {
   );
 }
 
-useGLTF.preload("/models/Table.gltf");
+useGLTF.preload(asset("/models/Table.gltf"));

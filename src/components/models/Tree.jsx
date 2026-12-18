@@ -5,6 +5,7 @@ import { useLightmappedMaterials } from "../../lighting/useLightmappedMaterials"
 import { applyTwinkle, twinkleTime } from "../../lighting/lightmaps";
 import { folder, useControls } from "leva";
 import { Placed } from "./Placed";
+import { asset } from "../../utils/asset";
 
 // Mesh name in Tree.gltf → material name.
 const PARTS = {
@@ -20,7 +21,9 @@ const PARTS = {
 // The holiday tree in the bike's corner, built by the bake script
 // (tools/blender/build_bake_scene.py). Its bulbs glow and twinkle at night.
 export function Tree(props) {
-  const { nodes, materials: gltfMaterials } = useGLTF("/models/Tree.gltf");
+  const { nodes, materials: gltfMaterials } = useGLTF(
+    asset("/models/Tree.gltf")
+  );
   const materials = useLightmappedMaterials("Tree", gltfMaterials);
   const bulbs = useMemo(
     () => applyTwinkle(materials["Tree Bulbs"]),

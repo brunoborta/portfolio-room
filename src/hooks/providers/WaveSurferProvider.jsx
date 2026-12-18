@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { WaveSurferContext } from "../contexts";
 import WaveSurfer from "wavesurfer.js";
 import { useTheme } from "../useTheme";
+import { asset } from "../../utils/asset";
 
 const formatTime = (seconds) => {
   const minutes = Math.floor(seconds / 60);
@@ -31,7 +32,7 @@ export const WaveSurferProvider = ({ children }) => {
           barGap: 2,
           dragToSeek: true,
           hideScrollbar: true,
-          url: "/media/song.mp3",
+          url: asset("/media/song.mp3"),
         });
 
         wavesurferRef.current.on("ready", () => {

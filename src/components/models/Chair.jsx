@@ -10,12 +10,15 @@ import { useLightmappedMaterials } from "../../lighting/useLightmappedMaterials"
 import gsap from "gsap";
 import { hoverRing } from "../../cursor/cursorTarget";
 import { spinTarget } from "./spin";
+import { asset } from "../../utils/asset";
 
 const REST = Math.PI / 4;
 
 export function Chair(props) {
   const chairRef = useRef();
-  const { nodes, materials: gltfMaterials } = useGLTF("/models/Chair.gltf");
+  const { nodes, materials: gltfMaterials } = useGLTF(
+    asset("/models/Chair.gltf")
+  );
   const materials = useLightmappedMaterials("Chair", gltfMaterials);
 
   // Each click spins to a whole turn from the rest pose, so however fast it
@@ -61,4 +64,4 @@ export function Chair(props) {
   );
 }
 
-useGLTF.preload("/models/Chair.gltf");
+useGLTF.preload(asset("/models/Chair.gltf"));

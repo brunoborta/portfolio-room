@@ -1,4 +1,5 @@
 import { phoneWindow } from "./phone";
+import { asset } from "../utils/asset";
 
 // BortaOS 3.11's disk. Ids are stable keys the store and the easter eggs
 // can point at; `desktop` is an icon's center in desktop pixels.
@@ -14,7 +15,7 @@ const photo = (n) => ({
   icon: "image",
   type: "image",
   app: "image",
-  src: `/media/photos/placeholder-${n}.svg`,
+  src: asset(`/media/photos/placeholder-${n}.svg`),
   size: { w: 420, h: 340 },
 });
 
@@ -40,7 +41,7 @@ const secrets = [
     type: "image",
     app: "image",
     hidden: true,
-    src: "/media/photos/enigma-placeholder.svg",
+    src: asset("/media/photos/enigma-placeholder.svg"),
     size: { w: 420, h: 340 },
   },
 ];
@@ -52,7 +53,7 @@ const project = (n) => ({
   icon: "image",
   type: "image",
   app: "image",
-  src: `/media/projects/placeholder-${n}.svg`,
+  src: asset(`/media/projects/placeholder-${n}.svg`),
   size: { w: 420, h: 340 },
 });
 

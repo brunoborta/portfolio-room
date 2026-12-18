@@ -1,5 +1,6 @@
 import { useGLTF } from "@react-three/drei";
 import { useLightmappedMaterials } from "../../lighting/useLightmappedMaterials";
+import { asset } from "../../utils/asset";
 
 // Mesh name in Sconce.gltf → material name.
 const PARTS = {
@@ -12,7 +13,9 @@ const PARTS = {
 // The wall sconce above the clock, built by the bake script
 // (tools/blender/build_bake_scene.py). At night it lights the clock.
 export function Sconce(props) {
-  const { nodes, materials: gltfMaterials } = useGLTF("/models/Sconce.gltf");
+  const { nodes, materials: gltfMaterials } = useGLTF(
+    asset("/models/Sconce.gltf")
+  );
   const materials = useLightmappedMaterials("Sconce", gltfMaterials);
 
   return (
@@ -35,4 +38,4 @@ export function Sconce(props) {
   );
 }
 
-useGLTF.preload("/models/Sconce.gltf");
+useGLTF.preload(asset("/models/Sconce.gltf"));
