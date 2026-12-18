@@ -45,7 +45,7 @@ export const Name = styled(Line).attrs({ as: "h1" })`
   @media (width <= 425px) {
     top: 30dvh;
     right: 2rem;
-    font-size: 12.5vw;
+    font-size: 14vw;
     white-space: nowrap;
   }
 `;
@@ -72,6 +72,10 @@ export const Welcome = styled(Line).attrs({ as: "div" })`
   @media (width <= 425px) {
     top: 44dvh;
     left: 2rem;
+
+    h2 {
+      font-size: 1.9rem;
+    }
   }
 `;
 
