@@ -11,6 +11,7 @@ const Frame = styled.div`
   position: relative;
   overflow: hidden;
   background: #000;
+  pointer-events: ${({ $through }) => ($through ? "none" : "auto")};
 `;
 
 const Content = styled.div`
@@ -54,7 +55,8 @@ function holdStill(frame) {
 
 // DOM content laid flat on a screen quad. Until the screen is `active` a
 // sheet of glass covers it: clicking the glass calls `onActivate`. Without
-// `onActivate` there is no glass, and clicks pass through to the room.
+// `onActivate` there is no glass, and the pointer passes through to the
+// room: the monitor in the 3D scene gets the hover and the click.
 const ScreenHtml = ({
   plane,
   widthPx,
@@ -79,6 +81,7 @@ const ScreenHtml = ({
     >
       <Frame
         ref={holdStill}
+        $through={!active && !onActivate}
         style={{ width: widthPx, height: heightPx }}
         onPointerDown={stop}
         onPointerUp={stop}

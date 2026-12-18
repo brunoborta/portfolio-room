@@ -53,4 +53,22 @@ describe("ScreenHtml", () => {
     );
     expect(screen.queryByRole("button", { name: "Use screen" })).toBeNull();
   });
+
+  // From the room the pointer must reach the monitor in the 3D scene, which
+  // rings it with its chapter and takes the click.
+  it("lets the pointer through to the room when it can't be activated", () => {
+    render(
+      <ScreenHtml plane={plane} widthPx={400} active={false} label="Use screen">
+        <p>inside</p>
+      </ScreenHtml>
+    );
+    const frame = screen.getByText("inside").parentElement.parentElement;
+    expect(getComputedStyle(frame).pointerEvents).toBe("none");
+  });
+
+  it("keeps the pointer while it can be activated", () => {
+    renderScreen(false);
+    const frame = screen.getByText("inside").parentElement.parentElement;
+    expect(getComputedStyle(frame).pointerEvents).not.toBe("none");
+  });
 });

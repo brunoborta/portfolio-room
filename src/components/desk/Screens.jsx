@@ -16,6 +16,13 @@ const WIDTH_PX = 1024;
 // right one shows the about document.
 // Where clicking the right screen zooms: nowhere from the room, onto Two
 // Worlds from the Cristo, onto the text from the desk.
+// From the room the left monitor itself takes the click (with its ring and
+// chapter), so its screen has nothing to click there.
+function leftScreenZoom(view, setView) {
+  if (view === "room") return undefined;
+  return () => setView("os");
+}
+
 function rightScreenZoom(view, setView) {
   if (view === "room") return undefined;
   const zoom = view === "twoWorlds" ? "twoWorldsText" : "text";
@@ -73,7 +80,7 @@ export default function Screens({ nodes }) {
             widthPx={WIDTH_PX}
             active={view === "os"}
             label="Use BortaOS"
-            onActivate={() => setView(view === "room" ? "desk" : "os")}
+            onActivate={leftScreenZoom(view, setView)}
           >
             <Desktop />
           </ScreenHtml>
