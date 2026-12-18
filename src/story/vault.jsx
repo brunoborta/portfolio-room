@@ -7,19 +7,15 @@
 export const VAULT = {
   title: "My Work Vault",
   paragraphs: [
-    <>
-      Welcome to my digital lair! This is where all the magic happens.
-      Literally.
-    </>,
+    <>This is where all the magic happens. Literally.</>,
     <>
       What you&apos;re seeing here is a 3D model of my actual room, the
-      epicenter of my creativity.
+      epicenter of my creativity. It&apos;s where I turn tea into code (because
+      for some reason, coffee is not my thing).
     </>,
     <>
-      Pull up a chair (virtually), relax, and take a look around. Spoiler alert:
-      this is where I turn tea into code (because for some reason, coffee is not
-      my thing).
+      Go ahead. Click around. If you want to{" "}
+      <strong>contact me, check the computer!</strong>
     </>,
-    <>Go ahead. Click around. If you want to contact me, check my computer!</>,
   ],
 };
