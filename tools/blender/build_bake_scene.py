@@ -3,7 +3,7 @@
 Run: blender -b --factory-startup --python build_bake_scene.py
 
 Imports every model in common.MODELS except the GENERATED ones, builds the
-floor lamp, the Christmas tree, the wall sconce and the record player, adds the day and night light rigs, gives every mesh a `lightmap` UV map,
+floor lamp, the Christmas tree, the wall sconce, the record player and the phone, adds the day and night light rigs, gives every mesh a `lightmap` UV map,
 and saves tools/blender/out/bake.blend. Never touches Bruno's own .blend
 files.
 """
@@ -581,6 +581,149 @@ def build_player():
     print(f"PLAYER at three ({x:.3f}, {STAND_TOP_Y:.3f}, {z:.3f})")
 
 
+# The phone charging on the desk, on a little stand next to the GoXLR, its
+# screen to the room. On touch screens the app lights its screen and makes
+# it chapter 2's object (src/components/models/Phone.jsx); on desktop it is
+# a prop. Desk units: 1 is about 38 cm (the keyboard is 1.15 long).
+DESK_TOP = 3.11
+PHONE_X, PHONE_Z = -4.19, 0.56  # three.js, between the GoXLR, the keyboard and the mug
+PHONE_TILT = math.radians(18)  # leaning back from upright, on the stand
+PHONE_W, PHONE_H, PHONE_D = 0.19, 0.39, 0.022
+PHONE_TO_EDGE = 1.09  # from the phone back to the desk's back edge
+STAND_W, STAND_D, STAND_T = 0.17, 0.16, 0.025
+# Turned like the left monitor, whose screen faces three.js (0.891, 0.453)
+# in x and z: on desktop it stays a quiet prop, and on touch screens
+# chapter 2's camera looks at it as the desk view looks at that monitor.
+PHONE_YAW = math.radians(63)
+
+
+def build_phone():
+    model_collection("Phone")
+    body_mat = material(prefixed("Phone", "Phone Body"), "#1C1D24", 0.4, 0.2)
+    screen_mat = material(prefixed("Phone", "Phone Screen"), "#34405F", 0.15)
+    stand_mat = material(prefixed("Phone", "Phone Stand"), "#8C8FA0", 0.5, 0.4)
+    cable_mat = material(prefixed("Phone", "Phone Cable"), "#E7E7E7", 0.6)
+
+    # Built facing Blender's -Y (three.js +z), centered on the origin at
+    # desk height, then turned and moved into place as one.
+    parts = []
+    parts.append(
+        add_mesh_object(
+            "Phone",
+            "PhoneStandBase",
+            bpy.ops.mesh.primitive_cube_add,
+            stand_mat,
+            size=1,
+            location=(0, 0, STAND_T / 2),
+            scale=(STAND_W, STAND_D, STAND_T),
+        )
+    )
+    # The lip in front that the phone's foot rests against.
+    parts.append(
+        add_mesh_object(
+            "Phone",
+            "PhoneStandLip",
+            bpy.ops.mesh.primitive_cube_add,
+            stand_mat,
+            size=1,
+            location=(0, -STAND_D / 2 + 0.012, STAND_T + 0.015),
+            scale=(STAND_W, 0.024, 0.03),
+        )
+    )
+    # The phone leans back on the stand, its foot on the base by the lip.
+    foot = Vector((0, -STAND_D / 2 + 0.024 + PHONE_D / 2, STAND_T))
+    up = Vector((0, math.sin(PHONE_TILT), math.cos(PHONE_TILT)))
+    center = foot + up * (PHONE_H / 2)
+    lean = (-PHONE_TILT, 0, 0)
+    body = add_mesh_object(
+        "Phone",
+        "PhoneBody",
+        bpy.ops.mesh.primitive_cube_add,
+        body_mat,
+        size=1,
+        location=center,
+        rotation=lean,
+        scale=(PHONE_W, PHONE_D, PHONE_H),
+    )
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    bevel = body.modifiers.new("corners", "BEVEL")
+    bevel.width = 0.018
+    bevel.segments = 2
+    bevel.limit_method = "ANGLE"
+    bpy.ops.object.modifier_apply(modifier=bevel.name)
+    parts.append(body)
+    # The screen, a sheet just off the front face, inside the bezel.
+    front = Vector((0, -math.cos(PHONE_TILT), math.sin(PHONE_TILT)))
+    screen = add_mesh_object(
+        "Phone",
+        "PhoneScreen",
+        bpy.ops.mesh.primitive_plane_add,
+        screen_mat,
+        size=1,
+        location=center + front * (PHONE_D / 2 + 0.001),
+        rotation=(math.pi / 2 - PHONE_TILT, 0, 0),
+    )
+    # The plane operator ignores a scale argument.
+    screen.scale = (PHONE_W - 0.03, PHONE_H - 0.05, 1)
+    parts.append(screen)
+    # The back rest the phone leans on.
+    rest_center = center - front * (PHONE_D / 2 + 0.008) - up * 0.06
+    parts.append(
+        add_mesh_object(
+            "Phone",
+            "PhoneStandRest",
+            bpy.ops.mesh.primitive_cube_add,
+            stand_mat,
+            size=1,
+            location=rest_center,
+            rotation=lean,
+            scale=(STAND_W * 0.7, 0.016, PHONE_H * 0.55),
+        )
+    )
+    # The charging cable, from the back of the stand along the desk (under
+    # the monitors' bar) and over its back edge, PHONE_TO_EDGE behind.
+    curve = bpy.data.curves.new(prefixed("Phone", "PhoneCable"), "CURVE")
+    curve.dimensions = "3D"
+    curve.bevel_depth = 0.008
+    curve.bevel_resolution = 1
+    curve.resolution_u = 4
+    spline = curve.splines.new("BEZIER")
+    edge = PHONE_TO_EDGE
+    points = [
+        (0, STAND_D / 2, 0.01),
+        (0.04, 0.35, 0.008),
+        (-0.03, 0.7, 0.008),
+        (0, edge - 0.06, 0.008),
+        (0, edge + 0.02, -0.02),
+        (0, edge + 0.03, -0.25),
+        (0.02, edge + 0.02, -0.6),
+    ]
+    spline.bezier_points.add(len(points) - 1)
+    for bp, co in zip(spline.bezier_points, points):
+        bp.co = co
+        bp.handle_left_type = bp.handle_right_type = "AUTO"
+    cable = bpy.data.objects.new(prefixed("Phone", "PhoneCable"), curve)
+    bpy.context.collection.objects.link(cable)
+    cable.data.materials.append(cable_mat)
+    bpy.ops.object.select_all(action="DESELECT")
+    cable.select_set(True)
+    bpy.context.view_layer.objects.active = cable
+    bpy.ops.object.convert(target="MESH")
+    cable = bpy.context.active_object
+    cable.name = cable.data.name = prefixed("Phone", "PhoneCable")
+    cable["model"] = "Phone"
+    parts.append(cable)
+
+    # The parts' own transforms reach matrix_world only after an update.
+    bpy.context.view_layer.update()
+    place = Matrix.Translation(
+        Vector(three_to_blender(PHONE_X, DESK_TOP, PHONE_Z))
+    ) @ Matrix.Rotation(PHONE_YAW, 4, "Z")
+    for part in parts:
+        part.matrix_world = place @ part.matrix_world
+    end_model_collection()
+
+
 def light_collection(name):
     collection = bpy.data.collections.new(name)
     bpy.context.scene.collection.children.link(collection)
@@ -911,6 +1054,7 @@ def main():
     build_tree()
     build_sconce()
     build_player()
+    build_phone()
     leave_moving_parts_out()
     build_lights()
     for name, size in MODELS.items():

@@ -71,6 +71,12 @@ export const MATERIAL_COLORS = {
   "Sconce Metal": "#F2D16B",
   "Sconce Bulb": "#FFE2B0",
 
+  // The phone charging on the desk
+  "Phone Body": "#1C1D24",
+  "Phone Screen": "#34405F",
+  "Phone Stand": "#8C8FA0",
+  "Phone Cable": "#E7E7E7",
+
   // Christmas tree (1 Dec to 15 Jan, src/lighting/season.js)
   "Tree Branches": "#2F5D50",
   "Tree Trunk": "#6B4A3A",

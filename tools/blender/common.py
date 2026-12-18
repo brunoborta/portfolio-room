@@ -26,8 +26,9 @@ MODELS = {
     "Lamp": 256,
     "Tree": 512,
     "Sconce": 256,
+    "Phone": 128,
 }
-GENERATED = ("Lamp", "Tree", "Sconce", "Player")
+GENERATED = ("Lamp", "Tree", "Sconce", "Player", "Phone")
 
 # Two lightmap sets baked from the same scene and UVs: the year-round room
 # with the bike, and the holiday room with the tree in its place
