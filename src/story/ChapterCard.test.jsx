@@ -7,7 +7,7 @@ import {
   screen,
 } from "@testing-library/react";
 import ChapterCard from "./ChapterCard";
-import { useChapter } from "./chapters";
+import { useVaultCard } from "./vaultCard";
 import { useCameraView } from "../stores/cameraView";
 import { useIntro } from "../hooks/useIntro";
 
@@ -23,7 +23,7 @@ beforeEach(() => {
   act(() => {
     useCameraView.getState().setView("room");
     useIntro.setState({ introCompleted: false });
-    useChapter.setState({ open: null, seen: false });
+    useVaultCard.setState({ open: false, seen: false });
   });
 });
 afterEach(cleanup);
@@ -84,7 +84,7 @@ describe("ChapterCard", () => {
     render(<ChapterCard />);
     start();
     fireEvent.keyDown(window, { key: "Escape" });
-    act(() => useChapter.getState().openChapter(1));
+    act(() => useVaultCard.getState().show());
     slideOut();
     expect(card()).toBeTruthy();
     expect(tab()).toBeNull();

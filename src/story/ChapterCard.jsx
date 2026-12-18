@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { keyframes, styled } from "styled-components";
-import { CHAPTERS, useChapter } from "./chapters";
+import { VAULT } from "./vault";
+import { useVaultCard } from "./vaultCard";
 import { useCameraView } from "../stores/cameraView";
 import { useIntro } from "../hooks/useIntro";
 
@@ -12,30 +13,28 @@ const AFTER_ENTRANCE = "1.6s";
 // cursor (45) and the theme switch (50).
 const LAYER = 42;
 
-// The open chapter's text, floating over the room like the old scroll's
-// cards. The first chapter slides in from the left once the room has come
-// in; closing it (its button, Escape, or the camera leaving) slides it back
+// Chapter 1's text, floating over the room like the old scroll's cards. It
+// slides in from the left once the room has come in; closing it (its button, Escape, or the camera leaving) slides it back
 // out and leaves a tab at the side, which opens it again in the room.
 export default function ChapterCard() {
-  const open = useChapter((s) => s.open);
-  const seen = useChapter((s) => s.seen);
-  const close = useChapter((s) => s.close);
-  const openChapter = useChapter((s) => s.openChapter);
+  const open = useVaultCard((s) => s.open);
+  const seen = useVaultCard((s) => s.seen);
+  const show = useVaultCard((s) => s.show);
+  const close = useVaultCard((s) => s.close);
   const introCompleted = useIntro((s) => s.introCompleted);
-  // The chapter on screen: the open one, or the one still sliding out.
-  const [shown, setShown] = useState(null);
+  // On screen: open, or still sliding out.
+  const [shown, setShown] = useState(false);
   // Only the intro's opening waits for the room; the tab's is immediate.
   const [reopened, setReopened] = useState(false);
-  if (open != null && open !== shown) setShown(open);
-  const leaving = open == null && shown != null;
-  const chapter = CHAPTERS[open ?? shown];
+  if (open && !shown) setShown(true);
+  const leaving = !open && shown;
 
   useEffect(() => {
-    if (introCompleted && !useChapter.getState().seen) openChapter(1);
-  }, [introCompleted, openChapter]);
+    if (introCompleted && !useVaultCard.getState().seen) show();
+  }, [introCompleted, show]);
 
   useEffect(() => {
-    if (open == null) return;
+    if (!open) return;
     const onKey = (event) => event.key === "Escape" && close();
     window.addEventListener("keydown", onKey);
     const unsubscribe = useCameraView.subscribe((state, previous) => {
@@ -47,17 +46,17 @@ export default function ChapterCard() {
     };
   }, [open, close]);
 
-  if (!chapter) {
+  if (!shown) {
     if (!seen) return null;
     return (
       <Tab
         type="button"
-        aria-label={CHAPTERS[1].title}
+        aria-label={VAULT.title}
         onClick={() => {
           setReopened(true);
           // Back to the room first: the card closes when the view changes.
           useCameraView.getState().setView("room");
-          openChapter(1);
+          show();
         }}
       >
         1
@@ -70,12 +69,12 @@ export default function ChapterCard() {
       aria-labelledby="chapter-title"
       $leaving={leaving}
       $late={!reopened}
-      onAnimationEnd={() => leaving && setShown(null)}
+      onAnimationEnd={() => leaving && setShown(false)}
     >
-      <Number aria-hidden="true">{open ?? shown}</Number>
-      <Title id="chapter-title">{chapter.title}</Title>
-      {chapter.paragraphs.map((text) => (
-        <Paragraph key={text}>{text}</Paragraph>
+      <Number aria-hidden="true">1</Number>
+      <Title id="chapter-title">{VAULT.title}</Title>
+      {VAULT.paragraphs.map((text, index) => (
+        <Paragraph key={index}>{text}</Paragraph>
       ))}
       <Close type="button" aria-label="Close" onClick={close}>
         ×
