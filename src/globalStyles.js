@@ -35,8 +35,10 @@ html {
   scroll-behavior: smooth;
 }
 
-/* The custom cursor (src/cursor) replaces the arrow over the room. */
-body.ball-cursor canvas {
+/* The custom cursor (src/cursor) replaces the arrow everywhere but on the
+   monitors' screens in use. */
+body.ball-cursor,
+body.ball-cursor *:not([data-native-cursor], [data-native-cursor] *) {
   cursor: none !important;
 }
 

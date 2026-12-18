@@ -17,6 +17,16 @@ const Content = styled.div`
   width: 100%;
   height: 100%;
   pointer-events: ${({ $active }) => ($active ? "auto" : "none")};
+
+  /* In use, the screen has the normal cursor back (the page around it hides
+     it for the custom one, and the cursor property is inherited): the
+     arrow, the hand on what is clickable, the text bar in text fields. */
+  &[data-native-cursor] {
+    cursor: default;
+  }
+  &[data-native-cursor] :is(input, textarea) {
+    cursor: text;
+  }
 `;
 
 const Glass = styled.button`
@@ -89,13 +99,18 @@ const ScreenHtml = ({
         onClick={stop}
         onWheel={stop}
       >
-        <Content $active={active} inert={!active}>
+        <Content
+          $active={active}
+          inert={!active}
+          data-native-cursor={active || undefined}
+        >
           {children}
         </Content>
         {!active && onActivate && (
           <Glass
             type="button"
             aria-label={label}
+            data-zoom="in"
             onClick={(event) => {
               event.stopPropagation();
               onActivate();

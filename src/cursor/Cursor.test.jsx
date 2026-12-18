@@ -58,4 +58,80 @@ describe("Cursor", () => {
     expect(cursor.dataset.cursor).toBe("ring");
     expect(cursor.textContent).toBe("");
   });
+
+  it("rings the page's buttons too", () => {
+    pointer(true);
+    const { container, getByRole } = render(
+      <>
+        <Cursor />
+        <button type="button">Close</button>
+      </>
+    );
+    act(() => {
+      getByRole("button").dispatchEvent(
+        new MouseEvent("pointermove", { bubbles: true })
+      );
+    });
+    expect(container.querySelector("[data-cursor]").dataset.cursor).toBe(
+      "ring"
+    );
+  });
+
+  it("leaves the monitors' screens to the normal cursor", () => {
+    pointer(true);
+    const { container, getByRole } = render(
+      <>
+        <Cursor />
+        <div data-native-cursor>
+          <button type="button">snake.exe</button>
+        </div>
+      </>
+    );
+    act(() => {
+      getByRole("button").dispatchEvent(
+        new MouseEvent("pointermove", { bubbles: true })
+      );
+    });
+    expect(container.querySelector("[data-cursor]").dataset.cursor).toBe(
+      "ball"
+    );
+  });
+
+  it("shows a + over what zooms in, not an outline of it", () => {
+    pointer(true);
+    const { container, getByRole } = render(
+      <>
+        <Cursor />
+        <button type="button" data-zoom="in">
+          Use BortaOS
+        </button>
+      </>
+    );
+    act(() => {
+      getByRole("button").dispatchEvent(
+        new MouseEvent("pointermove", { bubbles: true })
+      );
+    });
+    expect(container.querySelector("[data-cursor]").dataset.cursor).toBe(
+      "zoom-in"
+    );
+  });
+
+  it("shows a - over what zooms back out", () => {
+    pointer(true);
+    const { container, getByTestId } = render(
+      <>
+        <Cursor />
+        <div data-zoom="out" data-testid="backdrop" />
+      </>
+    );
+    act(() => {
+      getByTestId("backdrop").dispatchEvent(
+        new MouseEvent("pointermove", { bubbles: true })
+      );
+    });
+    expect(container.querySelector("[data-cursor]").dataset.cursor).toBe(
+      "zoom-out"
+    );
+  });
 });

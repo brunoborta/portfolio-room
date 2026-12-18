@@ -30,3 +30,34 @@ export function ringAround(object, camera, { width, height }) {
     radius: (Math.hypot(right - left, bottom - top) / 2) * PADDING + GAP,
   };
 }
+
+// An element's four corner radii in pixels (top-left, top-right,
+// bottom-right, bottom-left), from its computed style. A radius can never
+// be more than half the shorter side, as the browser draws it.
+export function cornerRadii(style, { width, height }) {
+  const most = Math.min(width, height) / 2;
+  return [
+    style.borderTopLeftRadius,
+    style.borderTopRightRadius,
+    style.borderBottomRightRadius,
+    style.borderBottomLeftRadius,
+  ].map((value) => {
+    const first = parseFloat(value) || 0;
+    const px = String(value).trim().split(" ")[0].endsWith("%")
+      ? (first / 100) * Math.min(width, height)
+      : first;
+    return Math.min(px, most);
+  });
+}
+
+// The outline, `gap` pixels out, of a box with those corners: its centre,
+// size and corner radii, for the cursor to wrap a button in.
+export function shapeAround({ left, top, width, height }, radii, gap) {
+  return {
+    x: left + width / 2,
+    y: top + height / 2,
+    width: width + gap * 2,
+    height: height + gap * 2,
+    radii: radii.map((r) => r + gap),
+  };
+}
