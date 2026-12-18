@@ -10,7 +10,7 @@ const AFTER_ENTRANCE = "1.6s";
 // The open chapter's text, floating over the room like the old scroll's
 // cards. The first chapter slides in from the left once the room has come
 // in; closing it (its button, Escape, or the camera leaving) slides it back
-// out and leaves a tab at the side, which opens it again.
+// out and leaves a tab at the side, which opens it again in the room.
 export default function ChapterCard() {
   const open = useChapter((s) => s.open);
   const seen = useChapter((s) => s.seen);
@@ -50,6 +50,8 @@ export default function ChapterCard() {
         aria-label={CHAPTERS[1].title}
         onClick={() => {
           setReopened(true);
+          // Back to the room first: the card closes when the view changes.
+          useCameraView.getState().setView("room");
           openChapter(1);
         }}
       >

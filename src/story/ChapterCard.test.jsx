@@ -70,6 +70,16 @@ describe("ChapterCard", () => {
     expect(tab()).toBeTruthy();
   });
 
+  it("takes the camera back to the room from the tab", () => {
+    render(<ChapterCard />);
+    start();
+    act(() => useCameraView.getState().setView("desk"));
+    slideOut();
+    fireEvent.click(tab());
+    expect(useCameraView.getState().view).toBe("room");
+    expect(card()).toBeTruthy();
+  });
+
   it("comes back in if opened again while sliding out", () => {
     render(<ChapterCard />);
     start();

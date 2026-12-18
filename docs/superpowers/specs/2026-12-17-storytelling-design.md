@@ -34,7 +34,9 @@ must come out of exploring, not out of a text to read top to bottom.
   "Welcome to my room!" at the left a little lower; the blur clears as the
   room zooms in, and the My Work Vault card slides in from the left. Closing
   it slides it back out to the left, where it leaves the "1" tab. The room's
-  fixed titles are gone; the boko33 credit and the computer hint stay.
+  fixed titles, the boko33 credit and the computer hint are gone (Bruno
+  puts the hint in chapter 1's text). The tab also takes the camera back to
+  the room.
 - The developer journey (2) is the ring on the left monitor: it goes to the
   desk view, where the right monitor shows the text. The right monitor has
   no ring and isn't clickable from the room; from the desk view it still
