@@ -39,10 +39,12 @@ jobs:
       - run: yarn build
         env:
           BASE_PATH: ${{ steps.pages.outputs.base_path }}/
-          # EmailJS runs in the browser: these end up in the built site.
-          VITE_EMAILJS_SERVICE_ID: ${{ secrets.VITE_EMAILJS_SERVICE_ID }}
-          VITE_EMAILJS_TEMPLATE_ID: ${{ secrets.VITE_EMAILJS_TEMPLATE_ID }}
-          VITE_EMAILJS_PUBLIC_KEY: ${{ secrets.VITE_EMAILJS_PUBLIC_KEY }}
+          # EmailJS runs in the browser: these end up in the built site, so
+          # they are repository variables (Settings > Secrets and variables >
+          # Actions > Variables), not secrets.
+          VITE_EMAILJS_SERVICE_ID: ${{ vars.VITE_EMAILJS_SERVICE_ID }}
+          VITE_EMAILJS_TEMPLATE_ID: ${{ vars.VITE_EMAILJS_TEMPLATE_ID }}
+          VITE_EMAILJS_PUBLIC_KEY: ${{ vars.VITE_EMAILJS_PUBLIC_KEY }}
 
       - uses: actions/upload-pages-artifact@v3
         with:
