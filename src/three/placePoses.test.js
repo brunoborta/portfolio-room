@@ -159,11 +159,19 @@ describe("placePose", () => {
     expect(cristo.target.y).toBeLessThan(2);
   });
 
+  // From above, the desk's top fills the view under the Cristo: the chair
+  // in front of the desk and the desk's legs stay out of it.
+  it("looks down at the Cristo, over the chair", () => {
+    const { position, target } = placePose("cristo", anchors, camera);
+    const distance = position.distanceTo(target);
+    expect(position.y - target.y).toBeGreaterThan(0.3 * distance);
+  });
+
   // Chapter 3 on touch screens: the Cristo alone, without the monitor.
   it("frames the Cristo alone, from the monitor's side", () => {
     const { position, target } = placePose("cristo", anchors, camera);
-    expect(target.x).toBeCloseTo(12, 6);
-    expect(position.x).toBeCloseTo(12, 6);
+    // Within the Cristo's width (the box is 0.5 wide).
+    expect(Math.abs(target.x - 12)).toBeLessThan(0.25);
     expect(position.z).toBeGreaterThan(target.z);
   });
 

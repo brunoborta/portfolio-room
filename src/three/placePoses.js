@@ -96,8 +96,14 @@ function lowered(pose, camera, share) {
 // off any further for a narrow window puts the chair in front of the desk.
 // Narrower windows crop the sides instead.
 const CRISTO_MIN_ASPECT = 2;
-// Chapter 3 on touch screens frames the Cristo alone, with room around it.
-const CRISTO_MARGIN = 1.6;
+// Chapter 3 on touch screens frames the Cristo alone, with room around it,
+// from this far above the monitor's facing: the desk's top then fills the
+// view under it, and the chair and the desk's legs stay out.
+const CRISTO_MARGIN = 1.2;
+const CRISTO_LIFT = 1;
+// And this far to the left, over the desk's length: the Cristo stands at
+// the desk's right end, so straight on its edge and leg would show under it.
+const CRISTO_SIDE = -0.6;
 
 // Camera pose for a named place, or null for "room" (the CameraRig keeps a
 // fixed pose for it) and while the anchors it needs are not registered yet.
@@ -138,12 +144,17 @@ export function placePose(view, anchors, camera) {
     case "cristo": {
       if (!rightScreen || !cristo) return null;
       const { normal, up } = worldPlane(rightScreen);
-      const pose = framePoints(boxCorners(cristo), normal, {
+      const left = new Vector3().crossVectors(normal, up);
+      const from = normal
+        .clone()
+        .addScaledVector(WORLD_UP, CRISTO_LIFT)
+        .addScaledVector(left, CRISTO_SIDE);
+      const pose = framePoints(boxCorners(cristo), from.normalize(), {
         ...lens,
         margin: CRISTO_MARGIN,
         up,
       });
-      return lowered({ ...pose, up }, camera, CARD_ROOM);
+      return lowered(pose, camera, CARD_ROOM);
     }
     case "twoWorlds": {
       if (!rightScreen || !cristo) return null;
