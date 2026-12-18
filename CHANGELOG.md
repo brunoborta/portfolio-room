@@ -3,6 +3,12 @@
 All notable changes to this project are written here. Versions follow
 [Semantic Versioning](https://semver.org).
 
+## [1.1.2] - 2026-12-18
+
+### Changed
+- The first picture in BortaOS's Photos folder is of Bruno.
+- Pictures in BortaOS are pixel art, like its icons.
+
 ## [1.1.1] - 2026-12-18
 
 ### Changed
