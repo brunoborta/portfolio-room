@@ -69,8 +69,7 @@ export const Welcome = styled(Line).attrs({ as: "div" })`
   }
 `;
 
-// The smaller line under the welcome: who and where, which the chapter 1
-// card doesn't say.
+// The smaller line under the welcome.
 export const Note = styled.p`
   margin: 1rem 0 0;
   font-size: clamp(1.1rem, 1.8vw, 1.6rem);

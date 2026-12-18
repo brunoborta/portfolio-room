@@ -37,7 +37,7 @@ describe("Intro", () => {
     expect(screen.getByRole("heading", { level: 2 }).textContent).toBe(
       "Welcome to my digital lair."
     );
-    expect(screen.getByText(/creative developer/i)).toBeTruthy();
+    expect(screen.getByText(/excuse the mess/i)).toBeTruthy();
   });
 
   it("waits for the loading before it plays", () => {

@@ -54,7 +54,7 @@ const Intro = () => {
       </Name>
       <Welcome ref={welcomeRef}>
         <h2>Welcome to my digital lair.</h2>
-        <Note>Creative developer from Brazil, based in Berlin.</Note>
+        <Note>Excuse the mess. I wasn&apos;t expecting visitors.</Note>
       </Welcome>
     </Container>
   );
