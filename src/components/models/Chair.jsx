@@ -8,17 +8,27 @@ import { useGLTF } from "@react-three/drei";
 import { useLightmappedMaterials } from "../../lighting/useLightmappedMaterials";
 import gsap from "gsap";
 import { hoverRing } from "../../cursor/cursorTarget";
+import { spinTarget } from "./spin";
+
+const REST = Math.PI / 4;
 
 export function Chair(props) {
   const chairRef = useRef();
   const { nodes, materials: gltfMaterials } = useGLTF("/models/Chair.gltf");
   const materials = useLightmappedMaterials("Chair", gltfMaterials);
 
+  // Each click spins to a whole turn from the rest pose, so however fast it
+  // is clicked the chair settles straight (and out of the camera's way).
   const rotateChair = useCallback(() => {
-    gsap.to(chairRef.current.rotation, {
-      y: chairRef.current.rotation.y + 2 * Math.PI,
+    const rotation = chairRef.current.rotation;
+    gsap.to(rotation, {
+      y: spinTarget(rotation.y, REST),
       duration: 3,
       ease: "elastic.out(1,0.75)",
+      overwrite: true,
+      onComplete: () => {
+        rotation.y = REST;
+      },
     });
   }, [chairRef]);
 
@@ -41,7 +51,7 @@ export function Chair(props) {
           geometry={nodes.Cube034.geometry}
           material={materials.Material}
           position={[-1.674, 1.545, 0.881]}
-          rotation={[0, Math.PI / 4, 0]}
+          rotation={[0, REST, 0]}
           scale={0.671}
         />
       </group>
