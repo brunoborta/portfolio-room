@@ -6,6 +6,7 @@ import ImageViewer from "./ImageViewer";
 import Snake from "./Snake";
 import TextEditor from "./TextEditor";
 import Folder from "./Folder";
+import Spreadsheet from "./Spreadsheet";
 
 const Placeholder = styled.div`
   display: grid;
@@ -22,6 +23,7 @@ const APPS = {
   snake: Snake,
   dragoncraft: DragonCraft,
   contact: ContactMe,
+  spreadsheet: Spreadsheet,
 };
 
 // Picks what a window shows for its entry.

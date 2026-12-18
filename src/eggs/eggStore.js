@@ -1,11 +1,12 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { CHAPTERS, PROJECTS, eggById } from "./eggs";
+import { CHAPTERS, PLAYLIST, PROJECTS, eggById } from "./eggs";
 
 const addTo = (list, item) => (list.includes(item) ? list : [...list, item]);
 
 // The easter eggs found so far, kept across visits. `queue` holds the
-// achievements still to show, one at a time.
+// achievements still to show, one at a time; `answers` the artist picked
+// for each song in playlist.xls.
 export const useEggs = create(
   persist(
     (set, get) => ({
@@ -13,6 +14,7 @@ export const useEggs = create(
       queue: [],
       chapters: [],
       projects: [],
+      answers: {},
 
       find: (id) => {
         const { found, queue } = get();
@@ -34,13 +36,24 @@ export const useEggs = create(
         set({ projects });
         if (PROJECTS.every((p) => projects.includes(p))) get().find("projects");
       },
+
+      answer: (id, artist) => {
+        const answers = { ...get().answers, [id]: artist };
+        set({ answers });
+        const { found } = get();
+        const solved = PLAYLIST.every(
+          (egg) => found.includes(egg.id) && answers[egg.id] === egg.artist
+        );
+        if (solved) get().find("playlist");
+      },
     }),
     {
       name: "borta-easter-eggs",
-      partialize: ({ found, chapters, projects }) => ({
+      partialize: ({ found, chapters, projects, answers }) => ({
         found,
         chapters,
         projects,
+        answers,
       }),
     }
   )

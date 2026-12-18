@@ -33,6 +33,16 @@ Chapters: 1 = the My Work Vault card shows; 2 = the camera goes to the desk;
 3 = the camera goes to the Cristo; 4 = contact-me.exe opens. Sending an
 email is its own egg.
 
+| playlist | every song in playlist.xls matched to its artist | The Final Countdown — Europe |
+
+## The playlist (added later)
+
+A hidden spreadsheet, playlist.xls, in a new Documents folder (with a decoy,
+passwords.txt). It lists the song of every egg found so far; beside each, a
+dropdown with all twelve artists, alphabetical. Nothing says whether a pick
+is right. Every pick is kept in localStorage; matching all twelve finds the
+thirteenth egg. The counter reads x/13.
+
 ## New things to build
 
 - The room's bin: clicking it lifts the lid (a pedal bin), which falls back.

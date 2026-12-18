@@ -1,9 +1,15 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { EGGS } from "./eggs";
+import { EGGS, PLAYLIST } from "./eggs";
 import { useEggs } from "./eggStore";
 
 const reset = () =>
-  useEggs.setState({ found: [], queue: [], chapters: [], projects: [] });
+  useEggs.setState({
+    found: [],
+    queue: [],
+    chapters: [],
+    projects: [],
+    answers: {},
+  });
 
 describe("easter eggs", () => {
   beforeEach(() => {
@@ -11,8 +17,9 @@ describe("easter eggs", () => {
     reset();
   });
 
-  it("has twelve, each named after a song", () => {
-    expect(EGGS).toHaveLength(12);
+  it("has thirteen, each named after a song", () => {
+    expect(EGGS).toHaveLength(13);
+    expect(PLAYLIST).toHaveLength(12);
     expect(EGGS.find((e) => e.id === "chapters").song).toBe("Links 2 3 4");
   });
 
@@ -56,5 +63,36 @@ describe("easter eggs", () => {
     const saved = JSON.parse(localStorage.getItem("borta-easter-eggs"));
     expect(saved.state.found).toEqual(["chair"]);
     expect(saved.state.queue).toBeUndefined();
+  });
+
+  describe("the playlist", () => {
+    const answerAll = (wrong) =>
+      PLAYLIST.forEach((egg, i) =>
+        useEggs
+          .getState()
+          .answer(egg.id, i === 0 && wrong ? "Europe" : egg.artist)
+      );
+    const findAll = () =>
+      PLAYLIST.forEach((egg) => useEggs.getState().find(egg.id));
+
+    it("keeps each answer, across visits", () => {
+      useEggs.getState().answer("chair", "Madonna");
+      expect(useEggs.getState().answers).toEqual({ chair: "Madonna" });
+      const saved = JSON.parse(localStorage.getItem("borta-easter-eggs"));
+      expect(saved.state.answers).toEqual({ chair: "Madonna" });
+    });
+
+    it("finds the last egg once every song has its artist", () => {
+      findAll();
+      answerAll(true);
+      expect(useEggs.getState().found).not.toContain("playlist");
+      useEggs.getState().answer(PLAYLIST[0].id, PLAYLIST[0].artist);
+      expect(useEggs.getState().found).toContain("playlist");
+    });
+
+    it("needs every other egg found first", () => {
+      answerAll(false);
+      expect(useEggs.getState().found).toEqual([]);
+    });
   });
 });

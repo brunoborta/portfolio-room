@@ -69,6 +69,28 @@ Pull up a chair (virtually), relax, and take a look around. Spoiler alert:
 this is where I turn tea into code (because for some reason, coffee is not
 my thing).`;
 
+// The Documents folder: a decoy, and the easter eggs' hidden spreadsheet.
+const documents = [
+  {
+    id: "passwords",
+    name: "passwords.txt",
+    icon: "text",
+    type: "txt",
+    app: "text",
+    content: "Nice try. :)",
+    size: { w: 360, h: 220 },
+  },
+  {
+    id: "playlist",
+    name: "playlist.xls",
+    icon: "sheet",
+    type: "sheet",
+    app: "spreadsheet",
+    hidden: true,
+    size: { w: 520, h: 420 },
+  },
+];
+
 export const entries = {
   "contact-me": {
     id: "contact-me",
@@ -150,6 +172,16 @@ export const entries = {
     desktop: { x: DESKTOP.width - 88, y: 256 },
     size: { w: 480, h: 372 },
   },
+  documents: {
+    id: "documents",
+    name: "Documents",
+    icon: "folder",
+    type: "folder",
+    app: "folder",
+    children: documents.map((d) => d.id),
+    desktop: { x: DESKTOP.width - 88, y: 344 },
+    size: { w: 440, h: 300 },
+  },
   // A folder like any other, holding what was deleted; its files can be
   // opened or put back, but not deleted. It can't be deleted either.
   trash: {
@@ -163,6 +195,7 @@ export const entries = {
   },
   ...Object.fromEntries([...photos, ...secrets].map((p) => [p.id, p])),
   ...Object.fromEntries(projects.map((p) => [p.id, p])),
+  ...Object.fromEntries(documents.map((d) => [d.id, d])),
 };
 
 export const desktopIds = [
@@ -173,6 +206,7 @@ export const desktopIds = [
   "snake",
   "dragoncraft",
   "projects",
+  "documents",
   "contact-me",
   "trash",
 ];

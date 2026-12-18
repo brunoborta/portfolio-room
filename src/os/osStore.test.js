@@ -17,7 +17,13 @@ describe("file system", () => {
   });
 
   it("has every file the desk OS promises", () => {
-    for (const id of ["photos", "snake", "dragoncraft", "contact-me"]) {
+    for (const id of [
+      "photos",
+      "snake",
+      "dragoncraft",
+      "contact-me",
+      "documents",
+    ]) {
       expect(desktopIds).toContain(id);
     }
     const names = Object.values(entries).map((e) => e.name);

@@ -16,7 +16,12 @@ export const EGGS = [
   { id: "projects", song: "Workin' Day and Night", artist: "Michael Jackson" },
   { id: "snake", song: "Hungry Like the Wolf", artist: "Duran Duran" },
   { id: "email", song: "Please Mr. Postman", artist: "The Marvelettes" },
+  // The last one: every song in playlist.xls matched to its artist.
+  { id: "playlist", song: "The Final Countdown", artist: "Europe" },
 ];
+
+// The songs playlist.xls asks about: every egg but its own.
+export const PLAYLIST = EGGS.filter((egg) => egg.id !== "playlist");
 
 export const eggById = Object.fromEntries(EGGS.map((egg) => [egg.id, egg]));
 
