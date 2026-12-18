@@ -2,15 +2,17 @@ import { useEffect, useState } from "react";
 import { keyframes, styled } from "styled-components";
 import { VAULT } from "./vault";
 import { useVaultCard } from "./vaultCard";
+import { Close, Number, Paragraph, Title } from "./cardParts";
 import { useCameraView } from "../stores/cameraView";
 import { useIntro } from "../hooks/useIntro";
+import { usesMouse } from "../utils/pointer";
 
 // The room's zoom-in after the entrance; the first card waits it out.
 const AFTER_ENTRANCE = "1.6s";
 
 // Above the monitors' screens (drei layers them from 30 to 40, and they sweep
 // across the page while the camera flies back to the room), below the
-// cursor (45) and the theme switch (50).
+// theme switch (50) and the cursor.
 const LAYER = 42;
 
 // Chapter 1's text, floating over the room like the old scroll's cards. It
@@ -21,11 +23,14 @@ export default function ChapterCard() {
   const seen = useVaultCard((s) => s.seen);
   const show = useVaultCard((s) => s.show);
   const close = useVaultCard((s) => s.close);
+  const reopen = useVaultCard((s) => s.reopen);
+  // Only the intro's opening waits for the room; reopening is immediate.
+  const instant = useVaultCard((s) => s.instant);
+  // On touch screens the chapter bar's 1 does the tab's job.
+  const [withTab] = useState(usesMouse);
   const introCompleted = useIntro((s) => s.introCompleted);
   // On screen: open, or still sliding out.
   const [shown, setShown] = useState(false);
-  // Only the intro's opening waits for the room; the tab's is immediate.
-  const [reopened, setReopened] = useState(false);
   if (open && !shown) setShown(true);
   const leaving = !open && shown;
 
@@ -47,16 +52,15 @@ export default function ChapterCard() {
   }, [open, close]);
 
   if (!shown) {
-    if (!seen) return null;
+    if (!seen || !withTab) return null;
     return (
       <Tab
         type="button"
         aria-label={VAULT.title}
         onClick={() => {
-          setReopened(true);
           // Back to the room first: the card closes when the view changes.
           useCameraView.getState().setView("room");
-          show();
+          reopen();
         }}
       >
         1
@@ -68,7 +72,7 @@ export default function ChapterCard() {
       role="dialog"
       aria-labelledby="chapter-title"
       $leaving={leaving}
-      $late={!reopened}
+      $late={!instant}
       onAnimationEnd={() => leaving && setShown(false)}
     >
       <Number aria-hidden="true">1</Number>
@@ -125,53 +129,17 @@ const Card = styled.section`
   animation-delay: ${({ $late, $leaving }) =>
     $late && !$leaving ? AFTER_ENTRANCE : "0s"};
 
+  /* On a phone the card takes the width, with a margin on both sides. */
+  @media (width <= 600px) {
+    left: 1rem;
+    width: calc(100% - 2rem);
+    padding: 1.75rem;
+  }
+
   /* Still an animation, so the tab still takes over when it ends. */
   @media (prefers-reduced-motion: reduce) {
     animation-duration: 1ms;
     animation-delay: 0s;
-  }
-`;
-
-const Number = styled.span`
-  display: grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  border-radius: 50%;
-  background-color: var(--color-text);
-  color: var(--color-surface);
-  font-weight: 700;
-`;
-
-const Title = styled.h3`
-  font-size: 2.25rem;
-  line-height: 1.15;
-  color: var(--color-text);
-`;
-
-const Paragraph = styled.p`
-  font-size: 1.05rem;
-  line-height: 1.6;
-  color: var(--color-text);
-`;
-
-const Close = styled.button`
-  position: absolute;
-  top: 1rem;
-  right: 1rem;
-  width: 2.25rem;
-  height: 2.25rem;
-  border: none;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--color-text);
-  font-size: 1.5rem;
-  line-height: 1;
-  cursor: pointer;
-
-  &:hover,
-  &:focus-visible {
-    background-color: var(--color-surface);
   }
 `;
 
