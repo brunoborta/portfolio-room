@@ -2,17 +2,25 @@ import { describe, expect, it } from "vitest";
 import { crush, photoSize } from "./lowRes";
 
 describe("photoSize", () => {
-  it("shrinks the longer side to an early-2000s phone camera's", () => {
-    expect(photoSize(1600, 1200)).toEqual({ w: 176, h: 132 });
-    expect(photoSize(900, 1600)).toEqual({ w: 99, h: 176 });
+  it("shrinks the longer side to 80 pixels, pixel art like the icons", () => {
+    expect(photoSize(1600, 1200)).toEqual({ w: 80, h: 60 });
+    expect(photoSize(900, 1600)).toEqual({ w: 45, h: 80 });
   });
 
   it("never enlarges a small picture", () => {
-    expect(photoSize(120, 80)).toEqual({ w: 120, h: 80 });
+    expect(photoSize(60, 40)).toEqual({ w: 60, h: 40 });
   });
 });
 
 describe("crush", () => {
+  it("leaves 10 shades per channel by default", () => {
+    const data = new Uint8ClampedArray(
+      Array.from({ length: 256 }, (_, v) => [v, v, v, 255]).flat()
+    );
+    crush(data);
+    expect(new Set(data.filter((_, i) => i % 4 === 0)).size).toBe(10);
+  });
+
   it("leaves few shades per channel, and the alpha alone", () => {
     const data = new Uint8ClampedArray(
       Array.from({ length: 256 }, (_, v) => [v, v, v, 77]).flat()

@@ -1,9 +1,9 @@
-// Pictures in BortaOS look as if shot on a phone in the early 2000s: tiny
-// (QCIF, 176x144, was a common camera size) and with few colors.
-export const PHOTO_SIDE = 176;
-export const SHADES = 24;
+// Pictures in BortaOS are pixel art, like its icons: shrunk to a few dozen
+// pixels and few colors, still enough to tell a face.
+export const PHOTO_SIDE = 80;
+export const SHADES = 10;
 
-// The picture's size once shrunk to the phone's: longer side PHOTO_SIDE,
+// The picture's size once shrunk: longer side PHOTO_SIDE,
 // never enlarged.
 export function photoSize(width, height, side = PHOTO_SIDE) {
   const scale = Math.min(1, side / Math.max(width, height));

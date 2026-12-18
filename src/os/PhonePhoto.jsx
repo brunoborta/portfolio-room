@@ -10,7 +10,7 @@ const Canvas = styled.canvas`
   image-rendering: pixelated;
 `;
 
-// A picture as an early-2000s phone would have shot it: drawn tiny with few
+// A picture as BortaOS shows it, pixel art like its icons: drawn tiny with few
 // colors, then blown up without smoothing. `fit` is the CSS object-fit.
 export default function PhonePhoto({ src, alt, fit = "contain", className }) {
   const ref = useRef(null);
