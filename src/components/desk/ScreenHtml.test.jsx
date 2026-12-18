@@ -3,9 +3,14 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { Vector3 } from "three";
 import ScreenHtml from "./ScreenHtml";
 
-// drei's Html needs a canvas; its children are all that matters here.
+// drei's Html needs a canvas. Its stand-in keeps the one part that matters
+// here: the box around the screen that takes the pointer (or not).
 vi.mock("@react-three/drei", () => ({
-  Html: ({ children }) => <div>{children}</div>,
+  Html: ({ children, pointerEvents = "auto" }) => (
+    <div data-testid="html-box" style={{ pointerEvents }}>
+      {children}
+    </div>
+  ),
 }));
 
 const plane = {
@@ -62,13 +67,13 @@ describe("ScreenHtml", () => {
         <p>inside</p>
       </ScreenHtml>
     );
-    const frame = screen.getByText("inside").parentElement.parentElement;
-    expect(getComputedStyle(frame).pointerEvents).toBe("none");
+    const box = screen.getByTestId("html-box");
+    expect(getComputedStyle(box).pointerEvents).toBe("none");
   });
 
   it("keeps the pointer while it can be activated", () => {
     renderScreen(false);
-    const frame = screen.getByText("inside").parentElement.parentElement;
-    expect(getComputedStyle(frame).pointerEvents).not.toBe("none");
+    const box = screen.getByTestId("html-box");
+    expect(getComputedStyle(box).pointerEvents).toBe("auto");
   });
 });

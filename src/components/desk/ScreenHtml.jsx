@@ -11,7 +11,6 @@ const Frame = styled.div`
   position: relative;
   overflow: hidden;
   background: #000;
-  pointer-events: ${({ $through }) => ($through ? "none" : "auto")};
 `;
 
 const Content = styled.div`
@@ -78,10 +77,12 @@ const ScreenHtml = ({
       rotation={[0, plane.yaw, 0]}
       scale={plane.width / (widthPx * UNITS_PER_PX)}
       zIndexRange={[40, 30]}
+      // drei wraps the screen in a box of its own that takes the pointer
+      // unless told otherwise.
+      pointerEvents={!active && !onActivate ? "none" : "auto"}
     >
       <Frame
         ref={holdStill}
-        $through={!active && !onActivate}
         style={{ width: widthPx, height: heightPx }}
         onPointerDown={stop}
         onPointerUp={stop}
