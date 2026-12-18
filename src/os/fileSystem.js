@@ -1,3 +1,5 @@
+import { phoneWindow } from "./phone";
+
 // BortaOS 3.11's disk. Ids are stable keys the store and the easter eggs
 // can point at; `desktop` is an icon's center in desktop pixels.
 // `hidden` entries only show once the visitor turns on "show hidden files".
@@ -110,7 +112,8 @@ export const entries = {
     type: "app",
     app: "dragoncraft",
     desktop: { x: DESKTOP.width - 88, y: 156 },
-    size: { w: 760, h: 470 },
+    // A phone game: a phone-shaped window as tall as the desktop.
+    size: phoneWindow(DESKTOP.height).size,
   },
   projects: {
     id: "projects",
