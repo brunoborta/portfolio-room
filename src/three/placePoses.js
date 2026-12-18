@@ -55,6 +55,11 @@ function facing(mesh, camera) {
   return { ...pose, up };
 }
 
+// The Cristo view fits as if the window were at least this wide: backing
+// off any further for a narrow window puts the chair in front of the desk.
+// Narrower windows crop the sides instead.
+const CRISTO_MIN_ASPECT = 2;
+
 // Camera pose for a named place, or null for "room" (the CameraRig keeps a
 // fixed pose for it) and while the anchors it needs are not registered yet.
 export function placePose(view, anchors, camera) {
@@ -86,7 +91,7 @@ export function placePose(view, anchors, camera) {
       return framePoints(
         [...screenCorners(rightScreen), ...boxCorners(cristo)],
         normal,
-        { ...lens, up }
+        { ...lens, aspect: Math.max(lens.aspect, CRISTO_MIN_ASPECT), up }
       );
     }
     default:

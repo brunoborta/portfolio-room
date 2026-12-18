@@ -70,6 +70,18 @@ describe("placePose", () => {
     expect(target.x).toBeLessThan(10 + 2);
   });
 
+  // In a narrow window it crops the sides rather than backing off until the
+  // chair stands in front of it.
+  it("frames the Cristo no further back in a narrow window", () => {
+    const wide = placePose("twoWorlds", anchors, new PerspectiveCamera(50, 2));
+    const narrow = placePose(
+      "twoWorlds",
+      anchors,
+      new PerspectiveCamera(50, 1.2)
+    );
+    expect(narrow.position.distanceTo(wide.position)).toBeCloseTo(0, 6);
+  });
+
   it("zooms from the Cristo onto the right screen, as the text does", () => {
     const zoom = placePose("twoWorldsText", anchors, camera);
     const text = placePose("text", anchors, camera);
