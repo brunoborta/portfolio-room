@@ -43,6 +43,7 @@ export const Name = styled(Line).attrs({ as: "h1" })`
 
   /* On a phone the name shrinks to stay on one line. */
   @media (width <= 425px) {
+    top: 30dvh;
     right: 2rem;
     font-size: 12.5vw;
     white-space: nowrap;
@@ -67,9 +68,9 @@ export const Welcome = styled(Line).attrs({ as: "div" })`
     font-size: clamp(2.25rem, 5vw, 4.5rem);
   }
 
-  /* A phone is tall: the welcome goes lower to use the space. */
+  /* On a phone both lines gather around the middle of the tall screen. */
   @media (width <= 425px) {
-    top: 50dvh;
+    top: 44dvh;
     left: 2rem;
   }
 `;
