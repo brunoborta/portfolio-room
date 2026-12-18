@@ -7,6 +7,11 @@ import { useIntro } from "../hooks/useIntro";
 // The room's zoom-in after the entrance; the first card waits it out.
 const AFTER_ENTRANCE = "1.6s";
 
+// Above the monitors' screens (drei layers them from 30 to 40, and they sweep
+// across the page while the camera flies back to the room), below the
+// cursor (45) and the navigation (50).
+const LAYER = 42;
+
 // The open chapter's text, floating over the room like the old scroll's
 // cards. The first chapter slides in from the left once the room has come
 // in; closing it (its button, Escape, or the camera leaving) slides it back
@@ -99,8 +104,7 @@ const Card = styled.section`
   top: 50%;
   left: 4rem;
   transform: translateY(-50%);
-  /* Above the canvas and the page text, below the cursor. */
-  z-index: 40;
+  z-index: ${LAYER};
   width: min(30rem, calc(100% - 2rem));
   padding: 2.5rem;
   display: flex;
@@ -177,7 +181,7 @@ const Tab = styled.button`
   top: 50%;
   left: 0;
   transform: translateY(-50%);
-  z-index: 40;
+  z-index: ${LAYER};
   width: 2.5rem;
   height: 4rem;
   border: 1px solid var(--color-border);
