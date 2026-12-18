@@ -1,5 +1,11 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import Desktop from "./Desktop";
 import { useOsStore } from "./osStore";
 
@@ -77,6 +83,69 @@ describe("Desktop: deleting", () => {
     fireEvent.contextMenu(screen.getByRole("button", { name: /^todo\.txt/ }));
     fireEvent.click(screen.getByRole("menuitem", { name: "Restore" }));
     expect(useOsStore.getState().trashed).toEqual([]);
+  });
+});
+
+// On a phone there is no right click: holding a finger on a file opens its
+// menu, as phones do.
+describe("Desktop: holding a file on a touch screen", () => {
+  const icon = () => screen.getByRole("button", { name: /todo\.txt/ });
+  const press = (type = "touch") =>
+    fireEvent.pointerDown(icon(), {
+      pointerType: type,
+      button: 0,
+      clientX: 100,
+      clientY: 100,
+    });
+  const menu = () => screen.queryByRole("menu");
+
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it("opens its menu", () => {
+    render(<Desktop />);
+    press();
+    act(() => vi.advanceTimersByTime(600));
+    expect(menu()).not.toBeNull();
+    expect(screen.getByRole("menuitem", { name: "Delete" })).toBeTruthy();
+  });
+
+  it("neither selects nor opens it when the finger lifts", () => {
+    render(<Desktop />);
+    press();
+    act(() => vi.advanceTimersByTime(600));
+    fireEvent.pointerUp(window, { pointerType: "touch" });
+    fireEvent.click(icon());
+    expect(useOsStore.getState().selectedId).toBeNull();
+    expect(openIds()).toEqual([]);
+  });
+
+  it("waits for the hold: a tap is still a tap", () => {
+    render(<Desktop />);
+    press();
+    act(() => vi.advanceTimersByTime(200));
+    fireEvent.pointerUp(window, { pointerType: "touch" });
+    act(() => vi.advanceTimersByTime(600));
+    expect(menu()).toBeNull();
+  });
+
+  it("lets a moving finger drag the file instead", () => {
+    render(<Desktop />);
+    press();
+    fireEvent.pointerMove(window, {
+      pointerType: "touch",
+      clientX: 130,
+      clientY: 100,
+    });
+    act(() => vi.advanceTimersByTime(600));
+    expect(menu()).toBeNull();
+  });
+
+  it("leaves the mouse to its right click", () => {
+    render(<Desktop />);
+    press("mouse");
+    act(() => vi.advanceTimersByTime(600));
+    expect(menu()).toBeNull();
   });
 });
 

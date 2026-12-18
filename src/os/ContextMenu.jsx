@@ -43,7 +43,8 @@ const Check = styled.span`
 // The right-click menu of a file: open it, and move it to the trash or, from
 // the trash, put it back. Nothing is deleted from the trash. A folder's menu
 // also turns hidden files on and off, everywhere.
-const ContextMenu = () => {
+// `bounds`: the screen it is kept on, the monitor's desktop or the phone's.
+const ContextMenu = ({ bounds = DESKTOP }) => {
   const menu = useOsStore((s) => s.menu);
   const open = useOsStore((s) => s.open);
   const trash = useOsStore((s) => s.trash);
@@ -69,10 +70,10 @@ const ContextMenu = () => {
     });
   }
 
-  // Kept on the desktop, even when opened near an edge.
+  // Kept on the screen, even when opened near an edge.
   const height = items.length * ITEM_HEIGHT + 8;
-  const left = Math.min(menu.x, DESKTOP.width - WIDTH);
-  const top = Math.min(menu.y, DESKTOP.height - height);
+  const left = Math.max(0, Math.min(menu.x, bounds.width - WIDTH));
+  const top = Math.max(0, Math.min(menu.y, bounds.height - height));
 
   return (
     <Menu

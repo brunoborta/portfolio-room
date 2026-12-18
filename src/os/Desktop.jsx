@@ -36,6 +36,10 @@ const IconButton = styled.button`
   color: ${palette.label};
   cursor: pointer;
   touch-action: none;
+  /* Held on a phone it opens its own menu, not the system's. */
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
   opacity: ${({ $lifted }) => ($lifted ? 0.4 : 1)};
 
   span {

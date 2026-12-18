@@ -1,6 +1,8 @@
 import { useState } from "react";
 import styled, { keyframes } from "styled-components";
 import AppView from "./apps/AppView";
+import ContextMenu from "./ContextMenu";
+import { deletable } from "./desktopPoint";
 import { entries } from "./fileSystem";
 import Icon from "./Icon";
 import { useOsStore, visibleEntries } from "./osStore";
@@ -30,6 +32,9 @@ function Phone({ preview = false }) {
   const windows = useOsStore((s) => s.windows);
   const open = useOsStore((s) => s.open);
   const close = useOsStore((s) => s.close);
+  const trash = useOsStore((s) => s.trash);
+  const openMenu = useOsStore((s) => s.openMenu);
+  const closeMenu = useOsStore((s) => s.closeMenu);
   const trashed = useOsStore((s) => s.trashed);
   const showHidden = useOsStore((s) => s.showHidden);
   const setShowHidden = useOsStore((s) => s.setShowHidden);
@@ -54,6 +59,11 @@ function Phone({ preview = false }) {
       inert={preview || undefined}
       data-desktop={preview ? undefined : true}
       $preview={preview}
+      // A file's menu (held finger) closes at a touch anywhere else.
+      onPointerDownCapture={(event) => {
+        if (!event.target.closest("[role=menu]")) closeMenu();
+      }}
+      onContextMenu={(event) => event.preventDefault()}
     >
       <Header>
         {entry ? (
@@ -116,7 +126,11 @@ function Phone({ preview = false }) {
           <Grid>
             {visibleEntries(childrenOf("desktop"), showHidden).map((item) => (
               <li key={item.id}>
-                <Tile type="button" onClick={() => open(item.id)}>
+                <Tile
+                  type="button"
+                  onClick={() => open(item.id)}
+                  {...(preview ? {} : deletable(item.id, { trash, openMenu }))}
+                >
                   <Icon kind={iconOf(item)} size={56} />
                   <span>{item.name}</span>
                 </Tile>
@@ -125,6 +139,12 @@ function Phone({ preview = false }) {
           </Grid>
         )}
       </Body>
+
+      {!preview && (
+        <ContextMenu
+          bounds={{ width: window.innerWidth, height: window.innerHeight }}
+        />
+      )}
     </Screen>
   );
 }
@@ -260,4 +280,8 @@ const Tile = styled.button`
   color: ${palette.label};
   text-shadow: 1px 1px 0 ${palette.labelShadow};
   overflow-wrap: anywhere;
+  /* Held, it opens its own menu, not the system's. */
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 `;

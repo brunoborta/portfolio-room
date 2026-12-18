@@ -35,6 +35,10 @@ const Thumb = styled.button`
   font: 400 15px ${pixelFont};
   cursor: pointer;
   touch-action: none;
+  /* Held on a phone it opens its own menu, not the system's. */
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
   /* Lifted while dragged; hidden files show faded, as in file managers. */
   opacity: ${({ $lifted, $hidden }) => ($lifted ? 0.4 : $hidden ? 0.55 : 1)};
 

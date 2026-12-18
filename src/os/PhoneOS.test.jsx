@@ -102,3 +102,40 @@ describe("PhoneHomePreview", () => {
     expect(container.firstChild.hasAttribute("inert")).toBe(true);
   });
 });
+
+// As on a phone: holding a finger on an app opens its menu.
+describe("PhoneOS: holding an app", () => {
+  const hold = (name) => {
+    fireEvent.pointerDown(button(name), {
+      pointerType: "touch",
+      button: 0,
+      clientX: 50,
+      clientY: 50,
+    });
+    act(() => vi.advanceTimersByTime(600));
+    fireEvent.pointerUp(window, { pointerType: "touch" });
+  };
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    act(() => useOsStore.setState({ trashed: [] }));
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it("opens its menu, and Delete puts it in the trash", () => {
+    pointer(false);
+    render(<PhoneOS />);
+    hold(/todo\.txt/);
+    fireEvent.click(screen.getByRole("menuitem", { name: "Delete" }));
+    expect(useOsStore.getState().trashed).toEqual(["todo"]);
+    expect(screen.queryByRole("menu")).toBeNull();
+  });
+
+  it("closes the menu at a touch elsewhere", () => {
+    pointer(false);
+    render(<PhoneOS />);
+    hold(/todo\.txt/);
+    fireEvent.pointerDown(button(/snake\.exe/), { pointerType: "touch" });
+    expect(screen.queryByRole("menu")).toBeNull();
+  });
+});
