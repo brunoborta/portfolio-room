@@ -32,7 +32,7 @@ describe("Intro", () => {
   it("says who and where over the blurred room", () => {
     render(<Intro />);
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
-      "Hey there! My name is Bruno Borta."
+      "Hey there! My name is Bruno Borta"
     );
     expect(screen.getByRole("heading", { level: 2 }).textContent).toBe(
       "Welcome to my digital lair."

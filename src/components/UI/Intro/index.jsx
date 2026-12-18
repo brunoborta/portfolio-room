@@ -50,7 +50,7 @@ const Intro = () => {
     <Container ref={containerRef}>
       <Name ref={nameRef}>
         <Lead>Hey there! My name is </Lead>
-        Bruno Borta.
+        Bruno Borta
       </Name>
       <Welcome ref={welcomeRef}>
         <h2>Welcome to my digital lair.</h2>
