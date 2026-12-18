@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { findEgg } from "../../eggs/eggStore";
 import styled from "styled-components";
 import { useCameraView } from "../../stores/cameraView";
 import { palette, pixelFont } from "../retro";
@@ -8,6 +9,8 @@ const COLS = 20;
 const ROWS = 18;
 const CELL = 16;
 const TICK_MS = 120;
+// More than this many points finds the snake easter egg.
+const SNAKE_EGG_SCORE = 30;
 
 const KEYS = {
   ArrowUp: "up",
@@ -91,6 +94,10 @@ const Snake = ({ focused }) => {
   useEffect(() => {
     if (canvasRef.current) draw(canvasRef.current, game);
   }, [game]);
+
+  useEffect(() => {
+    if (game.score > SNAKE_EGG_SCORE) findEgg("snake");
+  }, [game.score]);
 
   return (
     <Layout>

@@ -24,7 +24,8 @@ describe("file system", () => {
     for (const name of ["about-me.txt", "tea-not-coffee.txt", "todo.txt"]) {
       expect(names).toContain(name);
     }
-    expect(entries.photos.children).toHaveLength(6);
+    const shown = entries.photos.children.filter((id) => !entries[id].hidden);
+    expect(shown).toHaveLength(6);
   });
 
   it("only references entries that exist", () => {

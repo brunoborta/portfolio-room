@@ -1,4 +1,4 @@
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import { Leva } from "leva";
 import Experience from "./components/Experience";
@@ -17,6 +17,9 @@ import ExitBackdrop from "./components/UI/ExitBackdrop";
 import Cursor from "./cursor/Cursor";
 import CursorRing from "./cursor/CursorRing";
 import ChapterCard from "./story/ChapterCard";
+import Achievement from "./eggs/Achievement";
+import EggCounter from "./eggs/EggCounter";
+import { watchEggs } from "./eggs/watchEggs";
 
 function App() {
   const [hideDebug] = useState(() => window.location.hash !== "#debug");
@@ -25,6 +28,8 @@ function App() {
   const { handlePointerMove } = useMouseRotation();
   const { completeLoading } = useIntro();
   const { getActualTheme } = useTheme();
+
+  useEffect(() => watchEggs(), []);
 
   const handleLoadComplete = () => {
     setIsLoading(false);
@@ -41,6 +46,8 @@ function App() {
       <ExitBackdrop />
       <Cursor />
       <ChapterCard />
+      <EggCounter />
+      <Achievement />
       <Canvas
         camera={{
           fov: 45,

@@ -1,4 +1,5 @@
 import { useGLTF } from "@react-three/drei";
+import { findEgg } from "../../eggs/eggStore";
 import { useLightmappedMaterials } from "../../lighting/useLightmappedMaterials";
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
@@ -55,6 +56,7 @@ export function Player(props) {
   });
 
   const hideShowContainer = () => {
+    if (!isPlaying) findEgg("record");
     showHideBadge(audioBadgeRef.current, isPlaying, handlePlayPause);
   };
 

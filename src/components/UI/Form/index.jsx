@@ -1,4 +1,5 @@
 import { useForm } from "react-hook-form";
+import { findEgg } from "../../../eggs/eggStore";
 import { useState } from "react";
 import { PushButton } from "../../../os/retro";
 import { sendContactMessage } from "../../../services/contact";
@@ -16,6 +17,7 @@ const Form = () => {
       return;
     }
     setStatus("sent");
+    findEgg("email");
     // Leave the confirmation on screen for a moment before clearing.
     setTimeout(() => {
       reset();

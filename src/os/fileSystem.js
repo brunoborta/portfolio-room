@@ -20,6 +20,31 @@ const photo = (n) => ({
 
 const photos = [1, 2, 3, 4, 5, 6].map(photo);
 
+// Hidden in Photos until "Show hidden files" is on: an easter egg.
+// TODO(bruno): the real poem and the enigmatic photo.
+const secrets = [
+  {
+    id: "poem",
+    name: "poem.txt",
+    icon: "text",
+    type: "txt",
+    app: "text",
+    hidden: true,
+    content: "A poem goes here.\n\n(Bruno is still writing it.)",
+    size: { w: 400, h: 300 },
+  },
+  {
+    id: "enigma",
+    name: "enigma.svg",
+    icon: "image",
+    type: "image",
+    app: "image",
+    hidden: true,
+    src: "/media/photos/enigma-placeholder.svg",
+    size: { w: 420, h: 340 },
+  },
+];
+
 // TODO(bruno): real project images.
 const project = (n) => ({
   id: `project-${n}`,
@@ -60,7 +85,7 @@ export const entries = {
     icon: "folder",
     type: "folder",
     app: "folder",
-    children: photos.map((p) => p.id),
+    children: [...photos, ...secrets].map((p) => p.id),
     desktop: { x: 88, y: 56 },
     size: { w: 480, h: 372 },
   },
@@ -136,7 +161,7 @@ export const entries = {
     desktop: { x: DESKTOP.width - 88, y: DESKTOP.height - 64 },
     size: { w: 440, h: 320 },
   },
-  ...Object.fromEntries(photos.map((p) => [p.id, p])),
+  ...Object.fromEntries([...photos, ...secrets].map((p) => [p.id, p])),
   ...Object.fromEntries(projects.map((p) => [p.id, p])),
 };
 

@@ -4,6 +4,7 @@ Command: npx gltfjsx@6.5.0 .\public\models\Chair.gltf -o .\src\components\models
 */
 
 import { useCallback, useRef } from "react";
+import { findEgg } from "../../eggs/eggStore";
 import { useGLTF } from "@react-three/drei";
 import { useLightmappedMaterials } from "../../lighting/useLightmappedMaterials";
 import gsap from "gsap";
@@ -21,6 +22,7 @@ export function Chair(props) {
   // is clicked the chair settles straight (and out of the camera's way).
   const rotateChair = useCallback(() => {
     const rotation = chairRef.current.rotation;
+    findEgg("chair");
     gsap.to(rotation, {
       y: spinTarget(rotation.y, REST),
       duration: 3,
