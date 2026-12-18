@@ -17,6 +17,10 @@ import ExitBackdrop from "./components/UI/ExitBackdrop";
 import Cursor from "./cursor/Cursor";
 import CursorRing from "./cursor/CursorRing";
 import ChapterCard from "./story/ChapterCard";
+import ChapterBar from "./story/ChapterBar";
+import SiteHeader from "./story/SiteHeader";
+import TouchChapterCard from "./story/TouchChapterCard";
+import PhoneOS from "./os/PhoneOS";
 import Achievement from "./eggs/Achievement";
 import EggCounter from "./eggs/EggCounter";
 import { watchEggs } from "./eggs/watchEggs";
@@ -45,7 +49,11 @@ function App() {
       <AudioPlayer />
       <ExitBackdrop />
       <Cursor />
+      <SiteHeader />
       <ChapterCard />
+      <TouchChapterCard />
+      <ChapterBar />
+      <PhoneOS />
       <EggCounter />
       <Achievement />
       <Canvas

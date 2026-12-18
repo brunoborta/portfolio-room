@@ -1,11 +1,7 @@
 import styled from "styled-components";
 import Form from "../../components/UI/Form";
 import { palette, pixelFont } from "../retro";
-
-const LINKS = [
-  { label: "GitHub", href: "https://github.com/brunoborta" },
-  { label: "LinkedIn", href: "https://www.linkedin.com/in/brunobortagaray/" },
-];
+import { LINKS } from "../../content/links";
 
 const Layout = styled.div`
   box-sizing: border-box;
