@@ -3,6 +3,14 @@
 All notable changes to this project are written here. Versions follow
 [Semantic Versioning](https://semver.org).
 
+## [1.0.1] - 2026-12-18
+
+### Changed
+- The Snake achievement comes at 15 points instead of more than 30.
+
+### Fixed
+- The contact form sends from the published site.
+
 ## [1.0.0] - 2026-12-18
 
 The portfolio becomes a 3D room you click around.
