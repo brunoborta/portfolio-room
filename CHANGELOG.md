@@ -3,6 +3,17 @@
 All notable changes to this project are written here. Versions follow
 [Semantic Versioning](https://semver.org).
 
+## [1.1.0] - 2026-12-18
+
+### Added
+- On phones and tablets, holding a finger on a file in BortaOS opens its
+  menu (open, delete, restore, show hidden files), as a right click does.
+
+### Fixed
+- On a phone, chapter 3 shows the Cristo from above, without the chair in
+  front of it or the desk's leg under it.
+- On phones and tablets, the achievements count lines up with the name.
+
 ## [1.0.1] - 2026-12-18
 
 ### Changed
