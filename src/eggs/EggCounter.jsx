@@ -29,8 +29,10 @@ const Counter = styled.p`
   opacity: 0.7;
   pointer-events: none;
 
-  /* On touch screens the chapter bar takes the bottom: sit above it. */
+  /* On touch screens the chapter bar takes the bottom: sit above it, in
+     line with the name over the room. */
   @media not ((hover: hover) and (pointer: fine)) {
+    left: 1rem;
     bottom: calc(5rem + env(safe-area-inset-bottom));
   }
 `;
