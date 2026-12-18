@@ -19,7 +19,15 @@ const photo = (n) => ({
   size: { w: 420, h: 340 },
 });
 
-const photos = [1, 2, 3, 4, 5, 6].map(photo);
+// The first is Bruno; the id stays photo-1, a key the store keeps.
+const photos = [
+  {
+    ...photo(1),
+    name: "me.jpg",
+    src: asset("/media/photos/me.jpg"),
+  },
+  ...[2, 3, 4, 5, 6].map(photo),
+];
 
 // Hidden in Photos until "Show hidden files" is on: an easter egg.
 // TODO(bruno): the real poem and the enigmatic photo.

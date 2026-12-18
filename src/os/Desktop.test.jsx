@@ -225,7 +225,7 @@ describe("Desktop: hidden files", () => {
   it("hides them until a folder's menu shows them", async () => {
     render(<Desktop />);
     useOsStore.getState().open("photos");
-    expect(await screen.findByRole("button", { name: /photo-1/ })).toBeTruthy();
+    expect(await screen.findByRole("button", { name: /me\.jpg/ })).toBeTruthy();
     expect(screen.queryByRole("button", { name: /poem\.txt/ })).toBeNull();
 
     const toggle = photosMenu();
