@@ -12,7 +12,7 @@ export default function EggCounter() {
   if (!inRoom || !introCompleted) return null;
   return (
     <Counter>
-      Easter Eggs: {found}/{EGGS.length}
+      Achievements: {found}/{EGGS.length}
     </Counter>
   );
 }
@@ -28,4 +28,9 @@ const Counter = styled.p`
   color: var(--color-text);
   opacity: 0.7;
   pointer-events: none;
+
+  /* On touch screens the chapter bar takes the bottom: sit above it. */
+  @media not ((hover: hover) and (pointer: fine)) {
+    bottom: calc(5rem + env(safe-area-inset-bottom));
+  }
 `;

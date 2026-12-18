@@ -15,18 +15,18 @@ describe("EggCounter", () => {
 
   it("counts the eggs found, in the room", () => {
     render(<EggCounter />);
-    expect(screen.getByText("Easter Eggs: 2/13")).toBeTruthy();
+    expect(screen.getByText("Achievements: 2/13")).toBeTruthy();
   });
 
   it("hides away from the room", () => {
     render(<EggCounter />);
     act(() => useCameraView.setState({ view: "desk" }));
-    expect(screen.queryByText(/Easter Eggs/)).toBeNull();
+    expect(screen.queryByText(/Achievements/)).toBeNull();
   });
 
   it("waits for the entrance", () => {
     useIntro.setState({ introCompleted: false });
     render(<EggCounter />);
-    expect(screen.queryByText(/Easter Eggs/)).toBeNull();
+    expect(screen.queryByText(/Achievements/)).toBeNull();
   });
 });
