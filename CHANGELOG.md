@@ -3,6 +3,17 @@
 All notable changes to this project are written here. Versions follow
 [Semantic Versioning](https://semver.org).
 
+## [1.1.1] - 2026-12-18
+
+### Changed
+- A sharp </> icon in the site's colors, in browser tabs and on phone home
+  screens.
+
+### Fixed
+- A link to borta.eu shared on WhatsApp, LinkedIn or Slack shows a preview
+  of the room.
+- Search engines are pointed to borta.eu instead of old addresses.
+
 ## [1.1.0] - 2026-12-18
 
 ### Added
