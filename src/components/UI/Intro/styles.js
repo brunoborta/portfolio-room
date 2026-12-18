@@ -64,7 +64,9 @@ export const Welcome = styled(Line).attrs({ as: "div" })`
     font-size: clamp(2.25rem, 5vw, 4.5rem);
   }
 
+  /* The name wraps to two lines on a phone, so the welcome sits lower. */
   @media (width <= 425px) {
+    top: 42dvh;
     left: 2rem;
   }
 `;
