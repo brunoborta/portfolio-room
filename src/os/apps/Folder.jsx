@@ -35,7 +35,8 @@ const Thumb = styled.button`
   font: 400 15px ${pixelFont};
   cursor: pointer;
   touch-action: none;
-  opacity: ${({ $lifted }) => ($lifted ? 0.4 : 1)};
+  /* Lifted while dragged; hidden files show faded, as in file managers. */
+  opacity: ${({ $lifted, $hidden }) => ($lifted ? 0.4 : $hidden ? 0.55 : 1)};
 
   canvas {
     aspect-ratio: 4 / 3;
@@ -60,13 +61,14 @@ const Folder = ({ entry }) => {
   const trash = useOsStore((s) => s.trash);
   const openMenu = useOsStore((s) => s.openMenu);
   const trashed = useOsStore((s) => s.trashed);
+  const showHidden = useOsStore((s) => s.showHidden);
   const dragging = useOsStore((s) => s.dragging);
   const isTrash = entry.id === "trash";
   useOsStore((s) => s.locations);
   const childrenOf = useOsStore((s) => s.childrenOf);
   const children = isTrash
     ? trashed.map((id) => entries[id])
-    : visibleEntries(childrenOf(entry.id), false);
+    : visibleEntries(childrenOf(entry.id), showHidden);
 
   return (
     <Grid>
@@ -77,6 +79,7 @@ const Folder = ({ entry }) => {
             type="button"
             $selected={selectedId === child.id}
             $lifted={dragging?.entryId === child.id}
+            $hidden={child.hidden}
             data-drop={dropTargetOf(child)}
             onClick={() =>
               selectedId === child.id ? open(child.id) : select(child.id)

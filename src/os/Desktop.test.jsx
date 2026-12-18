@@ -146,3 +146,31 @@ describe("Desktop: folders take files", () => {
     ).toBeTruthy();
   });
 });
+
+describe("Desktop: hidden files", () => {
+  const photosMenu = () => {
+    fireEvent.contextMenu(screen.getByRole("button", { name: /^Photos$/ }));
+    return screen.getByRole("menuitemcheckbox", { name: "Show hidden files" });
+  };
+
+  it("hides them until a folder's menu shows them", async () => {
+    render(<Desktop />);
+    useOsStore.getState().open("photos");
+    expect(await screen.findByRole("button", { name: /photo-1/ })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /poem\.txt/ })).toBeNull();
+
+    const toggle = photosMenu();
+    expect(toggle.getAttribute("aria-checked")).toBe("false");
+    fireEvent.click(toggle);
+    expect(screen.getByRole("button", { name: /poem\.txt/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /enigma/ })).toBeTruthy();
+
+    expect(photosMenu().getAttribute("aria-checked")).toBe("true");
+  });
+
+  it("offers the checkbox on folders only", () => {
+    render(<Desktop />);
+    fireEvent.contextMenu(screen.getByRole("button", { name: /todo\.txt/ }));
+    expect(screen.queryByRole("menuitemcheckbox")).toBeNull();
+  });
+});

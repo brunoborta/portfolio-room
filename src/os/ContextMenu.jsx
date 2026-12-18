@@ -1,9 +1,9 @@
 import styled from "styled-components";
-import { DESKTOP } from "./fileSystem";
+import { DESKTOP, entries } from "./fileSystem";
 import { useOsStore } from "./osStore";
 import { palette, pixelFont, raised } from "./retro";
 
-const WIDTH = 180;
+const WIDTH = 220;
 const ITEM_HEIGHT = 34;
 
 const Menu = styled.ul`
@@ -36,8 +36,13 @@ const Item = styled.button`
   }
 `;
 
+const Check = styled.span`
+  margin-right: 8px;
+`;
+
 // The right-click menu of a file: open it, and move it to the trash or, from
-// the trash, put it back. Nothing is deleted from the trash.
+// the trash, put it back. Nothing is deleted from the trash. A folder's menu
+// also turns hidden files on and off, everywhere.
 const ContextMenu = () => {
   const menu = useOsStore((s) => s.menu);
   const open = useOsStore((s) => s.open);
@@ -45,6 +50,8 @@ const ContextMenu = () => {
   const restore = useOsStore((s) => s.restore);
   const closeMenu = useOsStore((s) => s.closeMenu);
   const trashed = useOsStore((s) => s.trashed);
+  const showHidden = useOsStore((s) => s.showHidden);
+  const setShowHidden = useOsStore((s) => s.setShowHidden);
   if (!menu) return null;
 
   const { entryId } = menu;
@@ -53,6 +60,13 @@ const ContextMenu = () => {
     items.push({ label: "Restore", run: () => restore(entryId) });
   } else if (entryId !== "trash") {
     items.push({ label: "Delete", run: () => trash(entryId) });
+  }
+  if (entries[entryId]?.type === "folder" && entryId !== "trash") {
+    items.push({
+      label: "Show hidden files",
+      checked: showHidden,
+      run: () => setShowHidden(!showHidden),
+    });
   }
 
   // Kept on the desktop, even when opened near an edge.
@@ -67,16 +81,20 @@ const ContextMenu = () => {
       onClick={(event) => event.stopPropagation()}
       onContextMenu={(event) => event.preventDefault()}
     >
-      {items.map(({ label, run }) => (
+      {items.map(({ label, run, checked }) => (
         <li key={label} role="none">
           <Item
             type="button"
-            role="menuitem"
+            role={checked === undefined ? "menuitem" : "menuitemcheckbox"}
+            aria-checked={checked}
             onClick={() => {
               closeMenu();
               run();
             }}
           >
+            {checked !== undefined && (
+              <Check aria-hidden="true">{checked ? "☑" : "☐"}</Check>
+            )}
             {label}
           </Item>
         </li>
