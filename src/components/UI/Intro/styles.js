@@ -12,6 +12,7 @@ export const Container = styled.div`
   width: 100dvw;
   height: 100dvh;
   z-index: 100;
+  overflow: hidden;
 
   background-color: color-mix(
     in srgb,
@@ -22,45 +23,34 @@ export const Container = styled.div`
   backdrop-filter: blur(var(--intro-blur));
 `;
 
-export const Wrapper = styled.div`
-  position: relative;
-  width: 100dvw;
-  height: 100dvh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  padding: 0 4rem;
-
-  @media (width <= 425px) {
-    padding: 0 2rem;
-  }
-`;
-
-export const Sentence = styled.h2`
-  font-family: var(--font-mono);
-  font-weight: 500;
-  font-size: 3rem;
-  text-align: center;
+// Both lines start hidden a little low; the entrance raises them in turn.
+const Line = styled.p`
+  position: absolute;
+  margin: 0;
   color: var(--color-text);
+  font-weight: 700;
+  line-height: 1;
+  opacity: 0;
+  transform: translateY(24px);
+`;
 
-  @media (width <= 1024px) {
-    font-size: 2.5rem;
-  }
+export const Name = styled(Line).attrs({ as: "h1" })`
+  top: 18dvh;
+  right: 4rem;
+  font-size: clamp(3.5rem, 9vw, 8rem);
+  text-align: right;
 
   @media (width <= 425px) {
-    font-size: 2rem;
+    right: 2rem;
   }
 `;
 
-export const SentenceWrapper = styled.div`
-  display: flex;
-`;
+export const Welcome = styled(Line).attrs({ as: "h2" })`
+  top: 36dvh;
+  left: 4rem;
+  font-size: clamp(2.25rem, 5vw, 4.5rem);
 
-export const Cursor = styled(Sentence)`
-  visibility: hidden;
-  color: var(--color-text-muted);
-`;
-export const Joke = styled(Sentence)`
-  margin-left: 0.8rem;
+  @media (width <= 425px) {
+    left: 2rem;
+  }
 `;

@@ -29,6 +29,12 @@ must come out of exploring, not out of a text to read top to bottom.
   room appears and tucks into a side tab; its copy is a placeholder until he
   rewrites it (the "Bruno Borta / Welcome" page text will change too). The
   chair stays a playful spin with an empty ring.
+- The entrance (Bruno) replaces the typed intro and its button: over the
+  blurred room "Bruno Borta" rises in at the top right and fades, then
+  "Welcome to my room!" at the left a little lower; the blur clears as the
+  room zooms in, and the My Work Vault card slides in from the left. Closing
+  it slides it back out to the left, where it leaves the "1" tab. The room's
+  fixed titles are gone; the boko33 credit and the computer hint stay.
 - The developer journey (2) is the ring on the left monitor: it goes to the
   desk view, where the right monitor shows the text. The right monitor has
   no ring and isn't clickable from the room; from the desk view it still

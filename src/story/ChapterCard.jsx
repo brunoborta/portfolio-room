@@ -1,27 +1,36 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { keyframes, styled } from "styled-components";
 import { CHAPTERS, useChapter } from "./chapters";
 import { useCameraView } from "../stores/cameraView";
 import { useIntro } from "../hooks/useIntro";
 
+// The room's zoom-in after the entrance; the first card waits it out.
+const AFTER_ENTRANCE = "1.6s";
+
 // The open chapter's text, floating over the room like the old scroll's
-// cards. The first chapter opens when the room appears; closing it (its
-// button, Escape, or the camera leaving) tucks it into a tab at the side,
-// which opens it again.
+// cards. The first chapter slides in from the left once the room has come
+// in; closing it (its button, Escape, or the camera leaving) slides it back
+// out and leaves a tab at the side, which opens it again.
 export default function ChapterCard() {
   const open = useChapter((s) => s.open);
   const seen = useChapter((s) => s.seen);
   const close = useChapter((s) => s.close);
   const openChapter = useChapter((s) => s.openChapter);
   const introCompleted = useIntro((s) => s.introCompleted);
-  const chapter = CHAPTERS[open];
+  // The chapter on screen: the open one, or the one still sliding out.
+  const [shown, setShown] = useState(null);
+  // Only the intro's opening waits for the room; the tab's is immediate.
+  const [reopened, setReopened] = useState(false);
+  if (open != null && open !== shown) setShown(open);
+  const leaving = open == null && shown != null;
+  const chapter = CHAPTERS[open ?? shown];
 
   useEffect(() => {
     if (introCompleted && !useChapter.getState().seen) openChapter(1);
   }, [introCompleted, openChapter]);
 
   useEffect(() => {
-    if (!chapter) return;
+    if (open == null) return;
     const onKey = (event) => event.key === "Escape" && close();
     window.addEventListener("keydown", onKey);
     const unsubscribe = useCameraView.subscribe((state, previous) => {
@@ -31,7 +40,7 @@ export default function ChapterCard() {
       window.removeEventListener("keydown", onKey);
       unsubscribe();
     };
-  }, [chapter, close]);
+  }, [open, close]);
 
   if (!chapter) {
     if (!seen) return null;
@@ -39,15 +48,24 @@ export default function ChapterCard() {
       <Tab
         type="button"
         aria-label={CHAPTERS[1].title}
-        onClick={() => openChapter(1)}
+        onClick={() => {
+          setReopened(true);
+          openChapter(1);
+        }}
       >
         1
       </Tab>
     );
   }
   return (
-    <Card role="dialog" aria-labelledby="chapter-title" key={open}>
-      <Number aria-hidden="true">{open}</Number>
+    <Card
+      role="dialog"
+      aria-labelledby="chapter-title"
+      $leaving={leaving}
+      $late={!reopened}
+      onAnimationEnd={() => leaving && setShown(null)}
+    >
+      <Number aria-hidden="true">{open ?? shown}</Number>
       <Title id="chapter-title">{chapter.title}</Title>
       {chapter.paragraphs.map((text) => (
         <Paragraph key={text}>{text}</Paragraph>
@@ -59,9 +77,19 @@ export default function ChapterCard() {
   );
 }
 
-const rise = keyframes`
-  from { opacity: 0; transform: translateY(calc(-50% + 1.5rem)); }
-  to { opacity: 1; transform: translateY(-50%); }
+const slideIn = keyframes`
+  from { opacity: 0; transform: translate(calc(-100% - 4rem), -50%); }
+  to { opacity: 1; transform: translate(0, -50%); }
+`;
+
+const slideOut = keyframes`
+  from { opacity: 1; transform: translate(0, -50%); }
+  to { opacity: 0; transform: translate(calc(-100% - 4rem), -50%); }
+`;
+
+const tabIn = keyframes`
+  from { transform: translate(-100%, -50%); }
+  to { transform: translate(0, -50%); }
 `;
 
 const Card = styled.section`
@@ -82,10 +110,20 @@ const Card = styled.section`
   border: 1px solid var(--color-border);
   border-radius: 1.5rem;
   box-shadow: 0 1.5rem 3rem rgba(21, 24, 51, 0.12);
-  animation: ${rise} 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: ${({ $leaving }) => ($leaving ? slideOut : slideIn)}
+    ${({ $leaving }) => ($leaving ? "0.45s" : "0.7s")}
+    ${({ $leaving }) =>
+      $leaving
+        ? "cubic-bezier(0.5, 0, 0.75, 0)"
+        : "cubic-bezier(0.2, 0.8, 0.2, 1)"}
+    both;
+  animation-delay: ${({ $late, $leaving }) =>
+    $late && !$leaving ? AFTER_ENTRANCE : "0s"};
 
+  /* Still an animation, so the tab still takes over when it ends. */
   @media (prefers-reduced-motion: reduce) {
-    animation: none;
+    animation-duration: 1ms;
+    animation-delay: 0s;
   }
 `;
 
@@ -151,6 +189,11 @@ const Tab = styled.button`
   font-size: 1.1rem;
   cursor: pointer;
   transition: width 0.2s ease;
+  animation: ${tabIn} 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
 
   &:hover,
   &:focus-visible {
