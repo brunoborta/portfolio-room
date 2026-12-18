@@ -1,5 +1,5 @@
 import { useContext } from "react";
-import { CameraContext } from "./providers/CameraProvider";
+import { CameraContext } from "./contexts";
 
 export const useCamera = () => {
   return useContext(CameraContext);

@@ -1,0 +1,64 @@
+import styled, { css } from "styled-components";
+
+// BortaOS's own palette. The windows keep their grey retro look in either
+// theme; the desktop behind them follows the site's light/dark theme, so
+// the cursor reads on the screen as it does on the room.
+export const palette = {
+  desktop: "var(--color-screen)",
+  arrows: "var(--color-screen-pattern)",
+  // The desktop's icon names.
+  label: "var(--color-screen-text)",
+  labelShadow: "var(--color-screen-text-shadow)",
+  face: "#C3C3CB",
+  light: "#FFFFFF",
+  shadow: "#7B7B86",
+  dark: "#1A1A22",
+  title: "#2D3671",
+  titleText: "#FFFFFF",
+  paper: "#FFFFFF",
+  // A folder's inside: grey, so the white paper of a .txt icon shows.
+  folder: "#E2E2E8",
+  ink: "#111118",
+  select: "#2D3671",
+  selectText: "#FFFFFF",
+};
+
+export const pixelFont = '"Pixelify Sans", "JetBrains Mono", monospace';
+
+// A raised 3D edge, the way every button and window looked back then.
+export const raised = css`
+  background: ${palette.face};
+  box-shadow:
+    inset -2px -2px 0 ${palette.dark},
+    inset 2px 2px 0 ${palette.light},
+    inset -4px -4px 0 ${palette.shadow};
+`;
+
+export const sunken = css`
+  background: ${palette.paper};
+  box-shadow:
+    inset 2px 2px 0 ${palette.shadow},
+    inset 4px 4px 0 ${palette.dark},
+    inset -2px -2px 0 ${palette.light};
+`;
+
+export const PushButton = styled.button`
+  ${raised};
+  border: none;
+  padding: 8px 18px;
+  font: 600 18px ${pixelFont};
+  color: ${palette.ink};
+  cursor: pointer;
+
+  &:active {
+    box-shadow:
+      inset 2px 2px 0 ${palette.dark},
+      inset -2px -2px 0 ${palette.light},
+      inset 4px 4px 0 ${palette.shadow};
+  }
+
+  &:focus-visible {
+    outline: 2px dotted ${palette.ink};
+    outline-offset: -8px;
+  }
+`;

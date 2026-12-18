@@ -18,7 +18,7 @@ An interactive 3D portfolio developed with React and Three.js, featuring an imme
 
 ## 🛠️ Technologies
 
-- React 18
+- React 19
 - Vite
 - Three.js
 - React Three Fiber

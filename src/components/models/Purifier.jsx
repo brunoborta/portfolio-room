@@ -1,17 +1,28 @@
 import { useGLTF } from "@react-three/drei";
+import { findEgg } from "../../eggs/eggStore";
+import { useLightmappedMaterials } from "../../lighting/useLightmappedMaterials";
 import { SteamEffect } from "../effects/SteamEffect";
 import { useState } from "react";
 import _ from "lodash";
 import { folder, useControls } from "leva";
+import { hoverRing } from "../../cursor/cursorTarget";
 
 export function Purifier(props) {
   const [clicked, setClicked] = useState(false);
-  const { nodes, materials } = useGLTF("/models/Purifier.gltf");
+  const { nodes, materials: gltfMaterials } = useGLTF("/models/Purifier.gltf");
+  const materials = useLightmappedMaterials("Purifier", gltfMaterials);
 
-  const debounceHandleSteam = _.debounce(() => setClicked(!clicked), 500, {
-    leading: true,
-    trailing: false,
-  });
+  const debounceHandleSteam = _.debounce(
+    () => {
+      if (!clicked) findEgg("purifier");
+      setClicked(!clicked);
+    },
+    500,
+    {
+      leading: true,
+      trailing: false,
+    }
+  );
 
   const { positionX, positionY, positionZ } = useControls({
     Purifier: folder(
@@ -25,7 +36,12 @@ export function Purifier(props) {
   });
   return (
     <>
-      <group {...props} dispose={null} onClick={debounceHandleSteam}>
+      <group
+        {...props}
+        dispose={null}
+        onClick={debounceHandleSteam}
+        {...hoverRing()}
+      >
         <group
           name="Purifier"
           position={[positionX, positionY, positionZ]}
@@ -34,25 +50,24 @@ export function Purifier(props) {
         >
           <mesh
             name="Circle008"
-            castShadow
             geometry={nodes.Circle008.geometry}
             material={materials["White.001"]}
           />
           <mesh
             name="Circle008_1"
-            castShadow
             geometry={nodes.Circle008_1.geometry}
             material={materials["Air Purifier.001"]}
           />
           <mesh
             name="Circle008_2"
-            castShadow
             geometry={nodes.Circle008_2.geometry}
             material={materials["Body GoXLR.001"]}
           />
         </group>
       </group>
-      {clicked && <SteamEffect count={50} isOn={clicked} />}
+      {/* Always mounted: turned off, it stops puffing and lets the steam
+          in the air rise out instead of cutting it. */}
+      <SteamEffect count={50} isOn={clicked} />
     </>
   );
 }

@@ -1,29 +1,53 @@
 import { useGLTF } from "@react-three/drei";
+import { findEgg } from "../../eggs/eggStore";
+import { useLightmappedMaterials } from "../../lighting/useLightmappedMaterials";
 import { useFrame } from "@react-three/fiber";
-import { folder, useControls } from "leva";
-import { useRef } from "react";
+import { useMemo, useRef } from "react";
+import { MeshBasicMaterial } from "three";
+import { shadeByNight } from "../../lighting/lightmaps";
+import { materialColor } from "../../lighting/roomMaterials";
 import { useWaveSurfer } from "../../hooks/useWaveSurfer";
 import _ from "lodash";
 import { useAudioBadge } from "../../hooks/useAudioBadge";
 import { useShowBadge } from "../../hooks/useShowBadge";
+import { folder, useControls } from "leva";
+import { Placed } from "./Placed";
+import { hoverRing } from "../../cursor/cursorTarget";
+
+// Mesh name in Player.gltf → material name. The record player is built by
+// the bake script (tools/blender/build_bake_scene.py) from the original
+// gramophone in tools/blender/sources.
+const BODY = {
+  PlayerCase: "Earth",
+  PlayerHorn: "Gold",
+  PlayerMetal: "Silver",
+  PlayerRecord: "Black",
+  PlayerLabel: "White.002",
+};
+const CRANK = { PlayerCrankArm: "Silver", PlayerCrankHandle: "Earth" };
 
 export function Player(props) {
   const { audioBadgeRef } = useAudioBadge();
   const showHideBadge = useShowBadge();
   const crankRef = useRef();
-  const { nodes, materials } = useGLTF("/models/Player.gltf");
+  const { nodes, materials: gltfMaterials } = useGLTF("/models/Player.gltf");
+  const materials = useLightmappedMaterials("Player", gltfMaterials);
+  // The crank turns while it plays, so its light can't be baked (the bake
+  // leaves it out): flat colors, dimmed at night.
+  const crankMaterials = useMemo(
+    () =>
+      Object.fromEntries(
+        Object.entries(CRANK).map(([name, material]) => [
+          name,
+          shadeByNight(
+            new MeshBasicMaterial({ color: materialColor(material, true) }),
+            0.45
+          ),
+        ])
+      ),
+    []
+  );
   const { isPlaying, handlePlayPause } = useWaveSurfer();
-
-  const { rotationX, rotationY, rotationZ } = useControls({
-    "Old Player Crank": folder(
-      {
-        rotationX: { value: -0.001, min: -10, max: 30, step: 0.1 },
-        rotationY: { value: -0.062, min: -10, max: 30, step: 0.1 },
-        rotationZ: { value: -0.001, min: -10, max: 30, step: 0.1 },
-      },
-      { collapsed: true }
-    ),
-  });
 
   useFrame(() => {
     if (isPlaying) {
@@ -32,6 +56,7 @@ export function Player(props) {
   });
 
   const hideShowContainer = () => {
+    if (!isPlaying) findEgg("record");
     showHideBadge(audioBadgeRef.current, isPlaying, handlePlayPause);
   };
 
@@ -40,78 +65,78 @@ export function Player(props) {
     trailing: false,
   });
 
+  // Both the stand and the gramophone sit on the stand's top center.
+  const center = nodes.PlayerCase.position;
+  const { x, z, degrees, gramophoneDegrees } = useControls({
+    Vitrola: folder(
+      {
+        x: { value: center.x, step: 0.01 },
+        z: { value: center.z, step: 0.01 },
+        degrees: { value: 0, min: -180, max: 180, step: 1, label: "móvel" },
+        gramophoneDegrees: {
+          value: 0,
+          min: -180,
+          max: 180,
+          step: 1,
+          label: "vitrola",
+        },
+      },
+      { collapsed: true }
+    ),
+  });
+  const stand = nodes.PlayerStand;
+  const crank = nodes.PlayerCrankArm;
   return (
-    <group {...props} dispose={null} onClick={debouncePlay}>
-      <group
-        name="Vert003"
-        ref={crankRef}
-        position={[-0.113, 3.049, -3.113]}
-        rotation={[rotationX, rotationY, rotationZ]}
-      >
+    <group {...props} dispose={null} onClick={debouncePlay} {...hoverRing()}>
+      <Placed center={center} x={x} z={z} degrees={degrees}>
         <mesh
-          name="Vert003_1"
-          castShadow
-          receiveShadow
-          geometry={nodes.Vert003_1.geometry}
-          material={materials.Silver}
-        />
-        <mesh
-          name="Vert003_2"
-          castShadow
-          receiveShadow
-          geometry={nodes.Vert003_2.geometry}
-          material={materials.Earth}
-        />
-      </group>
-      <group
-        name="desk"
-        position={[-0.461, 3.611, -3.691]}
-        rotation={[-0.001, -0.075, -0.001]}
-        scale={[0.826, 0.98, 0.826]}
-      >
-        <mesh
-          name="Cube010"
-          castShadow
-          receiveShadow
-          geometry={nodes.Cube010.geometry}
+          name="PlayerStand"
+          geometry={stand.geometry}
           material={materials["Table Top"]}
+          position={stand.position}
+          rotation={stand.rotation}
+          scale={stand.scale}
         />
-        <mesh
-          name="Cube010_1"
-          castShadow
-          receiveShadow
-          geometry={nodes.Cube010_1.geometry}
-          material={materials.Gold}
-        />
-        <mesh
-          name="Cube010_2"
-          castShadow
-          receiveShadow
-          geometry={nodes.Cube010_2.geometry}
-          material={materials.Silver}
-        />
-        <mesh
-          name="Cube010_3"
-          castShadow
-          receiveShadow
-          geometry={nodes.Cube010_3.geometry}
-          material={materials.Earth}
-        />
-        <mesh
-          name="Cube010_4"
-          castShadow
-          receiveShadow
-          geometry={nodes.Cube010_4.geometry}
-          material={materials.Black}
-        />
-        <mesh
-          name="Cube010_5"
-          castShadow
-          receiveShadow
-          geometry={nodes.Cube010_5.geometry}
-          material={materials["White.002"]}
-        />
-      </group>
+        <Placed
+          center={center}
+          x={center.x}
+          z={center.z}
+          degrees={gramophoneDegrees}
+        >
+          {Object.entries(BODY).map(([name, material]) => {
+            const node = nodes[name];
+            return (
+              <mesh
+                key={name}
+                name={name}
+                geometry={node.geometry}
+                material={materials[material]}
+                position={node.position}
+                rotation={node.rotation}
+                scale={node.scale}
+              />
+            );
+          })}
+          {/* Both crank parts share one origin on the axle, which is their
+          local x: the inner group turns them about it. */}
+          <group
+            position={crank.position}
+            rotation={crank.rotation}
+            scale={crank.scale}
+          >
+            <group ref={crankRef}>
+              {Object.keys(CRANK).map((name) => (
+                <mesh
+                  key={name}
+                  name={name}
+                  geometry={nodes[name].geometry}
+                  material={crankMaterials[name]}
+                />
+              ))}
+            </group>
+          </group>
+        </Placed>
+      </Placed>
     </group>
   );
 }

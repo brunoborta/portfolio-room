@@ -1,0 +1,43 @@
+import { useTheme } from "../hooks/useTheme";
+import { entries } from "../os/fileSystem";
+import { useOsStore } from "../os/osStore";
+import { useCameraView } from "../stores/cameraView";
+import { useVaultCard } from "../story/vaultCard";
+import { PROJECTS } from "./eggs";
+import { useEggs } from "./eggStore";
+
+// Chapters 2 and 3 are told where the camera goes.
+const CHAPTER_OF_VIEW = { desk: 2, twoWorlds: 3 };
+
+function opened(entryId) {
+  const eggs = useEggs.getState();
+  if (entryId === "contact-me") eggs.seeChapter(4);
+  if (entryId === "dragoncraft") eggs.find("dragon");
+  if (PROJECTS.includes(entryId)) eggs.openProject(entryId);
+  if (entries[entryId]?.hidden) eggs.find("hidden");
+}
+
+// Finds the easter eggs that show in other stores: the theme, the camera,
+// the chapter 1 card and BortaOS. Returns a function that stops watching.
+export function watchEggs() {
+  const eggs = () => useEggs.getState();
+  const stops = [
+    useTheme.subscribe(({ isLight }) => {
+      if (!isLight) eggs().find("dark");
+    }),
+    useCameraView.subscribe(({ view }) => {
+      if (CHAPTER_OF_VIEW[view]) eggs().seeChapter(CHAPTER_OF_VIEW[view]);
+    }),
+    useVaultCard.subscribe(({ open }) => {
+      if (open) eggs().seeChapter(1);
+    }),
+    useOsStore.subscribe(({ windows, trashed }, before) => {
+      const was = new Set(before.windows.map((w) => w.entryId));
+      windows
+        .filter((w) => !was.has(w.entryId))
+        .forEach((w) => opened(w.entryId));
+      if (trashed.length > before.trashed.length) eggs().find("trash");
+    }),
+  ];
+  return () => stops.forEach((stop) => stop());
+}

@@ -31,10 +31,6 @@ const LoadingScreen = ({ onLoadComplete }) => {
                 if (onLoadComplete) onLoadComplete();
               },
             })
-            .to(progressFillRef.current, {
-              backgroundColor: "#4bb71b",
-              duration: 0.3,
-            })
             .to(
               containerRef.current,
               {
@@ -114,7 +110,7 @@ const LoadingScreen = ({ onLoadComplete }) => {
   return (
     <Container ref={containerRef}>
       <Content>
-        <Logo>BR</Logo>
+        <Logo>BB</Logo>
         <LoadingText>Loading Experience...</LoadingText>
         <ProgressBar>
           <ProgressFill ref={progressFillRef} />

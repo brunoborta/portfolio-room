@@ -3,12 +3,19 @@ import { Perf } from "r3f-perf";
 import { folder, useControls } from "leva";
 
 import Camera from "./Camera";
+import CameraRig from "./CameraRig";
 import Apartment from "./Apartment";
-import Lights from "./Lights";
+import { useNightMix } from "../lighting/useNightMix";
 import { useRef, useState } from "react";
 import { useTheme } from "../hooks/useTheme";
+import { useIntro } from "../hooks/useIntro";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
+
+// The room waits a bit further back behind the intro overlay and glides in
+// as it clears. Lives on a wrapper group: the camera belongs to the
+// CameraRig, which would overwrite any tween on it.
+const DOLLY_START_Z = -2.5;
 
 const THEME_SETTINGS = {
   light: {
@@ -31,7 +38,10 @@ const THEME_SETTINGS = {
 
 export default function Experience() {
   const skyRef = useRef();
+  const dollyRef = useRef();
   const { isLight } = useTheme();
+  useNightMix(isLight);
+  const { introCompleted } = useIntro();
   const [skySettings, setSkySettings] = useState(THEME_SETTINGS.light);
 
   const { perfVisible } = useControls({
@@ -65,13 +75,27 @@ export default function Experience() {
     });
   }, [isLight]);
 
+  useGSAP(
+    () => {
+      if (!introCompleted) return;
+      gsap.to(dollyRef.current.position, {
+        z: 0,
+        duration: 1.8,
+        ease: "power3.out",
+      });
+    },
+    { dependencies: [introCompleted] }
+  );
+
   return (
     <>
       {perfVisible && <Perf position="top-left" />}
-      <Lights isLight={isLight} />
       <Camera />
+      <CameraRig />
       <Sky ref={skyRef} {...skySettings} distance={1000} />
-      <Apartment />
+      <group ref={dollyRef} position-z={DOLLY_START_Z}>
+        <Apartment />
+      </group>
     </>
   );
 }

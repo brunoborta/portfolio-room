@@ -1,42 +1,51 @@
+// Role-based tokens: components ask for "the card" or "the muted text",
+// never for a named color, so the palette can follow the room's lighting.
 export const lightTheme = {
   colors: {
-    text: "#333",
-    sectionText: "#333",
-    backgroundStory: "#DEBD9C",
-    backgroundTransition: "#cccccc",
-    mouse: "#2D3671",
-    icon: "#5f6368",
-    button:
-      "linear-gradient(to left, #f6a192, #f6b092, #f6c492, #f6cf92, #f6d992);",
-
-    purpleLight: "#8C7FA2",
-    purple: "#D4B5E7",
-    navyBlue: "#2D3671",
-    green: "#82C752",
-    brown: "#A28E7F",
-    beige: "#DEBD9C",
-    peach: "#F6B092",
+    background: "#EEE8F5",
+    surface: "#FBF9FD",
+    card: "rgba(251, 249, 253, 0.72)",
+    border: "#D3B4E6",
+    text: "#2D3671",
+    textMuted: "#6E6290",
+    // Accent is reserved for links; buttons use the action pair.
+    accent: "#B35400",
+    action: "#2D3671",
+    onAction: "#EEE8F5",
+    // The monitors' screens: BortaOS's desktop and the right monitor's page.
+    screen: "#F4EFE2",
+    screenPattern: "#E2D9C4",
+    screenText: "#2D3671",
+    screenTextShadow: "rgba(255, 255, 255, 0.7)",
+    screenPaper: "#F4EFE2",
+    screenInk: "#111118",
+    screenHeading: "#2D3671",
   },
 };
 
 export const darkTheme = {
   colors: {
-    text: "#DEBD9C",
-    sectionText: "#f3f2ee",
-    backgroundStory: "#2d2d61",
-    backgroundTransition: "#333333",
-    mouse: "#D2C98E",
-
-    button:
-      "linear-gradient(to left, #2d3671, #393983, #314daf, #0567b7, #00d4ff);",
-
-    icon: "#A09C97",
-    purpleLight: "#73805D",
-    purple: "#2B4A18",
-    navyBlue: "#D2C98E",
-    green: "#7D38AD",
-    brown: "#5d7180",
-    beige: "#214563",
-    peach: "#094f6d",
+    background: "#151833",
+    surface: "#232A5C",
+    card: "rgba(35, 42, 92, 0.72)",
+    border: "#3A4380",
+    text: "#EDE7F6",
+    textMuted: "#A99CC8",
+    accent: "#F2D16B",
+    action: "#EDE7F6",
+    onAction: "#151833",
+    screen: "#1E2450",
+    screenPattern: "#2B3366",
+    screenText: "#EDE7F6",
+    screenTextShadow: "#0D1030",
+    screenPaper: "#1E2450",
+    screenInk: "#EDE7F6",
+    screenHeading: "#D3B4E6",
   },
+};
+
+export const fonts = {
+  display: '"Space Grotesk", sans-serif',
+  body: '"Inter", sans-serif',
+  mono: '"JetBrains Mono", monospace',
 };

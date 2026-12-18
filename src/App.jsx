@@ -3,45 +3,59 @@ import { Canvas } from "@react-three/fiber";
 import { Leva } from "leva";
 import Experience from "./components/Experience";
 import AudioPlayer from "./components/UI/AudioPlayer";
-import Interface from "./components/UI/Interface";
-import Navigation from "./components/UI/Navigation";
 
 import { useMouseRotation } from "./hooks/useMouseRotation";
 
 import GlobalStyle from "./globalStyles";
-import { Scroll, ScrollControls } from "@react-three/drei";
 
 import Intro from "./components/UI/Intro";
 import ToggleMode from "./components/UI/ToggleMode";
 import LoadingScreen from "./components/UI/LoadingScreen";
-import { useIntro } from "./hooks/useIntro";
+import { introSkipped, useIntro } from "./hooks/useIntro";
+import { useTheme } from "./hooks/useTheme";
+import ExitBackdrop from "./components/UI/ExitBackdrop";
+import Cursor from "./cursor/Cursor";
+import CursorRing from "./cursor/CursorRing";
+import ChapterCard from "./story/ChapterCard";
+import ChapterBar from "./story/ChapterBar";
+import SiteHeader from "./story/SiteHeader";
+import TouchChapterCard from "./story/TouchChapterCard";
+import PhoneOS from "./os/PhoneOS";
+import Achievement from "./eggs/Achievement";
+import EggCounter from "./eggs/EggCounter";
+import { watchEggs } from "./eggs/watchEggs";
 
 function App() {
-  const [hideDebug, setHideDebug] = useState(true);
+  const [hideDebug] = useState(() => window.location.hash !== "#debug");
+  const [skipIntro] = useState(() => introSkipped(window.location.search));
   const [isLoading, setIsLoading] = useState(true);
   const { handlePointerMove } = useMouseRotation();
-  const { setLoadingCompleted } = useIntro();
+  const { completeLoading } = useIntro();
+  const { getActualTheme } = useTheme();
+
+  useEffect(() => watchEggs(), []);
 
   const handleLoadComplete = () => {
     setIsLoading(false);
-    setLoadingCompleted(true);
+    completeLoading(skipIntro);
   };
-
-  useEffect(() => {
-    const debug = window.location.hash;
-    if (debug === "#debug") {
-      setHideDebug(false);
-    }
-  }, []);
 
   return (
     <>
-      <GlobalStyle />
+      <GlobalStyle theme={getActualTheme()} />
       <ToggleMode />
-      <Intro />
-      <Navigation />
+      {!skipIntro && <Intro />}
       <Leva hidden={hideDebug} />
       <AudioPlayer />
+      <ExitBackdrop />
+      <Cursor />
+      <SiteHeader />
+      <ChapterCard />
+      <TouchChapterCard />
+      <ChapterBar />
+      <PhoneOS />
+      <EggCounter />
+      <Achievement />
       <Canvas
         camera={{
           fov: 45,
@@ -50,16 +64,11 @@ function App() {
           position: [0, 20, 20],
         }}
         dpr={[1, 1.5]}
-        shadows
         onPointerMove={handlePointerMove}
       >
         <Suspense fallback={null}>
-          <ScrollControls damping={0.2} pages={9}>
-            <Experience />
-            <Scroll html>
-              <Interface />
-            </Scroll>
-          </ScrollControls>
+          <Experience />
+          <CursorRing />
         </Suspense>
       </Canvas>
       {isLoading && <LoadingScreen onLoadComplete={handleLoadComplete} />}

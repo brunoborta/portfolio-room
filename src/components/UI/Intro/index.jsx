@@ -1,234 +1,63 @@
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { gsap } from "gsap";
-import { TextPlugin } from "gsap/TextPlugin";
-
-import {
-  Container,
-  Sentence,
-  BackgroundVideo,
-  Cursor,
-  SentenceWrapper,
-  Joke,
-  Wrapper,
-} from "./styles";
-
-import video from "/media/intro.mp4";
-import FancyButton from "../FancyButton";
 import { useGSAP } from "@gsap/react";
+
+import { Container, Lead, Name, Note, Welcome } from "./styles";
 import { useIntro } from "../../../hooks/useIntro";
 
-gsap.registerPlugin(TextPlugin);
+// The name rises in, the welcome joins it, and after a hold the three
+// pieces leave one by one, half a second apart.
+const IN = { y: 0, opacity: 1, duration: 0.9, ease: "power3.out" };
+const HOLD = 1.2;
+const OUT = { y: -24, opacity: 0, duration: 0.6, ease: "power2.in" };
+const GAP = 0.5;
 
+// The entrance over the blurred room: the name, then the welcome, then the
+// blur clears as the room glides in (Experience) and the first chapter's
+// card follows (ChapterCard). The overlay is removed once it is clear.
 const Intro = () => {
-  const textRef = useRef([]);
-  const cursorRef = useRef([]);
-  const jokeRef = useRef();
-  const buttonRef = useRef();
-  const tl = useRef(gsap.timeline());
-  const tlButton = useRef(gsap.timeline());
-  const [isShowRoom, setShowRoom] = useState(false);
-  const { setIntroCompleted, loadingCompleted } = useIntro();
-
-  const handleClick = () => {
-    setShowRoom(true);
-  };
+  const containerRef = useRef();
+  const nameRef = useRef();
+  const welcomeRef = useRef();
+  const titleRef = useRef();
+  const noteRef = useRef();
+  const loadingCompleted = useIntro((s) => s.loadingCompleted);
+  const setIntroCompleted = useIntro((s) => s.setIntroCompleted);
 
   useGSAP(
     () => {
-      // Só inicia a animação quando o loading terminar
       if (!loadingCompleted) return;
-
-      if (buttonRef.current) {
-        setInterval(() => {
-          tlButton.current
-            .to(buttonRef.current, {
-              rotateZ: 2,
-              duration: 0.03,
-            })
-            .to(buttonRef.current, {
-              rotateZ: -2,
-              duration: 0.03,
-            })
-            .to(buttonRef.current, {
-              rotateZ: 0,
-              duration: 0.03,
-            });
-        }, 15000);
-      }
-
-      tl.current
-        .to(cursorRef.current[0], {
-          visibility: "visible",
-        })
-        .to(
-          cursorRef.current[0],
-          {
-            opacity: 0,
-            repeat: -1,
-            yoyo: true,
-            duration: 0.5, // Ajustado para 0.5
-            ease: "power2.inOut",
-          },
-          "<"
-        )
-        .to(textRef.current[0], {
-          duration: 0.7, // Ajustado para 0.7
-          text: "Hello there!👋 ",
-          ease: "power2.inOut",
-          delay: 0.5, // Ajustado para 0.5
-        })
-        .to(textRef.current[0], {
-          duration: 1.5, // Ajustado para 1.5
-          text: "Hello there!👋 My name is Bruno Borta!",
-          ease: "power2.inOut",
-          delay: 1, // Ajustado para 1
-        })
-        .to(cursorRef.current[0], {
-          visibility: "hidden",
-          display: "none",
-        })
-        .to(cursorRef.current[1], {
-          visibility: "visible",
-        })
-        .to(
-          cursorRef.current[1],
-          {
-            opacity: 0,
-            repeat: -1,
-            yoyo: true,
-            duration: 0.5, // Ajustado para 0.5
-            ease: "power2.inOut",
-          },
-          "<"
-        )
-        .to(textRef.current[1], {
-          duration: 0.7, // Ajustado para 0.7
-          text: "I am ",
+      gsap
+        .timeline()
+        .to(nameRef.current, IN)
+        .to(welcomeRef.current, { ...IN, delay: HOLD + 0.2 })
+        .to(nameRef.current, { ...OUT, delay: HOLD })
+        .to(titleRef.current, OUT, `<${GAP}`)
+        .to(noteRef.current, OUT, `<${GAP}`)
+        .call(() => setIntroCompleted(true))
+        .to(containerRef.current, {
+          "--intro-blur": "0px",
+          "--intro-wash": "0%",
+          duration: 1.4,
           ease: "power2.inOut",
         })
-        .to(jokeRef.current, {
-          duration: 0.7, // Ajustado para 0.7
-          text: "awesome!",
-          ease: "power2.inOut",
-          yoyo: true,
-          repeat: 1,
-          delay: 0.3, // Ajustado para 0.3
-          repeatDelay: 0.3, // Ajustado para 0.3
-        })
-        .to(
-          jokeRef.current,
-          {
-            duration: 0.7, // Ajustado para 0.7
-            text: "good haha!",
-            ease: "power2.inOut",
-            marginLeft: "0.8rem",
-            yoyo: true,
-            repeat: 1,
-            delay: 0.3, // Ajustado para 0.3
-            repeatDelay: 0.3, // Ajustado para 0.3
-          },
-          ">"
-        )
-        .to(
-          jokeRef.current,
-          {
-            duration: 0.7, // Ajustado para 0.7
-            text: "kinda meh 🥲",
-            ease: "power2.inOut",
-            marginLeft: "0.8rem",
-            yoyo: true,
-            repeat: 1,
-            delay: 0.3, // Ajustado para 0.3
-            repeatDelay: 0.7, // Ajustado para 0.7
-          },
-          ">"
-        )
-        .to(
-          jokeRef.current,
-          {
-            duration: 0.6,
-            text: "your father, Luke. 💀",
-            ease: "power2.inOut",
-            marginLeft: "0.8rem",
-            yoyo: true,
-            repeat: 1,
-            delay: 0.3, // Ajustado para 0.3
-            repeatDelay: 0.4, // Ajustado para 0.7
-          },
-          ">"
-        )
-        .to(
-          jokeRef.current,
-          {
-            duration: 1.5, // Ajustado para 1.5
-            text: "a creative developer",
-            ease: "power2.inOut",
-            marginLeft: "0.8rem",
-            delay: 0.7, // Ajustado para 0.7
-          },
-          ">"
-        )
-        .to(cursorRef.current[1], {
-          visibility: "hidden",
-          display: "none",
-        })
-        .to(cursorRef.current[2], {
-          visibility: "visible",
-        })
-        .to(
-          cursorRef.current[2],
-          {
-            opacity: 0,
-            repeat: -1,
-            yoyo: true,
-            duration: 0.5, // Ajustado para 0.5
-            ease: "power2.inOut",
-          },
-          "<"
-        )
-        .to(
-          textRef.current[2],
-          {
-            duration: 2, // Ajustado para 2
-            text: "that loves animations and 3D stuff!",
-            ease: "power2.out",
-          },
-          "<"
-        )
-        .to(cursorRef.current[2], {
-          visibility: "hidden",
-          display: "none",
-        })
-        .to(buttonRef.current, {
-          opacity: 1,
-          display: "flex",
-          duration: 0.7, // Ajustado para 0.7
-          onComplete: () => {
-            // Sinaliza que a intro terminou e Navigation/ToggleMode podem aparecer
-            setIntroCompleted(true);
-          },
-        });
+        .set(containerRef.current, { display: "none" });
     },
     { dependencies: [loadingCompleted] }
   );
 
   return (
-    <Container $isShowRoom={isShowRoom}>
-      <Wrapper>
-        <BackgroundVideo autoPlay loop muted id="intro-video">
-          <source src={video} type="video/mp4" />
-        </BackgroundVideo>
-        {[...Array(4)].map((_, index) => (
-          <SentenceWrapper key={`intro-${index}`}>
-            <Sentence ref={(el) => (textRef.current[index] = el)}></Sentence>
-            {index === 1 && <Joke ref={jokeRef}></Joke>}
-            <Cursor ref={(el) => (cursorRef.current[index] = el)}>_</Cursor>
-          </SentenceWrapper>
-        ))}
-        <FancyButton ref={buttonRef} onClick={handleClick} isVisible={false}>
-          I doubt you&apos;ll click me!
-        </FancyButton>
-      </Wrapper>
+    <Container ref={containerRef}>
+      <Name ref={nameRef}>
+        <Lead>Hey there! My name is </Lead>
+        Bruno Borta
+      </Name>
+      <Welcome ref={welcomeRef}>
+        <h2 ref={titleRef}>Welcome to my digital lair.</h2>
+        <Note ref={noteRef}>
+          Excuse the mess. I wasn&apos;t expecting visitors.
+        </Note>
+      </Welcome>
     </Container>
   );
 };

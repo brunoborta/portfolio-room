@@ -4,27 +4,42 @@ Command: npx gltfjsx@6.5.0 .\public\models\Chair.gltf -o .\src\components\models
 */
 
 import { useCallback, useRef } from "react";
+import { findEgg } from "../../eggs/eggStore";
 import { useGLTF } from "@react-three/drei";
+import { useLightmappedMaterials } from "../../lighting/useLightmappedMaterials";
 import gsap from "gsap";
+import { hoverRing } from "../../cursor/cursorTarget";
+import { spinTarget } from "./spin";
+
+const REST = Math.PI / 4;
 
 export function Chair(props) {
   const chairRef = useRef();
-  const { nodes, materials } = useGLTF("/models/Chair.gltf");
+  const { nodes, materials: gltfMaterials } = useGLTF("/models/Chair.gltf");
+  const materials = useLightmappedMaterials("Chair", gltfMaterials);
 
+  // Each click spins to a whole turn from the rest pose, so however fast it
+  // is clicked the chair settles straight (and out of the camera's way).
   const rotateChair = useCallback(() => {
-    gsap.to(chairRef.current.rotation, {
-      y: chairRef.current.rotation.y + 2 * Math.PI,
+    const rotation = chairRef.current.rotation;
+    findEgg("chair");
+    gsap.to(rotation, {
+      y: spinTarget(rotation.y, REST),
       duration: 3,
       ease: "elastic.out(1,0.75)",
+      overwrite: true,
+      onComplete: () => {
+        rotation.y = REST;
+      },
     });
   }, [chairRef]);
 
   return (
-    <group {...props} dispose={null}>
+    // A playful extra: it spins.
+    <group {...props} dispose={null} {...hoverRing()}>
       <group name="Scene">
         <mesh
           name="Chair001"
-          castShadow
           geometry={nodes.Chair001.geometry}
           material={materials["Chair feet"]}
           position={[-1.679, 2.399, 0.848]}
@@ -35,11 +50,10 @@ export function Chair(props) {
           onClick={rotateChair}
           ref={chairRef}
           name="Cube034"
-          castShadow
           geometry={nodes.Cube034.geometry}
           material={materials.Material}
           position={[-1.674, 1.545, 0.881]}
-          rotation={[0, Math.PI / 4, 0]}
+          rotation={[0, REST, 0]}
           scale={0.671}
         />
       </group>

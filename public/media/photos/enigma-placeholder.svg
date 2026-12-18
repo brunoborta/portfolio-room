@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 640 480">
+  <rect width="640" height="480" fill="#14121c"/>
+  <circle cx="320" cy="230" r="120" fill="none" stroke="#3a3550" stroke-width="10"/>
+  <text x="320" y="275" text-anchor="middle" font-family="monospace" font-size="140" fill="#8f86b8">?</text>
+  <text x="32" y="450" font-family="monospace" font-size="20" fill="#5c5676">enigma · placeholder</text>
+</svg>

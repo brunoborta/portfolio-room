@@ -1,6 +1,5 @@
-import { createContext, useRef } from "react";
-
-export const MouseRotationContext = createContext({});
+import { useRef } from "react";
+import { MouseRotationContext } from "../contexts";
 
 export const MouseRotationProvider = ({ children }) => {
   // This ref will hold the target rotation
