@@ -10,8 +10,8 @@ const COLS = 20;
 const ROWS = 18;
 const CELL = 16;
 const TICK_MS = 120;
-// More than this many points finds the snake easter egg.
-const SNAKE_EGG_SCORE = 30;
+// This many points finds the snake easter egg.
+const SNAKE_EGG_SCORE = 15;
 
 const KEYS = {
   ArrowUp: "up",
@@ -145,7 +145,7 @@ const Snake = ({ focused }) => {
   }, [game]);
 
   useEffect(() => {
-    if (game.score > SNAKE_EGG_SCORE) findEgg("snake");
+    if (game.score >= SNAKE_EGG_SCORE) findEgg("snake");
   }, [game.score]);
 
   return (
