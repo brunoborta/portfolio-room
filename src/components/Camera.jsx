@@ -14,7 +14,7 @@ export default function Camera() {
       {
         fov: { value: 50, min: 10, max: 120, step: 1 },
         near: { value: 0.1, min: 0.1, max: 1000, step: 0.1 },
-        far: { value: 40, min: 1, max: 1000, step: 1 },
+        far: { value: 100, min: 1, max: 1000, step: 1 },
       },
       { collapsed: true }
     ),

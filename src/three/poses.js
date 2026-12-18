@@ -7,11 +7,12 @@ export function facingPose(
   center,
   normal,
   height,
-  { fov, fill = 0.9, width = 0, aspect = Infinity }
+  { fov, fill = 0.9, width = 0, aspect = Infinity, cover = false }
 ) {
   const halfV = MathUtils.degToRad(fov) / 2;
   const halfH = Math.atan(Math.tan(halfV) * aspect);
-  const distance = Math.max(
+  // Fit: the whole screen in view. Cover: the screen past every edge.
+  const distance = (cover ? Math.min : Math.max)(
     height / fill / (2 * Math.tan(halfV)),
     width / fill / (2 * Math.tan(halfH))
   );
@@ -74,4 +75,13 @@ function corners({ min, max }) {
     for (const y of [min.y, max.y])
       for (const z of [min.z, max.z]) result.push(new Vector3(x, y, z));
   return result;
+}
+
+// A fixed pose framed for a window at least `minAspect` wide. A narrower
+// window backs the camera off along its line of sight until it sees as
+// much width as that window would: the width seen grows with the distance
+// and with the aspect alike.
+export function backOffFor(position, target, aspect, minAspect) {
+  if (aspect >= minAspect) return position.clone();
+  return target.clone().lerp(position, minAspect / aspect);
 }

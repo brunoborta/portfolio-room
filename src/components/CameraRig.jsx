@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Vector3 } from "three";
 import gsap from "gsap";
@@ -6,6 +6,7 @@ import { useCamera } from "../hooks/useCamera";
 import { useCameraView } from "../stores/cameraView";
 import { anchors } from "../three/sceneAnchors";
 import { placePose } from "../three/placePoses";
+import { backOffFor } from "../three/poses";
 
 // As framed at fov 40 from (0.5, 9, 18), but at the scene's fov 50: closer
 // along the same line of sight. (A narrower lens made the Cristo view back
@@ -13,6 +14,9 @@ import { placePose } from "../three/placePoses";
 const ROOM_POSITION = new Vector3(0.28, 7.68, 13.5);
 const ROOM_TARGET = new Vector3(-0.5, 3, -2.5);
 const ROOM_UP = new Vector3(0, 1, 0);
+// The room pose shows the whole room down to this aspect; a taller window
+// (a phone, a tablet upright) backs the camera off to keep its width.
+const ROOM_MIN_ASPECT = 1;
 const TWEEN = { duration: 1.2, ease: "power2.inOut" };
 
 // The only writer of the camera. "room" is a fixed pose; every other place
@@ -27,6 +31,11 @@ export default function CameraRig() {
   // The monitors lean a little; their poses tilt the camera with them.
   const up = useRef(ROOM_UP.clone());
   const followRoom = useRef(true);
+  const roomPosition = useMemo(
+    () =>
+      backOffFor(ROOM_POSITION, ROOM_TARGET, width / height, ROOM_MIN_ASPECT),
+    [width, height]
+  );
 
   useEffect(() => {
     const camera = cameraRef.current;
@@ -46,7 +55,7 @@ export default function CameraRig() {
       t: 1,
       ...TWEEN,
       onUpdate: () => {
-        const toPosition = toRoom ? ROOM_POSITION : pose.position;
+        const toPosition = toRoom ? roomPosition : pose.position;
         const toTarget = toRoom ? ROOM_TARGET : pose.target;
         const toUp = toRoom ? ROOM_UP : pose.up;
         camera.position.lerpVectors(fromPosition, toPosition, progress.t);
@@ -59,13 +68,13 @@ export default function CameraRig() {
     });
 
     return () => tween.kill();
-  }, [view, cameraRef, width, height]);
+  }, [view, cameraRef, width, height, roomPosition]);
 
   useFrame(() => {
     const camera = cameraRef.current;
     if (!camera) return;
     if (followRoom.current) {
-      camera.position.copy(ROOM_POSITION);
+      camera.position.copy(roomPosition);
       target.current.copy(ROOM_TARGET);
       up.current.copy(ROOM_UP);
     }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Box3, MathUtils, PlaneGeometry, Vector3 } from "three";
 import { planeFromQuad } from "./screenPlane";
-import { facingPose, frameBox, framePoints } from "./poses";
+import { backOffFor, facingPose, frameBox, framePoints } from "./poses";
 
 describe("planeFromQuad", () => {
   const geometry = new PlaneGeometry(2, 1).rotateY(Math.PI / 4);
@@ -41,6 +41,24 @@ describe("facingPose", () => {
     expect(position.distanceTo(target)).toBeCloseTo(expected, 6);
     expect(position.x).toBeCloseTo(0, 6);
     expect(position.z).toBeGreaterThan(0);
+  });
+});
+
+describe("facingPose covering the view", () => {
+  // Entering the phone: its screen grows past every edge of the view.
+  it("comes close enough that the screen covers the whole view", () => {
+    for (const aspect of [16 / 9, 0.46]) {
+      const { position, target } = facingPose(
+        new Vector3(),
+        new Vector3(0, 0, 1),
+        2,
+        { fov: 50, width: 1, aspect, fill: 1, cover: true }
+      );
+      const distance = position.distanceTo(target);
+      const viewHeight = 2 * distance * Math.tan(MathUtils.degToRad(25));
+      expect(viewHeight).toBeLessThanOrEqual(2 + 1e-9);
+      expect(viewHeight * aspect).toBeLessThanOrEqual(1 + 1e-9);
+    }
   });
 });
 
@@ -141,6 +159,35 @@ describe("framePoints", () => {
     const loose = frameBox(new Box3().setFromPoints(points), facing, lens);
     expect(tight.position.distanceTo(tight.target)).toBeLessThan(
       loose.position.distanceTo(loose.target) * 0.8
+    );
+  });
+});
+
+describe("backOffFor", () => {
+  const position = new Vector3(0, 0, 10);
+  const target = new Vector3(0, 0, 0);
+  const halfWidth = (aspect, distance) =>
+    Math.tan(Math.atan(Math.tan(MathUtils.degToRad(25)) * aspect)) * distance;
+
+  it("leaves a wide enough view where it is", () => {
+    const moved = backOffFor(position, target, 1.8, 1.25);
+    expect(moved.equals(position)).toBe(true);
+  });
+
+  it("backs a narrow view off until it is as wide as the reference", () => {
+    const moved = backOffFor(position, target, 0.5, 1.25);
+    expect(halfWidth(0.5, moved.distanceTo(target))).toBeCloseTo(
+      halfWidth(1.25, 10),
+      6
+    );
+  });
+
+  it("keeps the line of sight", () => {
+    const from = new Vector3(1, 2, 3);
+    const moved = backOffFor(from, target, 0.5, 1.25);
+    expect(moved.clone().normalize().dot(from.clone().normalize())).toBeCloseTo(
+      1,
+      6
     );
   });
 });
