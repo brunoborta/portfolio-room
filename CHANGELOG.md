@@ -1,0 +1,30 @@
+# Changelog
+
+All notable changes to this project are written here. Versions follow
+[Semantic Versioning](https://semver.org).
+
+## [1.0.0] - 2026-12-18
+
+The portfolio becomes a 3D room you click around.
+
+### Added
+- The story is told by places in the room: chapter 1 in a card over the
+  room, chapters 2 and 3 on the right monitor, chapter 4 (contact) on the
+  computer.
+- BortaOS on the desk's monitors: a small retro desktop with folders, text
+  files you can edit, a trash, drag and drop, and apps (contact form, Snake,
+  DragonCraft, photos, a playlist).
+- On phones and tablets, a bar with the chapters 1 to 4: a phone on the desk
+  opens BortaOS full screen, and chapters 2 and 3 come in a card.
+- Baked day and night lighting that follows the light and dark theme, and a
+  Christmas tree in December.
+- An entrance with the name and a welcome, and the name, a tagline and quick
+  links (GitHub, LinkedIn, Contact me) over the room.
+- A custom cursor that rings the story's objects with their chapter.
+- 13 easter eggs, counted as achievements.
+
+### Changed
+- The contact form lives in BortaOS and sends through EmailJS.
+
+### Removed
+- The scrolling page and its sections.
