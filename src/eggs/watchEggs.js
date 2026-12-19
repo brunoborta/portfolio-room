@@ -12,8 +12,9 @@ const CHAPTER_OF_VIEW = { desk: 2, twoWorlds: 3 };
 function opened(entryId) {
   const eggs = useEggs.getState();
   if (entryId === "contact-me") eggs.seeChapter(4);
-  if (entryId === "dragoncraft") eggs.find("dragon");
+  if (entries[entryId]?.app === "dragoncraft") eggs.find("dragon");
   if (PROJECTS.includes(entryId)) eggs.openProject(entryId);
+  if (entryId === "project-4-exe") eggs.find("oops");
   if (entries[entryId]?.hidden) eggs.find("hidden");
 }
 

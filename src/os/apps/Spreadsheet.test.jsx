@@ -34,10 +34,10 @@ describe("Spreadsheet (playlist.xls)", () => {
     useEggs.setState({ found: ["chair"] });
     render(<Spreadsheet entry={entries.playlist} />);
     fireEvent.change(screen.getByRole("combobox"), {
-      target: { value: "Madonna" },
+      target: { value: "Nirvana" },
     });
-    expect(useEggs.getState().answers).toEqual({ chair: "Madonna" });
-    expect(screen.getByRole("combobox").value).toBe("Madonna");
+    expect(useEggs.getState().answers).toEqual({ chair: "Nirvana" });
+    expect(screen.getByRole("combobox").value).toBe("Nirvana");
     expect(useEggs.getState().found).toEqual(["chair"]);
   });
 });

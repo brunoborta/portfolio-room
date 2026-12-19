@@ -62,6 +62,11 @@ export const useOsStore = create((set, get) => {
       }
       const entry = entries[entryId];
       if (!entry) return;
+      // A .url file is a link: its page opens in a new tab, not a window.
+      if (entry.type === "url") {
+        window.open(entry.url, "_blank", "noopener,noreferrer");
+        return;
+      }
       const size = entry.size ?? DEFAULT_SIZE;
       const w = Math.min(size.w, DESKTOP.width);
       const h = Math.min(size.h, DESKTOP.height);

@@ -65,6 +65,46 @@ export const shapes = {
     ["#7BD36B", 7, 4, 5, 2],
     ["#E8463A", 4, 4, 2, 2],
   ],
+  // An error: a red disc with a white cross.
+  error: [
+    ["#C8281E", 4, 1, 8, 14],
+    ["#C8281E", 1, 4, 14, 8],
+    ["#C8281E", 2, 2, 12, 12],
+    [palette.paper, 5, 5, 2, 2],
+    [palette.paper, 7, 7, 2, 2],
+    [palette.paper, 9, 9, 2, 2],
+    [palette.paper, 9, 5, 2, 2],
+    [palette.paper, 5, 9, 2, 2],
+  ],
+  // borta.exe: a little computer.
+  computer: [
+    [palette.dark, 1, 2, 14, 10],
+    ["#6FB7E8", 2, 3, 12, 8],
+    ["#2D3671", 3, 4, 5, 1],
+    ["#2D3671", 3, 6, 7, 1],
+    [palette.shadow, 6, 12, 4, 1],
+    [palette.face, 3, 13, 10, 2],
+  ],
+  // system.nfo: a page with an "i" on it.
+  nfo: [
+    [palette.paper, 3, 1, 10, 14],
+    [palette.shadow, 12, 2, 1, 13],
+    [palette.shadow, 3, 14, 10, 1],
+    ["#2F5FB3", 7, 3, 2, 2],
+    ["#2F5FB3", 7, 6, 2, 6],
+    ["#2F5FB3", 6, 11, 4, 1],
+  ],
+  // A .url file: a globe.
+  link: [
+    ["#2F5FB3", 4, 1, 8, 14],
+    ["#2F5FB3", 1, 4, 14, 8],
+    ["#2F5FB3", 2, 2, 12, 12],
+    ["#6FB7E8", 3, 3, 10, 10],
+    ["#4E9A4A", 4, 4, 4, 3],
+    ["#4E9A4A", 9, 8, 3, 3],
+    ["#2F5FB3", 7, 2, 1, 12],
+    ["#2F5FB3", 2, 7, 12, 1],
+  ],
   dragon: [
     ["#2F6B2C", 2, 6, 10, 6],
     ["#2F6B2C", 9, 3, 5, 5],

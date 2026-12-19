@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useOsStore, visibleEntries } from "./osStore";
 import { DESKTOP, desktopIds, entries } from "./fileSystem";
 
@@ -6,6 +6,67 @@ const state = () => useOsStore.getState();
 const topZ = () => Math.max(...state().windows.map((w) => w.z));
 
 beforeEach(() => useOsStore.setState(useOsStore.getInitialState(), true));
+
+describe("projects", () => {
+  const names = (folderId) =>
+    entries[folderId].children.map((id) => entries[id].name);
+
+  it("holds one folder per project", () => {
+    expect(names("projects")).toEqual([
+      "Dragoncraft",
+      "Cursegram",
+      "CV Tailor",
+      "borta.eu",
+    ]);
+  });
+
+  it("gives every project a readme and a system.nfo", () => {
+    for (const id of entries.projects.children) {
+      expect(names(id)).toContain("readme.txt");
+      expect(names(id)).toContain("system.nfo");
+    }
+  });
+
+  it("runs Dragoncraft from its folder", () => {
+    const exe = entries["project-1"].children
+      .map((id) => entries[id])
+      .find((e) => e.name === "Dragoncraft.exe");
+    expect(exe.app).toBe("dragoncraft");
+  });
+
+  it("has the desktop's copy of Dragoncraft as a favorite", () => {
+    expect(entries.dragoncraft.name).toBe("my-fav-game.exe");
+    expect(entries.dragoncraft.app).toBe("dragoncraft");
+  });
+
+  it("has borta.exe, which only shows an error", () => {
+    const exe = entries["project-4-exe"];
+    expect(exe.name).toBe("borta.exe");
+    expect(exe.app).toBe("error");
+    expect(exe.message).toMatch(/already running/);
+  });
+
+  it("links borta.eu to its source only: the site is where you are", () => {
+    const links = entries["project-4"].children
+      .map((id) => entries[id])
+      .filter((e) => e.type === "url");
+    expect(links.map((e) => [e.name, e.url])).toEqual([
+      ["source.url", "https://github.com/brunoborta/portfolio-room"],
+    ]);
+  });
+});
+
+describe("a .url file", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("opens its page in a new tab, and no window", () => {
+    const tab = vi.spyOn(window, "open").mockReturnValue(null);
+    const link = Object.values(entries).find((e) => e.type === "url");
+    state().open(link.id);
+    expect(tab).toHaveBeenCalledWith(link.url, "_blank", "noopener,noreferrer");
+    expect(state().windows).toEqual([]);
+  });
+});
 
 describe("file system", () => {
   it("puts contact-me.exe in the middle of the desktop", () => {

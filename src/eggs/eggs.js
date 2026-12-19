@@ -4,18 +4,29 @@ export const EGGS = [
   { id: "chair", song: "You Spin Me Round", artist: "Dead or Alive" },
   { id: "dark", song: "Paint It Black", artist: "The Rolling Stones" },
   { id: "chapters", song: "Links 2 3 4", artist: "Rammstein" },
-  { id: "record", song: "Play That Funky Music", artist: "Wild Cherry" },
-  { id: "bin", song: "Open Your Heart", artist: "Madonna" },
   {
-    id: "dragon",
-    song: "Puff, the Magic Dragon",
-    artist: "Peter, Paul and Mary",
+    id: "record",
+    song: "Video Killed the Radio Star",
+    artist: "The Buggles",
   },
+  { id: "bin", song: "Smells Like Teen Spirit", artist: "Nirvana" },
+  // Dragoncraft, from the desktop or from its project folder.
+  { id: "dragon", song: "My Favourite Game", artist: "The Cardigans" },
   { id: "trash", song: "Bye Bye Bye", artist: "NSYNC" },
-  { id: "hidden", song: "Hide and Seek", artist: "Imogen Heap" },
+  {
+    id: "hidden",
+    song: "I Still Haven't Found What I'm Looking For",
+    artist: "U2",
+  },
   { id: "projects", song: "Workin' Day and Night", artist: "Michael Jackson" },
-  { id: "snake", song: "Hungry Like the Wolf", artist: "Duran Duran" },
-  { id: "email", song: "Please Mr. Postman", artist: "The Marvelettes" },
+  { id: "snake", song: "Anaconda", artist: "Nicki Minaj" },
+  {
+    id: "email",
+    song: "Signed, Sealed, Delivered (I'm Yours)",
+    artist: "Stevie Wonder",
+  },
+  // borta.exe: running BortaOS inside itself.
+  { id: "oops", song: "Oops!... I Did It Again", artist: "Britney Spears" },
   // The last one: every song in playlist.xls matched to its artist.
   { id: "playlist", song: "The Final Countdown", artist: "Europe" },
 ];

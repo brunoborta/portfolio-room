@@ -61,6 +61,7 @@ const shapes = {
   snake: os.snake,
   email: os.contact,
   playlist: os.sheet,
+  oops: os.error,
 };
 
 const EggIcon = ({ id, size = 56 }) => (

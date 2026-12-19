@@ -17,9 +17,30 @@ describe("easter eggs", () => {
     reset();
   });
 
-  it("has thirteen, each named after a song", () => {
-    expect(EGGS).toHaveLength(13);
-    expect(PLAYLIST).toHaveLength(12);
+  it("has fourteen, each named after a song", () => {
+    expect(EGGS).toHaveLength(14);
+    expect(PLAYLIST).toHaveLength(13);
+    expect(EGGS.find((e) => e.id === "oops").song).toBe(
+      "Oops!... I Did It Again"
+    );
+    expect(EGGS.find((e) => e.id === "dragon")).toMatchObject({
+      song: "My Favourite Game",
+      artist: "The Cardigans",
+    });
+    const songOf = (id) => {
+      const { song, artist } = EGGS.find((e) => e.id === id);
+      return `${song} - ${artist}`;
+    };
+    expect(songOf("record")).toBe("Video Killed the Radio Star - The Buggles");
+    expect(songOf("bin")).toBe("Smells Like Teen Spirit - Nirvana");
+    expect(songOf("hidden")).toBe(
+      "I Still Haven't Found What I'm Looking For - U2"
+    );
+    expect(songOf("snake")).toBe("Anaconda - Nicki Minaj");
+    expect(songOf("email")).toBe(
+      "Signed, Sealed, Delivered (I'm Yours) - Stevie Wonder"
+    );
+    expect(EGGS.at(-1).id).toBe("playlist");
     expect(EGGS.find((e) => e.id === "chapters").song).toBe("Links 2 3 4");
   });
 

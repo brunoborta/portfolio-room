@@ -38,6 +38,16 @@ describe("watchEggs", () => {
     expect(found()).toEqual(["dragon"]);
   });
 
+  it("finds dragoncraft when it runs from its project folder", () => {
+    useOsStore.getState().open("project-1-exe");
+    expect(found()).toEqual(["dragon"]);
+  });
+
+  it("finds oops when BortaOS is run inside itself", () => {
+    useOsStore.getState().open("project-4-exe");
+    expect(found()).toEqual(["oops"]);
+  });
+
   it("finds the trash when something is deleted", () => {
     useOsStore.getState().trash("todo");
     expect(found()).toEqual(["trash"]);

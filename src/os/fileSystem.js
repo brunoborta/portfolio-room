@@ -1,4 +1,5 @@
 import { phoneWindow } from "./phone";
+import { projectFiles } from "./projects";
 import { asset } from "../utils/asset";
 
 // BortaOS 3.11's disk. Ids are stable keys the store and the easter eggs
@@ -58,18 +59,11 @@ const secrets = [
   },
 ];
 
-// TODO(bruno): real project images.
-const project = (n) => ({
-  id: `project-${n}`,
-  name: `project-${n}.svg`,
-  icon: "image",
-  type: "image",
-  app: "image",
-  src: asset(`/media/projects/placeholder-${n}.svg`),
-  size: { w: 420, h: 340 },
-});
+// A phone game: a phone-shaped window as tall as the desktop.
+const DRAGONCRAFT_SIZE = phoneWindow(DESKTOP.height).size;
 
-const projects = [1, 2, 3, 4].map(project);
+// Each project's folder and files, in the Projects folder.
+const projects = projectFiles(DRAGONCRAFT_SIZE);
 
 const ABOUT_ME = `Welcome to my digital lair!
 
@@ -167,13 +161,13 @@ export const entries = {
   },
   dragoncraft: {
     id: "dragoncraft",
-    name: "dragoncraft.exe",
+    // A shortcut to Dragoncraft, which also sits in its project folder.
+    name: "my-fav-game.exe",
     icon: "dragon",
     type: "app",
     app: "dragoncraft",
     desktop: { x: DESKTOP.width - 88, y: 156 },
-    // A phone game: a phone-shaped window as tall as the desktop.
-    size: phoneWindow(DESKTOP.height).size,
+    size: DRAGONCRAFT_SIZE,
   },
   projects: {
     id: "projects",
@@ -181,7 +175,7 @@ export const entries = {
     icon: "folder",
     type: "folder",
     app: "folder",
-    children: projects.map((p) => p.id),
+    children: projects.folders,
     desktop: { x: DESKTOP.width - 88, y: 256 },
     size: { w: 480, h: 372 },
   },
@@ -207,7 +201,7 @@ export const entries = {
     size: { w: 440, h: 320 },
   },
   ...Object.fromEntries([...photos, ...secrets].map((p) => [p.id, p])),
-  ...Object.fromEntries(projects.map((p) => [p.id, p])),
+  ...Object.fromEntries(projects.files.map((p) => [p.id, p])),
   ...Object.fromEntries(documents.map((d) => [d.id, d])),
 };
 

@@ -2,6 +2,7 @@ import styled from "styled-components";
 import { palette } from "../retro";
 import ContactMe from "./ContactMe";
 import DragonCraft from "./DragonCraft";
+import ErrorDialog from "./ErrorDialog";
 import ImageViewer from "./ImageViewer";
 import Snake from "./Snake";
 import TextEditor from "./TextEditor";
@@ -24,6 +25,7 @@ const APPS = {
   dragoncraft: DragonCraft,
   contact: ContactMe,
   spreadsheet: Spreadsheet,
+  error: ErrorDialog,
 };
 
 // Picks what a window shows for its entry.
