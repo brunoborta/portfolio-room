@@ -112,6 +112,39 @@ const moviesFolder = {
   size: { w: 480, h: 372 },
 };
 
+// Bruno's poem, hidden in Documents. In Portuguese, as he wrote it.
+const POEM = `Eu nunca fugi de trabalho,
+Nem nunca almejei riquezas.
+Fiz do ofício um caminho
+E do meu suor, minha defesa.
+Mas sempre que encontro abrigo,
+Vem junto um novo castigo
+Que me arrasta de volta à pobreza.
+
+Quando a sorte enfim acena
+E está disposta a me dar a mão,
+Mal começo a ter sossego,
+Vem logo abaixo a construção.
+Eu me ergo e ainda insisto,
+Mas se é tu quem manda nisto,
+Me diga: qual é a tua intenção?
+
+Se tu vê tudo, me explica:
+Por que resolveu só assistir?
+Se tu pode mudar o mundo,
+Por que escolheu não intervir?
+Ou não viu minha desgraça,
+Ou não tem poder nem graça,
+Ou viu tudo, e não quis agir.
+
+Não quero resposta em parábola,
+Nem promessa de outro lado.
+Mesmo diante da minha miséria,
+Eu não creio no teu reinado.
+Mas se faz sentido ou diferença,
+Se ainda há verdade nessa crença,
+Venha cá, e me prove errado!`;
+
 // The Documents folder: a decoy, the hidden poem, and the easter eggs'
 // hidden spreadsheet.
 const documents = [
@@ -131,9 +164,8 @@ const documents = [
     type: "txt",
     app: "text",
     hidden: true,
-    // TODO(bruno): the real poem.
-    content: "A poem goes here.\n\n(Bruno is still writing it.)",
-    size: { w: 400, h: 300 },
+    content: POEM,
+    size: { w: 440, h: 460 },
   },
   {
     id: "playlist",
