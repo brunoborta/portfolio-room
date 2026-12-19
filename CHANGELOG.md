@@ -3,6 +3,20 @@
 All notable changes to this project are written here. Versions follow
 [Semantic Versioning](https://semver.org).
 
+## [1.2.0] - 2026-12-19
+
+### Added
+- A hidden picture in BortaOS's Photos, for those who show hidden files.
+
+### Changed
+- BortaOS's pixel type also writes Greek, and is a little larger.
+- Photos holds only real pictures: the placeholders are gone.
+
+### Fixed
+- The music player shows its title, button and waveform on phones and on
+  short laptop screens.
+- On short, wide screens the intro's welcome no longer runs into the name.
+
 ## [1.1.3] - 2026-12-18
 
 ### Changed
