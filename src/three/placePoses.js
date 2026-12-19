@@ -70,7 +70,7 @@ function facing(plane, camera, options = {}) {
   return { ...pose, up };
 }
 
-// The phone on the desk takes this much of the view in chapter 2, with a
+// The phone on the desk takes this much of the view in chapter 3, with a
 // little of the desk around it.
 const PHONE_FILL = 0.28;
 // How far above the screen's own facing the camera comes at the phone.
@@ -96,7 +96,7 @@ function lowered(pose, camera, share) {
 // off any further for a narrow window puts the chair in front of the desk.
 // Narrower windows crop the sides instead.
 const CRISTO_MIN_ASPECT = 2;
-// Chapter 3 on touch screens frames the Cristo alone, with room around it,
+// Chapter 2 on touch screens frames the Cristo alone, with room around it,
 // from this far above the monitor's facing: the desk's top then fills the
 // view under it, and the chair and the desk's legs stay out.
 const CRISTO_MARGIN = 1.2;

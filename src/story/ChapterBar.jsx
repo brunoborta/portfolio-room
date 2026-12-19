@@ -10,24 +10,24 @@ import { openContact } from "./contact";
 const setView = (view) => useCameraView.getState().setView(view);
 
 // What each number does: the same as tapping its object in the room. On
-// touch screens chapter 2 is the phone on the desk, not the monitors, and
-// chapter 3 the Cristo alone, each with its card (TouchChapterCard).
+// touch screens chapter 2 is the Cristo alone, and chapter 3 the phone on
+// the desk, not the monitors, each with its card (TouchChapterCard).
 const GO = {
   1: () => {
     // Back to the room first: the card closes when the view changes.
     setView("room");
     useVaultCard.getState().reopen();
   },
-  2: () => setView("phone"),
-  3: () => setView("cristo"),
+  2: () => setView("cristo"),
+  3: () => setView("phone"),
   4: openContact,
 };
 
 function currentChapter({ view, vaultOpen, contactOpen }) {
   if (vaultOpen) return 1;
   if (view === "phoneOs" && contactOpen) return 4;
-  if (view === "phone" || view === "phoneOs") return 2;
-  if (view === "cristo") return 3;
+  if (view === "cristo") return 2;
+  if (view === "phone" || view === "phoneOs") return 3;
   return null;
 }
 

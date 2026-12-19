@@ -33,6 +33,29 @@ describe("watchEggs", () => {
     expect(found()).toContain("chapters");
   });
 
+  // With a mouse chapter 2 is the Cristo framed with the monitor, 3 the
+  // desk; on a touch screen 2 is the Cristo alone, 3 the phone on the desk.
+  it.each([
+    ["a mouse", "twoWorlds", "desk"],
+    ["a touch screen", "cristo", "phone"],
+  ])("counts chapters 2 and 3 with %s", (_, two, three) => {
+    const chapters = () => useEggs.getState().chapters;
+    useCameraView.setState({ view: two });
+    expect(chapters()).toEqual([2]);
+    useCameraView.setState({ view: "room" });
+    useCameraView.setState({ view: three });
+    expect(chapters()).toEqual([2, 3]);
+  });
+
+  it("finds the four chapters on a touch screen", () => {
+    useVaultCard.getState().show();
+    useCameraView.setState({ view: "cristo" });
+    useCameraView.setState({ view: "phone" });
+    expect(found()).not.toContain("chapters");
+    useOsStore.getState().open("contact-me");
+    expect(found()).toContain("chapters");
+  });
+
   it("finds dragoncraft when it opens", () => {
     useOsStore.getState().open("dragoncraft");
     expect(found()).toEqual(["dragon"]);

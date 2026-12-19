@@ -51,6 +51,7 @@ describe("TouchChapterCard", () => {
     expect(
       screen.getByRole("heading", { name: "The Developer Journey" })
     ).toBeTruthy();
+    expect(card().textContent).toMatch(/^3/);
     expect(screen.getByText("Tap my phone to look around.").tagName).toBe(
       "STRONG"
     );
@@ -63,6 +64,7 @@ describe("TouchChapterCard", () => {
     expect(
       screen.getByRole("heading", { name: "Two Worlds (Not the Tarzan Song)" })
     ).toBeTruthy();
+    expect(card().textContent).toMatch(/^2/);
   });
 
   it("closes, and opens again the next time the chapter is reached", () => {

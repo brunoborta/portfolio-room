@@ -35,7 +35,7 @@ export default function Screens({ nodes }) {
   const view = useCameraView((s) => s.view);
   const setView = useCameraView((s) => s.setView);
   // On touch screens the monitors are too small to use: they keep the
-  // screensaver and take no taps, and the phone on the desk is chapter 2.
+  // screensaver and take no taps, and the phone on the desk is chapter 3.
   const [touch] = useState(() => !usesMouse());
   const screensaver = useCameraView((s) => s.screensaver) || touch;
 
@@ -55,10 +55,10 @@ export default function Screens({ nodes }) {
     [nodes]
   );
 
-  // From the room only the left monitor is clickable: chapter 2, the
+  // From the room only the left monitor is clickable: chapter 3, the
   // developer journey, which the desk view shows on the right monitor. From
   // the desk each screen zooms in: the left to BortaOS, the right to the text.
-  const goToDesk = touch ? {} : roomClick(() => setView("desk"), 2);
+  const goToDesk = touch ? {} : roomClick(() => setView("desk"), 3);
 
   return (
     <>

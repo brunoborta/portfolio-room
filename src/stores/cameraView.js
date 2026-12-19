@@ -10,11 +10,11 @@ const PARENT = {
   twoWorlds: "room",
   twoWorldsText: "twoWorlds",
   desk: "room",
-  // On touch screens chapter 2 is the phone on the desk, and its apps open
+  // On touch screens chapter 3 is the phone on the desk, and its apps open
   // from it.
   phone: "room",
   phoneOs: "phone",
-  // On touch screens chapter 3 is the Cristo alone, its card telling Two
+  // On touch screens chapter 2 is the Cristo alone, its card telling Two
   // Worlds.
   cristo: "room",
   room: "room",

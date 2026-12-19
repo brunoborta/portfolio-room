@@ -116,7 +116,7 @@ describe("placePose", () => {
     ).toBeNull();
   });
 
-  // Chapter 2 on touch screens: the phone with a little of the desk around
+  // Chapter 3 on touch screens: the phone with a little of the desk around
   // it, then its screen filling the view as its apps open.
   it("looks at the phone, then closes in on its screen for its apps", () => {
     const phone = placePose("phone", anchors, camera);
@@ -167,7 +167,7 @@ describe("placePose", () => {
     expect(position.y - target.y).toBeGreaterThan(0.3 * distance);
   });
 
-  // Chapter 3 on touch screens: the Cristo alone, without the monitor.
+  // Chapter 2 on touch screens: the Cristo alone, without the monitor.
   it("frames the Cristo alone, from the monitor's side", () => {
     const { position, target } = placePose("cristo", anchors, camera);
     // Within the Cristo's width (the box is 0.5 wide).

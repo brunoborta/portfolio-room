@@ -6,8 +6,10 @@ import { useVaultCard } from "../story/vaultCard";
 import { PROJECTS } from "./eggs";
 import { useEggs } from "./eggStore";
 
-// Chapters 2 and 3 are told where the camera goes.
-const CHAPTER_OF_VIEW = { desk: 2, twoWorlds: 3 };
+// Chapters 2 and 3 are told where the camera goes: with a mouse, at the
+// Cristo framed with the monitor and at the desk; on a touch screen, at the
+// Cristo alone and at the phone on the desk.
+const CHAPTER_OF_VIEW = { twoWorlds: 2, cristo: 2, desk: 3, phone: 3 };
 
 function opened(entryId) {
   const eggs = useEggs.getState();

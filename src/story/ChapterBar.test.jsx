@@ -60,13 +60,13 @@ describe("ChapterBar", () => {
     expect(useVaultCard.getState().open).toBe(true);
   });
 
-  it("goes to the phone with 2 and to the Cristo with 3", () => {
+  it("goes to the Cristo with 2 and to the phone with 3", () => {
     pointer(false);
     render(<ChapterBar />);
     fireEvent.click(chapter(2));
-    expect(view()).toBe("phone");
-    fireEvent.click(chapter(3));
     expect(view()).toBe("cristo");
+    fireEvent.click(chapter(3));
+    expect(view()).toBe("phone");
   });
 
   it("opens contact-me.exe on the phone with 4", () => {
@@ -82,8 +82,10 @@ describe("ChapterBar", () => {
   it("marks the chapter on screen", () => {
     pointer(false);
     render(<ChapterBar />);
+    fireEvent.click(chapter(2));
+    expect(chapter(2).getAttribute("aria-current")).toBe("step");
+    expect(chapter(3).getAttribute("aria-current")).toBeNull();
     fireEvent.click(chapter(3));
     expect(chapter(3).getAttribute("aria-current")).toBe("step");
-    expect(chapter(2).getAttribute("aria-current")).toBeNull();
   });
 });

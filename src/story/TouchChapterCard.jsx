@@ -7,14 +7,14 @@ import { Close, Number, Paragraph, Title } from "./cardParts";
 import { scrollThumb } from "./scrollThumb";
 
 // On touch screens the monitors are too small to read: chapters 2 and 3
-// are told in a card instead, at the phone on the desk and at the Cristo.
+// are told in a card instead, at the Cristo and at the phone on the desk.
 const CHAPTERS = {
   phone: {
-    number: 2,
+    number: 3,
     ...developerJourney,
     call: "Tap my phone to look around.",
   },
-  cristo: { number: 3, ...twoWorlds },
+  cristo: { number: 2, ...twoWorlds },
 };
 
 // The camera's flight to the place takes 1.2s; the card comes in as it
