@@ -151,6 +151,111 @@ def import_model(name):
     return objects
 
 
+# The microphone on its boom arm, clamped to the desk's front edge, crossed
+# the desk between the camera and the phone, so it is left out. A box in
+# three.js coordinates: its parts are the only faces of these materials in
+# it. Once a bake has written the Table without it, there is nothing left
+# to remove.
+MICROPHONE_BOX = ((-4.35, 2.9, 0.45), (-2.74, 3.7, 1.45))
+MICROPHONE_MATERIALS = {"Handle Camera", "microfone foam"}
+
+
+def remove_microphone():
+    obj = next(
+        o for o in bpy.data.objects if o.get("model") == "Table" and o.type == "MESH"
+    )
+    low, high = MICROPHONE_BOX
+    world = obj.matrix_world
+
+    def inside(co):
+        point = world @ co
+        three = (point.x, point.z, -point.y)
+        return all(a <= b <= c for a, b, c in zip(low, three, high))
+
+    names = [
+        unprefixed(slot.material.name) if slot.material else None
+        for slot in obj.material_slots
+    ]
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    doomed = [
+        f
+        for f in bm.faces
+        if names[f.material_index] in MICROPHONE_MATERIALS
+        and all(inside(v.co) for v in f.verts)
+    ]
+    bmesh.ops.delete(bm, geom=doomed, context="FACES")
+    bm.to_mesh(obj.data)
+    bm.free()
+    print(f"MICROPHONE: {len(doomed)} faces removed")
+
+
+# The curtain rod is two bars that overlapped in the middle, along this
+# stretch of the Room mesh's own x axis: the shared surface z-fought on
+# screen and baked black. The right bar's start moves onto the left bar's
+# end, and the two caps left inside the joint go.
+ROD_AXIS = (5.886, 13.167)  # y and z of its axis, in the Room mesh
+ROD_RADIUS = 0.2
+ROD_OVERLAP = (-0.63038, -0.48218)
+
+
+def join_curtain_rod():
+    obj = next(
+        o for o in bpy.data.objects if o.get("model") == "Room" and o.type == "MESH"
+    )
+    start, end = ROD_OVERLAP
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+
+    def on_rod(co):
+        return math.hypot(co.y - ROD_AXIS[0], co.z - ROD_AXIS[1]) < ROD_RADIUS
+
+    moved = [v for v in bm.verts if abs(v.co.x - start) < 1e-4 and on_rod(v.co)]
+    for v in moved:
+        v.co.x = end
+    caps = [
+        f
+        for f in bm.faces
+        if all(abs(v.co.x - end) < 1e-4 and on_rod(v.co) for v in f.verts)
+    ]
+    bmesh.ops.delete(bm, geom=caps, context="FACES")
+    flat = [f for f in bm.faces if f.calc_area() < 1e-9]
+    bmesh.ops.delete(bm, geom=flat, context="FACES")
+    bm.to_mesh(obj.data)
+    bm.free()
+    print(f"CURTAIN ROD: {len(moved)} vertices moved, {len(caps) + len(flat)} faces removed")
+
+
+# On the air purifier's top, a grey disc lies under the white collar and
+# ring, whose edges are notched: it showed through them as grey teeth. Seen
+# only through those notches, it turns white. World height, Blender axes.
+PURIFIER_DISC_Z = (3.273, 3.283)
+
+
+def whiten_purifier_disc():
+    obj = next(
+        o
+        for o in bpy.data.objects
+        if o.get("model") == "Purifier" and o.type == "MESH"
+    )
+    names = [
+        unprefixed(slot.material.name) if slot.material else None
+        for slot in obj.material_slots
+    ]
+    white = next(i for i, n in enumerate(names) if n.startswith("White"))
+    world = obj.matrix_world
+    low, high = PURIFIER_DISC_Z
+    turned = 0
+    for face in obj.data.polygons:
+        if not names[face.material_index].startswith("Air Purifier"):
+            continue
+        heights = [(world @ obj.data.vertices[i].co).z for i in face.vertices]
+        if all(low <= z <= high for z in heights):
+            face.material_index = white
+            turned += 1
+    print(f"PURIFIER DISC: {turned} faces turned white")
+
+
 def material(name, color, roughness=0.6, metallic=0.0):
     mat = bpy.data.materials.new(name)
     mat.use_nodes = True
@@ -1050,6 +1155,9 @@ def main():
     for name in MODELS:
         if name not in GENERATED:
             import_model(name)
+    remove_microphone()
+    join_curtain_rod()
+    whiten_purifier_disc()
     build_lamp()
     build_tree()
     build_sconce()
@@ -1063,4 +1171,5 @@ def main():
     print("BUILD OK", BAKE_BLEND)
 
 
-main()
+if __name__ == "__main__":
+    main()

@@ -108,11 +108,6 @@ export function Table(props) {
         <mesh
           name="Cube002_19"
           geometry={nodes.Cube002_19.geometry}
-          material={materials["microfone foam"]}
-        />
-        <mesh
-          name="Cube002_20"
-          geometry={nodes.Cube002_20.geometry}
           material={materials.Mousepad}
         />
       </group>
