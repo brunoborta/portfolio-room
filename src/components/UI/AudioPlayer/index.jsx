@@ -1,4 +1,4 @@
-import gramoImage from "../../../assets/gramo.jpg";
+import gramoImage from "../../../assets/gramo.webp";
 import { FaPlay, FaPause } from "react-icons/fa6";
 import { useWaveSurfer } from "../../../hooks/useWaveSurfer";
 import { useAudioBadge } from "../../../hooks/useAudioBadge";
