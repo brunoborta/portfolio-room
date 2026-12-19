@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { useCameraView } from "../stores/cameraView";
 import { keyframes, styled } from "styled-components";
 import { chime } from "./chime";
@@ -20,11 +20,25 @@ export default function Achievement({ place = "page" }) {
     if (id && here) chime();
   }, [id, here]);
 
+  // The picture stretches to the card's height; its width follows, so it
+  // stays square when the name takes two lines. CSS can't: the text's width
+  // depends on the picture's. A wider picture can push the text to another
+  // line, so it measures again until it settles.
+  const picture = useRef(null);
+  useLayoutEffect(() => {
+    const el = picture.current;
+    if (!el) return;
+    el.style.width = "";
+    for (let i = 0; i < 3 && el.offsetWidth !== el.offsetHeight; i++) {
+      el.style.width = `${el.offsetHeight}px`;
+    }
+  }, [id, here]);
+
   if (!id || !here) return null;
   const egg = eggById[id];
   return (
     <Card key={id} role="status" onAnimationEnd={shown} $place={place}>
-      <Picture>
+      <Picture ref={picture}>
         <EggIcon id={id} />
       </Picture>
       <Text>
@@ -34,6 +48,10 @@ export default function Achievement({ place = "page" }) {
     </Card>
   );
 }
+
+// How far the picture's drawing sits inside its square, and the text from
+// the card's top and bottom.
+const INSET = "0.34em";
 
 const riseAndSink = keyframes`
   0% { opacity: 0; transform: translateY(120%); }
@@ -48,7 +66,11 @@ const Card = styled.div`
   z-index: 60;
   display: flex;
   gap: 0.7em;
-  width: min(17em, calc(100% - 3rem));
+  /* As wide as the name on one line, never narrower than 17em. Only a
+     screen too narrow for it makes the name take two lines. */
+  width: max-content;
+  min-width: min(17em, calc(100% - 3rem));
+  max-width: calc(100% - 3rem);
   padding: 0.55em;
   /* Every size below follows this one. */
   font-size: 0.8rem;
@@ -79,27 +101,40 @@ const Picture = styled.div`
   flex: none;
   display: grid;
   place-items: center;
+  /* As tall as the card, and as wide (see the layout effect above). */
+  align-self: stretch;
   width: 3.4em;
-  height: 3.4em;
+  min-height: 3.4em;
   background: #11151f;
   border-radius: 0.25rem;
 
+  /* The drawing keeps a margin inside the square, the same as the text's
+     (INSET), so the text lines up with the drawing's top and bottom. */
   svg {
-    width: 80%;
-    height: 80%;
+    width: calc(100% - 2 * ${INSET});
+    height: calc(100% - 2 * ${INSET});
   }
 `;
 
 const Text = styled.div`
   display: flex;
   flex-direction: column;
+  /* Lined up with the picture's top and bottom edges, and never closer
+     to each other than the gap, when the name takes two lines. */
   justify-content: space-between;
-  padding: 0.25em 0;
+  gap: 0.3em;
+  padding: ${INSET} 0;
   min-width: 0;
+
+  /* The lines' own spacing would push the text off the picture's edges. */
+  & > * {
+    text-box: trim-both cap alphabetic;
+  }
 `;
 
 const Unlocked = styled.span`
   font-size: 0.8em;
+  line-height: 1;
   letter-spacing: 0.04em;
   color: #9fb3d1;
 `;
