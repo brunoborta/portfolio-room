@@ -21,33 +21,53 @@ My portfolio, and the room you are standing in.
 
 It is a 3D model of my actual room. The camera takes you through it in four chapters, and the computer on the desk runs BortaOS 3.11: the system you are using right now.
 
-Why: a portfolio you explore instead of scroll. Every object is there for a reason, and some of them hide easter eggs. Can you find them all?
+Why: a portfolio you explore. Every object is there for a reason, and some of them hide easter eggs. Can you find them all?
 
 Things to try:
 - turn the lights off
 - open everything
 - come back in December`;
 
-const BORTA_NFO = `borta.eu - system information
+// The window fits about 46 characters a line: the bars are 44.
+const BORTA_NFO = `============================================
+  borta.eu - system information
+============================================
 
-STACK
+--[ STACK ]---------------------------------
 - React 19, React Three Fiber 9, drei, three.js
 - zustand, styled-components, GSAP, wavesurfer.js, EmailJS
 - Vite, Vitest, ESLint
 - Blender, for the model and the light
-- GitHub Actions, GitHub Pages, Cloudflare
+- GitHub Actions & Pages, Cloudflare
 
-ARCHITECTURE
+--[ ARCHITECTURE ]--------------------------
+- Everything runs in the browser. No server, no database, no accounts: the site is a folder of static files on GitHub Pages, behind Cloudflare. Nothing to keep alive, nothing to scale, and it costs nothing to run. The only thing that leaves the page is the contact form, sent through EmailJS.
 - One WebGL canvas holds the room. A camera rig flies between views, one per chapter.
 - BortaOS is plain React, drawn onto the monitor and onto the phone, with a store of its own: windows, files, the trash.
-- The light is baked, not computed. Scripts drive Blender to bake day, night and Christmas lightmaps into WebP images, and the browser only paints them on. The date picks the season.
-- The easter eggs listen to the other stores and keep the visitor's progress in the browser.
+- The state lives in small zustand stores, one per concern: the camera, BortaOS, the intro, the easter eggs. No feature knows about the eggs: a watcher listens to the other stores and decides what counts as found, so a new egg never touches the code it hides in.
+- Your progress stays with you. The eggs you found and your answers are saved in localStorage, through zustand's persist: no login, nothing sent anywhere. What you do in BortaOS is for the visit only: a reload brings the system back as it was.
+- The light is baked, not computed. I bake from Blender the day, night and Christmas lightmaps into WebP images, and the browser only paints them on. The date picks the season.
 
-TECHNICAL CHALLENGES
-- Real light on a phone: baked lightmaps instead of real-time shadows, two times of day and two seasons over the same UVs.
-- A computer inside the scene: HTML laid over the canvas, following the camera, and never hidden behind the room.
-- One site for mouse and touch: the layout follows the pointer, not the screen size.
-- Clean geometry for the bake: the build fixes overlapping faces before every bake.`;
+--[ LOADING ]-------------------------------
+- The room opens as soon as its code, models and light are in. Everything else waits.
+- Only the current season is downloaded: at Christmas the aquarium and the normal lightmaps are never fetched, and the rest of the year the tree isn't.
+- The materials are unlit: the GPU paints the baked light, it doesn't compute any.
+- The song waits for the room, then streams in the background. Its waveform is worked out ahead of time, so it plays before it has fully arrived. It is mono at 48 kbps. The fact that the recording is old also helps: it has almost no treble to store.
+- Every picture and video is cut to the size it is seen at: the monitor's video is 640 px wide, the gramophone's picture 400 px.
+
+--[ TECHNICAL CHALLENGES ]------------------
+- Real light on a phone. A dozen real-time lights with shadows would melt a phone, so the light is baked: Blender's Cycles path-traces the room once and stores only the light, no color, in a second UV map, one texture per model. Day and night share those UVs, and a custom shader crossfades between them, which is why the lights fade instead of snapping. An 8-bit texture clips the lamps' hotspots, so the bake halves the light and the shader doubles it back. The colors live in code, so repainting a wall needs no rebake. Christmas is a second set over the same UVs, and each set is less than 1 MB.
+- Everything the bake can't see. Baked light is frozen in place, so anything that moves can't use it: the clock's hands (they follow your own time) and the gramophone's crank get flat colors, dimmed by the same night value as the rest of the room. The Christmas bulbs twinkle out of step with each other: each bulb's phase hides in its vertex color, and the shader pulses only their glow, never the baked light. Before I baked everything, I had live lights. The website was cool with it, but not that beautiful: the GPU recalculate the light every frame. To make a 60fps, the light try to approximate using shadow maps, which cause the shadow to be a bit sawed. Baking, the gpu doesn't need to do anything in runtime, so the calculation is not approximated, and the shadows are more beautiful. The shadow doesn't change when I spin the chair or the gramophone's crank, but it's the price... 
+- A computer inside the scene. BortaOS is real DOM, not a texture: it is laid onto the monitor's quad with a CSS 3D transform that follows the camera, and that breaks everything a browser assumes. The pointer arrives in screen pixels and has to be divided by the monitor's on-screen scale before any drag makes sense. Focusing a text field made the browser scroll its hidden containers to "show" it, throwing the whole screen off the monitor, so they are pinned back on every scroll. The screen must take your clicks without stealing the room's, and the keyboard can't reach it until you sit down at it. This was quite tricky to make, but the result is good.
+- An operating system from scratch, and it isn't a canvas. BortaOS is plain HTML rendered by React: a 1024 x 496 px desktop laid onto the monitor with a CSS 3D transform (a matrix3d the browser recomputes as the camera moves). Being DOM is the whole point: the text is real text, the editor is a real textarea with your real keyboard, the files are buttons you can tab to, and the Dragoncraft window runs my actual game in an iframe. On a canvas I would have had to write all of that by hand.
+  - The system is data. The files are a static tree: an id, a type, the app that opens it, its children. Everything you change lives in one zustand store, as layers over that tree: where each file was moved, where each icon sits, what is in the trash, what you rewrote, whether hidden files show. The tree itself never changes, so a reload is a clean reinstall.
+  - The window manager is that store too. A window is { x, y, w, h, z }: focus is the highest z, a new window opens 24 px below and right of the last one and is clamped inside the screen, and a file that is already open comes to the front instead of opening twice. Each file names its app (text, folder, image, spreadsheet, snake, game, error) and a single component picks it.
+  - Drag and drop is written from scratch on pointer events. A 3 px threshold tells a drag from a click, and the click that ends a drag is swallowed. What you drop on is found with elementFromPoint and the nearest [data-drop]: a folder takes the file, the trash deletes it, the desktop places it. Iframes would swallow the pointer mid-drag, so they stop listening while you drag. On a phone, holding a finger opens the right-click menu, since iOS has no contextmenu event for it.
+  - The icons are 16 x 16 pixel art, drawn as SVG rects with crisp edges, so they stay sharp at any scale, even in perspective.
+  - The same store runs on the phone, where the topmost window is the app on screen and Back closes it. One system, two shells.
+- One site for mouse and touch. Instead of going for media queries everywhere, the site asks what you point with. With a mouse you get a custom cursor and the monitor. With a finger the monitor is too small, so chapter 3 is the phone on the desk: its home screen is drawn at the size of your real screen, then projected every frame onto the 3D phone's four corners with a matrix3d (drei's own 3D mode misplaces it in iOS Safari). When you tap it, the app opens exactly where its icons were. Why? Well, why not?
+- A camera that frames, not just flies. Only the room's view is placed by hand. Every other view is worked out from the scene itself: the screen's plane and corners say where to stand so it fills your window, at any aspect ratio. Every move starts from wherever the camera is, so changing your mind mid-flight never jumps.
+- Blender, from zero. The whole modeling in Blender was a new thing to me, and a bake is merciless with geometry: every model needs a second UV map with no overlaps, and two faces in the same place bake black (the curtain rod did). So the bake scene is built by a script (baking by hand means re-unwrapping, re-placing the lamps and re-exporting every model each time, a pain in the a**): now I can import the models, fix them, add the lamps, the sconce and the tree, bake, and write the models back, checking that every node name still matches the React components that draw them. Yay!`;
 
 const PROJECTS = [
   {
