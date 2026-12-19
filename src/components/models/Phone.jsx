@@ -45,11 +45,6 @@ export function Phone(props) {
   // When on, the screen is BortaOS's background, unlit: the camera flies
   // into it until it fills the view, and the apps open over the same color.
   const isLight = useTheme((s) => s.isLight);
-  // The home screen shows only where the phone is looked at: drei draws it
-  // over the canvas, so elsewhere it would float over what stands in front.
-  const atPhone = useCameraView(
-    (s) => s.view === "phone" || s.view === "phoneOs"
-  );
   const glow = (isLight ? lightTheme : darkTheme).colors.screen;
 
   const tap = (event) => {
@@ -97,7 +92,11 @@ export function Phone(props) {
       >
         {touch && <meshBasicMaterial color={glow} toneMapped={false} />}
       </mesh>
-      {touch && atPhone && <HomeScreen />}
+      {/* Always on, so the phone never goes blank. drei draws it over the
+          canvas, which is safe while nothing stands between the camera and
+          the phone in any view or flight (the microphone was taken out of
+          the way for this). */}
+      {touch && <HomeScreen />}
     </group>
   );
 }
