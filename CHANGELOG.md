@@ -3,6 +3,16 @@
 All notable changes to this project are written here. Versions follow
 [Semantic Versioning](https://semver.org).
 
+## [1.4.0] - 2026-12-19
+
+### Added
+- A hidden movies folder in BortaOS's Photos: ten movie riddles, a
+  spreadsheet to name them, and two new achievements.
+- The hidden poem has its real text, and lives in Documents.
+
+### Changed
+- The snake moves a little faster.
+
 ## [1.3.0] - 2026-12-19
 
 ### Added
