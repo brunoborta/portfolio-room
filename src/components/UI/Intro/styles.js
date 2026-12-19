@@ -5,6 +5,12 @@ import styled from "styled-components";
 export const Container = styled.div`
   --intro-blur: 14px;
   --intro-wash: 45%;
+  /* The name's place and sizes, which the welcome also needs to stay below
+     it: the sizes follow the width, so on a short, wide screen 36dvh is not
+     clear of the name. */
+  --name-top: 18dvh;
+  --lead-size: clamp(1.25rem, 2.5vw, 2.25rem);
+  --name-size: clamp(3.5rem, 9vw, 8rem);
 
   position: absolute;
   top: 0;
@@ -35,10 +41,10 @@ const Line = styled.p`
 `;
 
 export const Name = styled(Line).attrs({ as: "h1" })`
-  top: 18dvh;
+  top: var(--name-top);
   right: 4rem;
   margin-left: 2rem;
-  font-size: clamp(3.5rem, 9vw, 8rem);
+  font-size: var(--name-size);
   text-align: right;
 
   /* On a phone the name shrinks to stay on one line. */
@@ -54,12 +60,15 @@ export const Name = styled(Line).attrs({ as: "h1" })`
 export const Lead = styled.span`
   display: block;
   margin-bottom: 0.5rem;
-  font-size: clamp(1.25rem, 2.5vw, 2.25rem);
+  font-size: var(--lead-size);
   font-weight: 500;
 `;
 
 export const Welcome = styled(Line).attrs({ as: "div" })`
-  top: 36dvh;
+  top: max(
+    36dvh,
+    calc(var(--name-top) + var(--lead-size) + 0.5rem + var(--name-size) + 2rem)
+  );
   left: 4rem;
   margin-right: 2rem;
 
