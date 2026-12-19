@@ -216,6 +216,56 @@ describe("Desktop: folders take files", () => {
   });
 });
 
+describe("Desktop: where a dragged file would land", () => {
+  const icon = (name) =>
+    screen.getByRole("button", { name: new RegExp(`^${name}`) });
+  const lit = (element) => element.dataset.dropHere === "true";
+  const dragTodoOver = (element) => {
+    document.elementFromPoint = () => element;
+    fireEvent.pointerDown(icon("todo.txt"), {
+      clientX: 0,
+      clientY: 0,
+      button: 0,
+    });
+    fireEvent.pointerMove(window, { clientX: 400, clientY: 200 });
+  };
+  afterEach(() => fireEvent.pointerUp(window, { clientX: 0, clientY: 0 }));
+
+  it("lights the folder under the pointer, as a selection", () => {
+    render(<Desktop />);
+    dragTodoOver(icon("Projects"));
+    expect(lit(icon("Projects"))).toBe(true);
+    expect(lit(icon("Documents"))).toBe(false);
+  });
+
+  it("lights the trash", () => {
+    render(<Desktop />);
+    dragTodoOver(icon("Trash"));
+    expect(lit(icon("Trash"))).toBe(true);
+  });
+
+  it("lights an open folder's window", async () => {
+    render(<Desktop />);
+    act(() => useOsStore.getState().open("documents"));
+    const documents = await screen.findByRole("dialog", { name: "Documents" });
+    dragTodoOver(documents);
+    expect(lit(documents)).toBe(true);
+  });
+
+  it("lights nothing that wouldn't take it", () => {
+    render(<Desktop />);
+    dragTodoOver(icon("about-me.txt"));
+    expect(document.querySelector("[data-drop-here=true]")).toBeNull();
+  });
+
+  it("goes out when the file is dropped", () => {
+    render(<Desktop />);
+    dragTodoOver(icon("Documents"));
+    fireEvent.pointerUp(window, { clientX: 400, clientY: 200 });
+    expect(document.querySelector("[data-drop-here=true]")).toBeNull();
+  });
+});
+
 describe("Desktop: hidden files", () => {
   const photosMenu = () => {
     fireEvent.contextMenu(screen.getByRole("button", { name: /^Photos$/ }));
@@ -235,6 +285,76 @@ describe("Desktop: hidden files", () => {
     expect(screen.getByRole("button", { name: /enigma/ })).toBeTruthy();
 
     expect(photosMenu().getAttribute("aria-checked")).toBe("true");
+  });
+
+  // The open folder's empty space: its list of files.
+  const inside = () => screen.getByRole("list");
+
+  it("offers them on a right click inside an open folder", async () => {
+    render(<Desktop />);
+    act(() => useOsStore.getState().open("documents"));
+    await screen.findByRole("button", { name: /passwords\.txt/ });
+    expect(screen.queryByRole("button", { name: /poem\.txt/ })).toBeNull();
+
+    fireEvent.contextMenu(inside());
+    expect(screen.queryByRole("menuitem")).toBeNull();
+    fireEvent.click(
+      screen.getByRole("menuitemcheckbox", { name: "Show hidden files" })
+    );
+    expect(screen.getByRole("button", { name: /poem\.txt/ })).toBeTruthy();
+  });
+
+  it("keeps a file's own menu for a right click on the file", async () => {
+    render(<Desktop />);
+    act(() => useOsStore.getState().open("documents"));
+    fireEvent.contextMenu(
+      await screen.findByRole("button", { name: /passwords\.txt/ })
+    );
+    expect(screen.getByRole("menuitem", { name: "Delete" })).toBeTruthy();
+  });
+
+  it("offers nothing inside the trash", () => {
+    render(<Desktop />);
+    act(() => useOsStore.getState().open("trash"));
+    fireEvent.contextMenu(inside());
+    expect(screen.queryByRole("menu")).toBeNull();
+  });
+
+  it("offers nothing on the empty desktop", () => {
+    const { container } = render(<Desktop />);
+    fireEvent.contextMenu(container.firstChild);
+    expect(screen.queryByRole("menu")).toBeNull();
+  });
+
+  describe("on a touch screen", () => {
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => vi.useRealTimers());
+    const hold = (element) => {
+      fireEvent.pointerDown(element, {
+        pointerType: "touch",
+        button: 0,
+        clientX: 100,
+        clientY: 100,
+      });
+      act(() => vi.advanceTimersByTime(600));
+    };
+
+    it("offers them to a finger held inside an open folder", () => {
+      render(<Desktop />);
+      act(() => useOsStore.getState().open("documents"));
+      hold(inside());
+      expect(
+        screen.getByRole("menuitemcheckbox", { name: "Show hidden files" })
+      ).toBeTruthy();
+      expect(screen.queryByRole("menuitem")).toBeNull();
+    });
+
+    it("still gives a held file its own menu", () => {
+      render(<Desktop />);
+      act(() => useOsStore.getState().open("documents"));
+      hold(screen.getByRole("button", { name: /passwords\.txt/ }));
+      expect(screen.getByRole("menuitem", { name: "Delete" })).toBeTruthy();
+    });
   });
 
   it("offers the checkbox on folders only", () => {

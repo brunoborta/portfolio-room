@@ -42,7 +42,8 @@ const Check = styled.span`
 
 // The right-click menu of a file: open it, and move it to the trash or, from
 // the trash, put it back. Nothing is deleted from the trash. A folder's menu
-// also turns hidden files on and off, everywhere.
+// also turns hidden files on and off, everywhere; in a folder's empty space
+// that is all it offers.
 // `bounds`: the screen it is kept on, the monitor's desktop or the phone's.
 const ContextMenu = ({ bounds = DESKTOP }) => {
   const menu = useOsStore((s) => s.menu);
@@ -55,12 +56,15 @@ const ContextMenu = ({ bounds = DESKTOP }) => {
   const setShowHidden = useOsStore((s) => s.setShowHidden);
   if (!menu) return null;
 
-  const { entryId } = menu;
-  const items = [{ label: "Open", run: () => open(entryId) }];
-  if (trashed.includes(entryId)) {
-    items.push({ label: "Restore", run: () => restore(entryId) });
-  } else if (entryId !== "trash") {
-    items.push({ label: "Delete", run: () => trash(entryId) });
+  const { entryId, inside } = menu;
+  const items = [];
+  if (!inside) {
+    items.push({ label: "Open", run: () => open(entryId) });
+    if (trashed.includes(entryId)) {
+      items.push({ label: "Restore", run: () => restore(entryId) });
+    } else if (entryId !== "trash") {
+      items.push({ label: "Delete", run: () => trash(entryId) });
+    }
   }
   if (entries[entryId]?.type === "folder" && entryId !== "trash") {
     items.push({

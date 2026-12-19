@@ -50,11 +50,22 @@ const secrets = [
   },
 ];
 
-// A phone game: a phone-shaped window as tall as the desktop.
+// A phone game: a phone-shaped window as tall as the desktop. It opens in
+// the gap between contact-me.exe and the icons on the right (an icon is 160
+// px wide), which keeps the bottom-left corner clear for the achievements
+// counter.
 const DRAGONCRAFT_SIZE = phoneWindow(DESKTOP.height).size;
+const GAP = { left: center.x + 80, right: DESKTOP.width - 88 - 80 };
+const DRAGONCRAFT_WINDOW = {
+  size: DRAGONCRAFT_SIZE,
+  at: {
+    x: Math.round(GAP.left + (GAP.right - GAP.left - DRAGONCRAFT_SIZE.w) / 2),
+    y: 0,
+  },
+};
 
 // Each project's folder and files, in the Projects folder.
-const projects = projectFiles(DRAGONCRAFT_SIZE);
+const projects = projectFiles(DRAGONCRAFT_WINDOW);
 
 const ABOUT_ME = `Welcome to my digital lair!
 
@@ -154,7 +165,7 @@ const documents = [
     icon: "text",
     type: "txt",
     app: "text",
-    content: "Nice try. :)",
+    content: "Not today, Satan :)",
     size: { w: 360, h: 220 },
   },
   {
@@ -247,7 +258,7 @@ export const entries = {
     type: "app",
     app: "dragoncraft",
     desktop: { x: DESKTOP.width - 88, y: 156 },
-    size: DRAGONCRAFT_SIZE,
+    ...DRAGONCRAFT_WINDOW,
   },
   projects: {
     id: "projects",

@@ -98,7 +98,7 @@ const link = (id, name, url) => ({
 });
 
 // A project's files, its folder first, each with a stable id.
-function filesOf(project, exeSize) {
+function filesOf(project, exeWindow) {
   const { id } = project;
   const shots = (project.screenshots ?? []).map((file, i) => ({
     id: `${id}-shot-${i + 1}`,
@@ -113,7 +113,8 @@ function filesOf(project, exeSize) {
     project.exe && {
       id: `${id}-exe`,
       type: "app",
-      size: exeSize,
+      // An exe with a size of its own (borta.exe's error) has its own window.
+      ...(project.exe.size ? {} : exeWindow),
       ...project.exe,
     },
     project.readme && {
@@ -159,10 +160,11 @@ function filesOf(project, exeSize) {
 }
 
 // Every project's folder and files: `folders` go in the Projects folder,
-// `files` hold both and what is inside them. `exeSize` is the window an
-// .exe opens in, as the desktop's own copy of it does.
-export function projectFiles(exeSize) {
-  const files = PROJECTS.flatMap((project) => filesOf(project, exeSize));
+// `files` hold both and what is inside them. `exeWindow` is the window an
+// .exe opens in, its size and where (`at`), as the desktop's own copy of it
+// does.
+export function projectFiles(exeWindow) {
+  const files = PROJECTS.flatMap((project) => filesOf(project, exeWindow));
   const folders = PROJECTS.map((p) => p.id);
   return { folders, files };
 }

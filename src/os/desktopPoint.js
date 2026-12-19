@@ -15,7 +15,7 @@ const HOLD_SLOP = 10;
 // On a touch screen, holding a finger on a file opens its menu, as a right
 // click does with a mouse. The tap that ends the hold is swallowed, so the
 // file isn't selected or opened too. (iOS has no contextmenu event for it.)
-function holdForMenu(event, open) {
+export function holdForMenu(event, open) {
   if (event.pointerType !== "touch") return;
   const start = { x: event.clientX, y: event.clientY };
   const at = desktopPoint(event);

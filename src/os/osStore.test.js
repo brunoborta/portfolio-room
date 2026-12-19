@@ -204,6 +204,14 @@ describe("useOsStore", () => {
     expect(b.y - a.y).toBe(24);
   });
 
+  // Away from the bottom-left corner, where the achievements counter peeks.
+  it("opens the first window in the middle of the desktop", () => {
+    state().open("todo");
+    const [win] = state().windows;
+    expect(win.x).toBe(Math.round((DESKTOP.width - win.w) / 2));
+    expect(win.y).toBe(Math.round((DESKTOP.height - win.h) / 2));
+  });
+
   it("opens a window that fits the desktop", () => {
     for (const id of desktopIds) state().open(id);
     for (const win of state().windows) {
@@ -214,9 +222,69 @@ describe("useOsStore", () => {
     }
   });
 
+  // An icon is 160 px wide: 80 on each side of its center.
+  it.each(["dragoncraft", "project-1-exe"])(
+    "opens %s between contact-me.exe and the icons on the right",
+    (id) => {
+      state().open("todo");
+      state().open(id);
+      const win = state().windows.at(-1);
+      expect(win.x).toBeGreaterThanOrEqual(
+        entries["contact-me"].desktop.x + 80
+      );
+      expect(win.x + win.w).toBeLessThanOrEqual(
+        entries.dragoncraft.desktop.x - 80
+      );
+      expect(win.y).toBe(0);
+      expect(win.h).toBe(DESKTOP.height);
+    }
+  );
+
+  it("still cascades borta.exe's error", () => {
+    state().open("todo");
+    state().open("project-4-exe");
+    const [a, b] = state().windows;
+    expect(b.x - a.x).toBe(24);
+  });
+
   it("selects an entry", () => {
     state().select("photos");
     expect(state().selectedId).toBe("photos");
+  });
+});
+
+describe("accepts: what a dragged file can be dropped on", () => {
+  const accepts = (id, target) => state().accepts(id, target);
+
+  it("takes it into a folder or the trash", () => {
+    expect(accepts("todo", "folder:projects")).toBe(true);
+    expect(accepts("todo", "trash")).toBe(true);
+  });
+
+  it("not into the folder it is already in", () => {
+    expect(accepts("passwords", "folder:documents")).toBe(false);
+  });
+
+  it("never puts a folder in itself, nor in what it holds", () => {
+    expect(accepts("projects", "folder:projects")).toBe(false);
+    expect(accepts("projects", "folder:project-1")).toBe(false);
+  });
+
+  it("keeps the trash out of folders, and the trash out of the trash", () => {
+    expect(accepts("trash", "folder:projects")).toBe(false);
+    expect(accepts("trash", "trash")).toBe(false);
+  });
+
+  it("not what is already in the trash, but its old folder takes it back", () => {
+    state().trash("passwords");
+    expect(accepts("passwords", "trash")).toBe(false);
+    expect(accepts("passwords", "folder:documents")).toBe(true);
+  });
+
+  it("nothing else: the desktop, other windows, or nowhere", () => {
+    expect(accepts("todo", "desktop")).toBe(false);
+    expect(accepts("todo", "window")).toBe(false);
+    expect(accepts("todo", null)).toBe(false);
   });
 });
 

@@ -1,9 +1,11 @@
 import { useRef } from "react";
 import styled from "styled-components";
+import Achievement from "../eggs/Achievement";
+import EggCounter from "../eggs/EggCounter";
 import AppView from "./apps/AppView";
 import ContextMenu from "./ContextMenu";
 import { deletable } from "./desktopPoint";
-import { draggable, dropTargetOf } from "./drag";
+import { draggable, dropTargetOf, isDropOver } from "./drag";
 import { DESKTOP, entries } from "./fileSystem";
 import Icon from "./Icon";
 import { useOsStore, visibleEntries } from "./osStore";
@@ -125,12 +127,14 @@ const Desktop = () => {
 
       {visibleEntries(childrenOf("desktop"), showHidden).map((entry) => {
         const at = positionOf(entry.id);
+        const dropHere = isDropOver(dragging, dropTargetOf(entry));
         return (
           <IconButton
             key={entry.id}
             type="button"
             data-drop={dropTargetOf(entry)}
-            $selected={selectedId === entry.id}
+            data-drop-here={dropHere || undefined}
+            $selected={selectedId === entry.id || dropHere}
             $lifted={dragging?.entryId === entry.id}
             style={{ left: at.x, top: at.y }}
             onClick={(event) => {
@@ -167,6 +171,8 @@ const Desktop = () => {
       })}
 
       <ContextMenu />
+      <EggCounter place="monitor" />
+      <Achievement place="monitor" />
 
       {dragging && (
         <Ghost style={{ left: dragging.x, top: dragging.y }}>

@@ -1,6 +1,6 @@
 import styled from "styled-components";
-import { deletable } from "../desktopPoint";
-import { draggable, dropTargetOf } from "../drag";
+import { deletable, desktopPoint, holdForMenu } from "../desktopPoint";
+import { draggable, dropTargetOf, isDropOver } from "../drag";
 import { entries } from "../fileSystem";
 import Icon from "../Icon";
 import PhonePhoto from "../PhonePhoto";
@@ -73,35 +73,56 @@ const Folder = ({ entry }) => {
     ? trashed.map((id) => entries[id])
     : visibleEntries(childrenOf(entry.id), showHidden);
 
+  // A right click, or a held finger, in the folder's empty space offers to
+  // show hidden files. Not in the trash, and a file keeps its own menu.
+  const menuInside = isTrash
+    ? {}
+    : {
+        onContextMenu: (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          const { x, y } = desktopPoint(event);
+          openMenu(entry.id, x, y, true);
+        },
+        onPointerDown: (event) => {
+          if (event.target.closest("button")) return;
+          holdForMenu(event, ({ x, y }) => openMenu(entry.id, x, y, true));
+        },
+      };
+
   return (
-    <Well>
+    <Well {...menuInside}>
       <Grid>
         {children.length === 0 && <Empty>This folder is empty.</Empty>}
-        {children.map((child) => (
-          <li key={child.id}>
-            <Thumb
-              type="button"
-              $selected={selectedId === child.id}
-              $lifted={dragging?.entryId === child.id}
-              $hidden={child.hidden}
-              data-drop={dropTargetOf(child)}
-              onClick={() =>
-                selectedId === child.id ? open(child.id) : select(child.id)
-              }
-              onDoubleClick={() => open(child.id)}
-              onKeyDown={(event) => event.key === "Enter" && open(child.id)}
-              {...deletable(child.id, { trash, openMenu })}
-              {...draggable(child.id)}
-            >
-              {child.src ? (
-                <PhonePhoto src={child.src} alt="" fit="cover" />
-              ) : (
-                <Icon kind={child.icon} />
-              )}
-              <span>{child.name}</span>
-            </Thumb>
-          </li>
-        ))}
+        {children.map((child) => {
+          const dropHere = isDropOver(dragging, dropTargetOf(child));
+          return (
+            <li key={child.id}>
+              <Thumb
+                type="button"
+                data-drop-here={dropHere || undefined}
+                $selected={selectedId === child.id || dropHere}
+                $lifted={dragging?.entryId === child.id}
+                $hidden={child.hidden}
+                data-drop={dropTargetOf(child)}
+                onClick={() =>
+                  selectedId === child.id ? open(child.id) : select(child.id)
+                }
+                onDoubleClick={() => open(child.id)}
+                onKeyDown={(event) => event.key === "Enter" && open(child.id)}
+                {...deletable(child.id, { trash, openMenu })}
+                {...draggable(child.id)}
+              >
+                {child.src ? (
+                  <PhonePhoto src={child.src} alt="" fit="cover" />
+                ) : (
+                  <Icon kind={child.icon} />
+                )}
+                <span>{child.name}</span>
+              </Thumb>
+            </li>
+          );
+        })}
       </Grid>
     </Well>
   );

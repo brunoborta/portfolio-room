@@ -1,5 +1,5 @@
 import styled from "styled-components";
-import { startDrag } from "./drag";
+import { isDropOver, startDrag } from "./drag";
 import { entries } from "./fileSystem";
 import { useOsStore } from "./osStore";
 import { palette, pixelFont, raised } from "./retro";
@@ -13,6 +13,12 @@ const Frame = styled.section`
   padding: 7px;
   font-family: ${pixelFont};
   color: ${palette.ink};
+
+  /* A folder's window a dragged file would land in, lit as a selection. */
+  &[data-drop-here] {
+    outline: 3px solid ${palette.select};
+    outline-offset: -3px;
+  }
 `;
 
 const TitleBar = styled.header`
@@ -69,6 +75,8 @@ const Window = ({ win, title, focused, desktopRef, children }) => {
   const focus = useOsStore((s) => s.focus);
   const close = useOsStore((s) => s.close);
   const moveWindow = useOsStore((s) => s.moveWindow);
+  const dropTarget = windowDropTarget(win.entryId);
+  const dropHere = useOsStore((s) => isDropOver(s.dragging, dropTarget));
 
   const onTitlePointerDown = (event) => {
     if (event.button !== 0 || event.target.closest("button")) return;
@@ -82,7 +90,8 @@ const Window = ({ win, title, focused, desktopRef, children }) => {
     <Frame
       role="dialog"
       aria-label={title}
-      data-drop={windowDropTarget(win.entryId)}
+      data-drop={dropTarget}
+      data-drop-here={dropHere || undefined}
       style={{
         left: win.x,
         top: win.y,

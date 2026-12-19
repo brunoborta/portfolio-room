@@ -22,6 +22,11 @@ export const dropTargetOf = (entry) => {
   return undefined;
 };
 
+// Whether a dragged file is over `target` and it would take the file: it is
+// lit then, as a selection.
+export const isDropOver = (dragging, target) =>
+  target !== undefined && dragging?.over === target;
+
 // What is under the pointer to drop on: the nearest [data-drop] around the
 // topmost element there ("desktop", "trash" or "window"), or null outside
 // the monitor.
@@ -90,11 +95,15 @@ export const draggable = (entryId) => ({
     const { setDragging, dropOn } = useOsStore.getState();
     startDrag(event, {
       desktop,
-      onMove: (dx, dy, pointer) =>
+      onMove: (dx, dy, pointer) => {
+        // What it would land on, if that would take it: lit as a selection.
+        const target = dropTargetAt(pointer.clientX, pointer.clientY);
         setDragging({
           entryId,
           ...toDesktop(desktop, pointer.clientX, pointer.clientY),
-        }),
+          over: useOsStore.getState().accepts(entryId, target) ? target : null,
+        });
+      },
       onEnd: (release) => {
         setDragging(null);
         const target = dropTargetAt(release.clientX, release.clientY);

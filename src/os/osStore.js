@@ -2,7 +2,6 @@ import { create } from "zustand";
 import { DESKTOP, desktopIds, entries } from "./fileSystem";
 
 const CASCADE = 24;
-const FIRST = { x: 120, y: 40 };
 const DEFAULT_SIZE = { w: 420, h: 300 };
 
 const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
@@ -25,6 +24,7 @@ const initialState = {
   // Text files as the visitor rewrote them, by id.
   texts: {},
   // The right-click menu: the entry it is for and where, in desktop pixels.
+  // `inside`: opened in a folder's empty space, not on the folder's icon.
   menu: null,
   // Desktop icons the visitor moved, by id: their centers in desktop pixels.
   positions: {},
@@ -71,7 +71,16 @@ export const useOsStore = create((set, get) => {
       const w = Math.min(size.w, DESKTOP.width);
       const h = Math.min(size.h, DESKTOP.height);
       const last = get().windows.at(-1);
-      const start = last ? { x: last.x + CASCADE, y: last.y + CASCADE } : FIRST;
+      // A file may say where its window opens (`at`); the others cascade
+      // from the middle of the desktop, away from the bottom-left corner
+      // where the achievements counter peeks.
+      const cascade = last
+        ? { x: last.x + CASCADE, y: last.y + CASCADE }
+        : {
+            x: Math.round((DESKTOP.width - w) / 2),
+            y: Math.round((DESKTOP.height - h) / 2),
+          };
+      const start = entry.at ?? cascade;
       const opened = {
         id: `w${nextWindowId++}`,
         entryId,
@@ -164,6 +173,19 @@ export const useOsStore = create((set, get) => {
 
     setDragging: (dragging) => set({ dragging }),
 
+    // Whether dropping a file on `target` would do something: the trash
+    // takes what isn't in it yet, a folder what isn't in it already (and
+    // never itself, nor the trash). The desktop and other windows aren't
+    // drop targets to light up.
+    accepts: (entryId, target) => {
+      const inTrash = get().trashed.includes(entryId);
+      if (target === "trash") return entryId !== "trash" && !inTrash;
+      const folder = target?.split("folder:")[1];
+      if (!folder || entryId === "trash") return false;
+      if (get().contains(entryId, folder)) return false;
+      return inTrash || get().locationOf(entryId) !== folder;
+    },
+
     // Where a dragged file lands: the trash deletes it; the desktop, or a
     // folder ("folder:<id>"), moves it there, bringing it back out of the
     // trash; anything else leaves it where it was. A folder never goes into
@@ -195,7 +217,8 @@ export const useOsStore = create((set, get) => {
     positionOf: (entryId) =>
       get().positions[entryId] ?? entries[entryId]?.desktop ?? DESKTOP_CENTER,
 
-    openMenu: (entryId, x, y) => set({ menu: { entryId, x, y } }),
+    openMenu: (entryId, x, y, inside = false) =>
+      set({ menu: { entryId, x, y, inside } }),
 
     closeMenu: () => set({ menu: null }),
   };
