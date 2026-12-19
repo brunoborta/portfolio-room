@@ -3,6 +3,13 @@
 All notable changes to this project are written here. Versions follow
 [Semantic Versioning](https://semver.org).
 
+## [1.5.1] - 2026-12-19
+
+### Fixed
+- The achievement card fits the song's name on one line, and lines its
+  text up with the picture. On a narrow phone a long name still takes two
+  lines, without touching the line above it.
+
 ## [1.5.0] - 2026-12-19
 
 ### Added
