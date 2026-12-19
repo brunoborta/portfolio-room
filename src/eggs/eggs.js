@@ -27,6 +27,18 @@ export const EGGS = [
   },
   // borta.exe: running BortaOS inside itself.
   { id: "oops", song: "Oops!... I Did It Again", artist: "Britney Spears" },
+  // The Black Knight's picture, in Photos' hidden movies folder.
+  {
+    id: "scratch",
+    song: "Always Look on the Bright Side of Life",
+    artist: "Monty Python",
+  },
+  // Every clue in movies.xls matched to its movie.
+  {
+    id: "movies",
+    song: "(I've Had) The Time of My Life",
+    artist: "Bill Medley & Jennifer Warnes",
+  },
   // The last one: every song in playlist.xls matched to its artist.
   { id: "playlist", song: "The Final Countdown", artist: "Europe" },
 ];

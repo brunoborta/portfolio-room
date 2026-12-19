@@ -15,7 +15,7 @@ describe("EggCounter", () => {
 
   it("counts the eggs found, in the room", () => {
     render(<EggCounter />);
-    expect(screen.getByText("Achievements: 2/14")).toBeTruthy();
+    expect(screen.getByText("Achievements: 2/16")).toBeTruthy();
   });
 
   it("hides away from the room", () => {

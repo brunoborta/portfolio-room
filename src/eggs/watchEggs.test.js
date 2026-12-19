@@ -48,6 +48,11 @@ describe("watchEggs", () => {
     expect(found()).toEqual(["oops"]);
   });
 
+  it("finds the Monty Python song when the Black Knight's picture opens", () => {
+    useOsStore.getState().open("movie-scratch");
+    expect(found()).toContain("scratch");
+  });
+
   it("finds the trash when something is deleted", () => {
     useOsStore.getState().trash("todo");
     expect(found()).toEqual(["trash"]);

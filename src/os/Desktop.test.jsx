@@ -226,12 +226,12 @@ describe("Desktop: hidden files", () => {
     render(<Desktop />);
     useOsStore.getState().open("photos");
     expect(await screen.findByRole("button", { name: /me\.jpg/ })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: /poem\.txt/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^movies$/ })).toBeNull();
 
     const toggle = photosMenu();
     expect(toggle.getAttribute("aria-checked")).toBe("false");
     fireEvent.click(toggle);
-    expect(screen.getByRole("button", { name: /poem\.txt/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^movies$/ })).toBeTruthy();
     expect(screen.getByRole("button", { name: /enigma/ })).toBeTruthy();
 
     expect(photosMenu().getAttribute("aria-checked")).toBe("true");

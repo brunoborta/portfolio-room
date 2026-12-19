@@ -1,3 +1,4 @@
+import { RIDDLES } from "./movies";
 import { phoneWindow } from "./phone";
 import { projectFiles } from "./projects";
 import { asset } from "../utils/asset";
@@ -24,18 +25,8 @@ const photos = [
 ];
 
 // Hidden in Photos until "Show hidden files" is on: an easter egg.
-// TODO(bruno): the real poem and the enigmatic photo.
+// TODO(bruno): the enigmatic photo.
 const secrets = [
-  {
-    id: "poem",
-    name: "poem.txt",
-    icon: "text",
-    type: "txt",
-    app: "text",
-    hidden: true,
-    content: "A poem goes here.\n\n(Bruno is still writing it.)",
-    size: { w: 400, h: 300 },
-  },
   {
     id: "enigma",
     name: "enigma.svg",
@@ -76,7 +67,53 @@ Pull up a chair (virtually), relax, and take a look around. Spoiler alert:
 this is where I turn tea into code (because for some reason, coffee is not
 my thing).`;
 
-// The Documents folder: a decoy, and the easter eggs' hidden spreadsheet.
+// Photos' hidden movies folder. The visitor who opens it is caught looking
+// for pirated movies, and finds movie stills, each named after a clue to
+// its movie (see movies.js), and movies.xls to name them.
+const movies = [
+  {
+    id: "torrent",
+    name: "torrent.txt",
+    icon: "text",
+    type: "txt",
+    app: "text",
+    content:
+      "Downloading movies? In this house?\n\nI paid for every single one of these. You freak.",
+    size: { w: 400, h: 240 },
+  },
+  {
+    id: "movies-xls",
+    name: "movies.xls",
+    icon: "sheet",
+    type: "sheet",
+    app: "spreadsheet",
+    sheet: "movies",
+    size: { w: 520, h: 420 },
+  },
+  ...RIDDLES.map(({ clue }) => ({
+    id: `movie-${clue}`,
+    name: `${clue}.jpg`,
+    icon: "image",
+    type: "image",
+    app: "image",
+    src: asset(`/media/movies/${clue}.jpg`),
+    size: { w: 420, h: 340 },
+  })),
+];
+
+const moviesFolder = {
+  id: "movies",
+  name: "movies",
+  icon: "folder",
+  type: "folder",
+  app: "folder",
+  hidden: true,
+  children: movies.map((m) => m.id),
+  size: { w: 480, h: 372 },
+};
+
+// The Documents folder: a decoy, the hidden poem, and the easter eggs'
+// hidden spreadsheet.
 const documents = [
   {
     id: "passwords",
@@ -86,6 +123,17 @@ const documents = [
     app: "text",
     content: "Nice try. :)",
     size: { w: 360, h: 220 },
+  },
+  {
+    id: "poem",
+    name: "poem.txt",
+    icon: "text",
+    type: "txt",
+    app: "text",
+    hidden: true,
+    // TODO(bruno): the real poem.
+    content: "A poem goes here.\n\n(Bruno is still writing it.)",
+    size: { w: 400, h: 300 },
   },
   {
     id: "playlist",
@@ -114,7 +162,7 @@ export const entries = {
     icon: "folder",
     type: "folder",
     app: "folder",
-    children: [...photos, ...secrets].map((p) => p.id),
+    children: [...photos, ...secrets, moviesFolder].map((p) => p.id),
     desktop: { x: 88, y: 56 },
     size: { w: 480, h: 372 },
   },
@@ -200,7 +248,9 @@ export const entries = {
     desktop: { x: DESKTOP.width - 88, y: DESKTOP.height - 64 },
     size: { w: 440, h: 320 },
   },
-  ...Object.fromEntries([...photos, ...secrets].map((p) => [p.id, p])),
+  ...Object.fromEntries(
+    [...photos, ...secrets, moviesFolder, ...movies].map((p) => [p.id, p])
+  ),
   ...Object.fromEntries(projects.files.map((p) => [p.id, p])),
   ...Object.fromEntries(documents.map((d) => [d.id, d])),
 };

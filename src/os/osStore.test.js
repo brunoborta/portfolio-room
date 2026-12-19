@@ -95,6 +95,51 @@ describe("file system", () => {
     expect(shown).toHaveLength(1);
   });
 
+  it("keeps the poem, hidden, in Documents", () => {
+    expect(entries.poem.hidden).toBe(true);
+    expect(entries.documents.children).toContain("poem");
+    expect(entries.photos.children).not.toContain("poem");
+  });
+
+  it("hides a movies folder in Photos, with a torrent.txt that is no torrent", () => {
+    const movies = entries.movies;
+    expect(movies).toMatchObject({
+      name: "movies",
+      type: "folder",
+      hidden: true,
+    });
+    expect(entries.photos.children).toContain("movies");
+    const torrent = movies.children
+      .map((id) => entries[id])
+      .find((e) => e.name === "torrent.txt");
+    expect(torrent.content).toMatch(/you freak/i);
+  });
+
+  it("puts each movie clue, and movies.xls, in the movies folder", () => {
+    const names = entries.movies.children.map((id) => entries[id].name);
+    expect(names).toEqual([
+      "torrent.txt",
+      "movies.xls",
+      "scratch.jpg",
+      "oh-hi-mark.jpg",
+      "singing-in-the-rain.jpg",
+      "rosebud.jpg",
+      "28-06-42-12.jpg",
+      "zed-is-dead.jpg",
+      "not-my-tempo.jpg",
+      "life.jpg",
+      "tied-the-room.jpg",
+      "the-list.jpg",
+    ]);
+    expect(entries["movie-scratch"].src).toMatch(
+      /\/media\/movies\/scratch\.jpg$/
+    );
+    expect(entries["movies-xls"]).toMatchObject({
+      app: "spreadsheet",
+      sheet: "movies",
+    });
+  });
+
   it("hides the crowned picture in Photos", () => {
     expect(entries.koenig.hidden).toBe(true);
     expect(state().childrenOf("photos")).toContain("koenig");

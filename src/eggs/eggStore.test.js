@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { EGGS, PLAYLIST } from "./eggs";
+import { RIDDLES } from "../os/movies";
 import { useEggs } from "./eggStore";
 
 const reset = () =>
@@ -9,6 +10,7 @@ const reset = () =>
     chapters: [],
     projects: [],
     answers: {},
+    movieAnswers: {},
   });
 
 describe("easter eggs", () => {
@@ -17,9 +19,9 @@ describe("easter eggs", () => {
     reset();
   });
 
-  it("has fourteen, each named after a song", () => {
-    expect(EGGS).toHaveLength(14);
-    expect(PLAYLIST).toHaveLength(13);
+  it("has sixteen, each named after a song", () => {
+    expect(EGGS).toHaveLength(16);
+    expect(PLAYLIST).toHaveLength(15);
     expect(EGGS.find((e) => e.id === "oops").song).toBe(
       "Oops!... I Did It Again"
     );
@@ -39,6 +41,12 @@ describe("easter eggs", () => {
     expect(songOf("snake")).toBe("Anaconda - Nicki Minaj");
     expect(songOf("email")).toBe(
       "Signed, Sealed, Delivered (I'm Yours) - Stevie Wonder"
+    );
+    expect(songOf("scratch")).toBe(
+      "Always Look on the Bright Side of Life - Monty Python"
+    );
+    expect(songOf("movies")).toBe(
+      "(I've Had) The Time of My Life - Bill Medley & Jennifer Warnes"
     );
     expect(EGGS.at(-1).id).toBe("playlist");
     expect(EGGS.find((e) => e.id === "chapters").song).toBe("Links 2 3 4");
@@ -84,6 +92,23 @@ describe("easter eggs", () => {
     const saved = JSON.parse(localStorage.getItem("borta-easter-eggs"));
     expect(saved.state.found).toEqual(["chair"]);
     expect(saved.state.queue).toBeUndefined();
+  });
+
+  describe("movies.xls", () => {
+    it("finds the movies egg once every clue has its movie", () => {
+      const [first, ...rest] = RIDDLES;
+      useEggs.getState().answerMovie(first.clue, "wrong");
+      rest.forEach((r) => useEggs.getState().answerMovie(r.clue, r.movie));
+      expect(useEggs.getState().found).not.toContain("movies");
+      useEggs.getState().answerMovie(first.clue, first.movie);
+      expect(useEggs.getState().found).toContain("movies");
+    });
+
+    it("keeps each answer, across visits", () => {
+      useEggs.getState().answerMovie("scratch", "The Room");
+      const saved = JSON.parse(localStorage.getItem("borta-easter-eggs"));
+      expect(saved.state.movieAnswers).toEqual({ scratch: "The Room" });
+    });
   });
 
   describe("the playlist", () => {

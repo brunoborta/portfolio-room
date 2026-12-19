@@ -1,64 +1,98 @@
 import styled from "styled-components";
 import { PLAYLIST } from "../../eggs/eggs";
 import { useEggs } from "../../eggs/eggStore";
+import { MOVIES, RIDDLES } from "../movies";
 import { Well, palette, pixelFont } from "../retro";
 
 const ARTISTS = PLAYLIST.map((egg) => egg.artist).sort();
 
+// A two-column quiz: each row's question in A, a dropdown in B. Nothing
+// says whether a pick is right.
+const Quiz = ({ head, rows, options, answers, onAnswer, labelOf }) => (
+  <Well>
+    <Sheet>
+      <table>
+        <thead>
+          <tr>
+            <th aria-hidden="true" />
+            <th>A</th>
+            <th>B</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <Row>1</Row>
+            <Head>{head[0]}</Head>
+            <Head>{head[1]}</Head>
+          </tr>
+          {rows.map(({ id, text }, index) => (
+            <tr key={id}>
+              <Row>{index + 2}</Row>
+              <td>{text}</td>
+              <td>
+                <select
+                  aria-label={labelOf(text)}
+                  value={answers[id] ?? ""}
+                  onChange={(event) => onAnswer(id, event.target.value)}
+                >
+                  <option value="" />
+                  {options.map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
+                </select>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </Sheet>
+  </Well>
+);
+
 // playlist.xls: the song of every easter egg found so far, each with a
-// dropdown of every artist. Nothing says whether a pick is right; matching
-// them all is the last easter egg.
-const Spreadsheet = () => {
+// dropdown of every artist. Matching them all is the last easter egg.
+const Playlist = () => {
   const found = useEggs((s) => s.found);
   const answers = useEggs((s) => s.answers);
   const answer = useEggs((s) => s.answer);
-  const songs = PLAYLIST.filter((egg) => found.includes(egg.id));
-
+  const rows = PLAYLIST.filter((egg) => found.includes(egg.id)).map((egg) => ({
+    id: egg.id,
+    text: egg.song,
+  }));
   return (
-    <Well>
-      <Sheet>
-        <table>
-          <thead>
-            <tr>
-              <th aria-hidden="true" />
-              <th>A</th>
-              <th>B</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <Row>1</Row>
-              <Head>Song</Head>
-              <Head>Artist</Head>
-            </tr>
-            {songs.map((egg, index) => (
-              <tr key={egg.id}>
-                <Row>{index + 2}</Row>
-                <td>{egg.song}</td>
-                <td>
-                  <select
-                    aria-label={`Artist of ${egg.song}`}
-                    value={answers[egg.id] ?? ""}
-                    onChange={(event) => answer(egg.id, event.target.value)}
-                  >
-                    <option value="" />
-                    {ARTISTS.map((artist) => (
-                      <option key={artist} value={artist}>
-                        {artist}
-                      </option>
-                    ))}
-                  </select>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </Sheet>
-    </Well>
+    <Quiz
+      head={["Song", "Artist"]}
+      rows={rows}
+      options={ARTISTS}
+      answers={answers}
+      onAnswer={answer}
+      labelOf={(song) => `Artist of ${song}`}
+    />
   );
 };
 
-export default Spreadsheet;
+// movies.xls: every clue in the movies folder, each with a dropdown of
+// every movie.
+const Movies = () => {
+  const answers = useEggs((s) => s.movieAnswers);
+  const answer = useEggs((s) => s.answerMovie);
+  const rows = RIDDLES.map(({ clue }) => ({ id: clue, text: clue }));
+  return (
+    <Quiz
+      head={["Clue", "Movie"]}
+      rows={rows}
+      options={MOVIES}
+      answers={answers}
+      onAnswer={answer}
+      labelOf={(clue) => `Movie of ${clue}`}
+    />
+  );
+};
+
+const Spreadsheet = ({ entry }) =>
+  entry?.sheet === "movies" ? <Movies /> : <Playlist />;
 
 const Sheet = styled.div`
   box-sizing: border-box;
@@ -113,3 +147,5 @@ const Row = styled.th`
 const Head = styled.td`
   font-weight: 600;
 `;
+
+export default Spreadsheet;

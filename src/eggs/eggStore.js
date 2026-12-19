@@ -1,12 +1,14 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { RIDDLES } from "../os/movies";
 import { CHAPTERS, PLAYLIST, PROJECTS, eggById } from "./eggs";
 
 const addTo = (list, item) => (list.includes(item) ? list : [...list, item]);
 
 // The easter eggs found so far, kept across visits. `queue` holds the
 // achievements still to show, one at a time; `answers` the artist picked
-// for each song in playlist.xls.
+// for each song in playlist.xls, `movieAnswers` the movie picked for each
+// clue in movies.xls.
 export const useEggs = create(
   persist(
     (set, get) => ({
@@ -15,6 +17,7 @@ export const useEggs = create(
       chapters: [],
       projects: [],
       answers: {},
+      movieAnswers: {},
 
       find: (id) => {
         const { found, queue } = get();
@@ -46,14 +49,23 @@ export const useEggs = create(
         );
         if (solved) get().find("playlist");
       },
+
+      answerMovie: (clue, movie) => {
+        const movieAnswers = { ...get().movieAnswers, [clue]: movie };
+        set({ movieAnswers });
+        if (RIDDLES.every((r) => movieAnswers[r.clue] === r.movie)) {
+          get().find("movies");
+        }
+      },
     }),
     {
       name: "borta-easter-eggs",
-      partialize: ({ found, chapters, projects, answers }) => ({
+      partialize: ({ found, chapters, projects, answers, movieAnswers }) => ({
         found,
         chapters,
         projects,
         answers,
+        movieAnswers,
       }),
     }
   )
