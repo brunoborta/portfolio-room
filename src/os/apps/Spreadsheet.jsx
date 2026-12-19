@@ -1,7 +1,7 @@
 import styled from "styled-components";
 import { PLAYLIST } from "../../eggs/eggs";
 import { useEggs } from "../../eggs/eggStore";
-import { palette, pixelFont, sunken } from "../retro";
+import { Well, palette, pixelFont } from "../retro";
 
 const ARTISTS = PLAYLIST.map((egg) => egg.artist).sort();
 
@@ -15,51 +15,52 @@ const Spreadsheet = () => {
   const songs = PLAYLIST.filter((egg) => found.includes(egg.id));
 
   return (
-    <Sheet>
-      <table>
-        <thead>
-          <tr>
-            <th aria-hidden="true" />
-            <th>A</th>
-            <th>B</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <Row>1</Row>
-            <Head>Song</Head>
-            <Head>Artist</Head>
-          </tr>
-          {songs.map((egg, index) => (
-            <tr key={egg.id}>
-              <Row>{index + 2}</Row>
-              <td>{egg.song}</td>
-              <td>
-                <select
-                  aria-label={`Artist of ${egg.song}`}
-                  value={answers[egg.id] ?? ""}
-                  onChange={(event) => answer(egg.id, event.target.value)}
-                >
-                  <option value="" />
-                  {ARTISTS.map((artist) => (
-                    <option key={artist} value={artist}>
-                      {artist}
-                    </option>
-                  ))}
-                </select>
-              </td>
+    <Well>
+      <Sheet>
+        <table>
+          <thead>
+            <tr>
+              <th aria-hidden="true" />
+              <th>A</th>
+              <th>B</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
-    </Sheet>
+          </thead>
+          <tbody>
+            <tr>
+              <Row>1</Row>
+              <Head>Song</Head>
+              <Head>Artist</Head>
+            </tr>
+            {songs.map((egg, index) => (
+              <tr key={egg.id}>
+                <Row>{index + 2}</Row>
+                <td>{egg.song}</td>
+                <td>
+                  <select
+                    aria-label={`Artist of ${egg.song}`}
+                    value={answers[egg.id] ?? ""}
+                    onChange={(event) => answer(egg.id, event.target.value)}
+                  >
+                    <option value="" />
+                    {ARTISTS.map((artist) => (
+                      <option key={artist} value={artist}>
+                        {artist}
+                      </option>
+                    ))}
+                  </select>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Sheet>
+    </Well>
   );
 };
 
 export default Spreadsheet;
 
 const Sheet = styled.div`
-  ${sunken};
   box-sizing: border-box;
   height: 100%;
   overflow: auto;

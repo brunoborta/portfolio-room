@@ -1,16 +1,16 @@
 import styled from "styled-components";
 import { useOsStore } from "../osStore";
-import { palette, sunken } from "../retro";
+import { Well, palette } from "../retro";
 
 const Paper = styled.textarea`
-  ${sunken};
   box-sizing: border-box;
   display: block;
   width: 100%;
   height: 100%;
   margin: 0;
-  padding: 14px 16px;
+  padding: 10px 14px 12px 12px;
   border: none;
+  background: ${palette.paper};
   resize: none;
   overflow: auto;
   font:
@@ -31,12 +31,14 @@ const TextEditor = ({ entry }) => {
   const text = useOsStore((s) => s.texts[entry.id] ?? entry.content ?? "");
   const write = useOsStore((s) => s.write);
   return (
-    <Paper
-      aria-label={entry.name}
-      spellCheck={false}
-      value={text}
-      onChange={(event) => write(entry.id, event.target.value)}
-    />
+    <Well>
+      <Paper
+        aria-label={entry.name}
+        spellCheck={false}
+        value={text}
+        onChange={(event) => write(entry.id, event.target.value)}
+      />
+    </Well>
   );
 };
 

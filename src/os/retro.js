@@ -44,6 +44,17 @@ export const sunken = css`
     inset -2px -2px 0 ${palette.light};
 `;
 
+// A sunken frame around something that scrolls. The edge is an inset
+// shadow, so it is drawn inside the frame: the padding is as wide as that
+// edge (4 px top and left, 2 px bottom and right), and the scrollbar of
+// what is inside stays off it.
+export const Well = styled.div`
+  ${sunken};
+  box-sizing: border-box;
+  height: 100%;
+  padding: 4px 2px 2px 4px;
+`;
+
 export const PushButton = styled.button`
   ${raised};
   border: none;

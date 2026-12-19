@@ -5,10 +5,9 @@ import { entries } from "../fileSystem";
 import Icon from "../Icon";
 import PhonePhoto from "../PhonePhoto";
 import { useOsStore, visibleEntries } from "../osStore";
-import { palette, pixelFont, sunken } from "../retro";
+import { Well, palette, pixelFont } from "../retro";
 
 const Grid = styled.ul`
-  ${sunken};
   background: ${palette.folder};
   box-sizing: border-box;
   display: grid;
@@ -75,34 +74,36 @@ const Folder = ({ entry }) => {
     : visibleEntries(childrenOf(entry.id), showHidden);
 
   return (
-    <Grid>
-      {children.length === 0 && <Empty>This folder is empty.</Empty>}
-      {children.map((child) => (
-        <li key={child.id}>
-          <Thumb
-            type="button"
-            $selected={selectedId === child.id}
-            $lifted={dragging?.entryId === child.id}
-            $hidden={child.hidden}
-            data-drop={dropTargetOf(child)}
-            onClick={() =>
-              selectedId === child.id ? open(child.id) : select(child.id)
-            }
-            onDoubleClick={() => open(child.id)}
-            onKeyDown={(event) => event.key === "Enter" && open(child.id)}
-            {...deletable(child.id, { trash, openMenu })}
-            {...draggable(child.id)}
-          >
-            {child.src ? (
-              <PhonePhoto src={child.src} alt="" fit="cover" />
-            ) : (
-              <Icon kind={child.icon} />
-            )}
-            <span>{child.name}</span>
-          </Thumb>
-        </li>
-      ))}
-    </Grid>
+    <Well>
+      <Grid>
+        {children.length === 0 && <Empty>This folder is empty.</Empty>}
+        {children.map((child) => (
+          <li key={child.id}>
+            <Thumb
+              type="button"
+              $selected={selectedId === child.id}
+              $lifted={dragging?.entryId === child.id}
+              $hidden={child.hidden}
+              data-drop={dropTargetOf(child)}
+              onClick={() =>
+                selectedId === child.id ? open(child.id) : select(child.id)
+              }
+              onDoubleClick={() => open(child.id)}
+              onKeyDown={(event) => event.key === "Enter" && open(child.id)}
+              {...deletable(child.id, { trash, openMenu })}
+              {...draggable(child.id)}
+            >
+              {child.src ? (
+                <PhonePhoto src={child.src} alt="" fit="cover" />
+              ) : (
+                <Icon kind={child.icon} />
+              )}
+              <span>{child.name}</span>
+            </Thumb>
+          </li>
+        ))}
+      </Grid>
+    </Well>
   );
 };
 
