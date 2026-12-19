@@ -3,6 +3,27 @@
 All notable changes to this project are written here. Versions follow
 [Semantic Versioning](https://semver.org).
 
+## [1.3.0] - 2026-12-19
+
+### Added
+- BortaOS's Projects folder holds a folder per project: Dragoncraft,
+  Cursegram, CV Tailor and borta.eu, each with a readme and a system.nfo,
+  and links to the source in a new tab.
+- borta.exe, in the borta.eu folder, and a new achievement for running it.
+
+### Changed
+- The microphone is gone from the desk.
+- The desktop's Dragoncraft is my-fav-game.exe, and five achievements
+  are named after new songs.
+- The snake moves a little slower.
+- The intro's note stays a second after the welcome.
+
+### Fixed
+- The curtain rod no longer has a black band in the middle, and the
+  purifier's top no longer shows grey teeth.
+- The phone's screen no longer goes blank between chapters 2 and 3.
+- BortaOS's scrollbars stay inside their frame.
+
 ## [1.2.0] - 2026-12-19
 
 ### Added
