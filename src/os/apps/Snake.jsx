@@ -9,7 +9,7 @@ import { usesMouse } from "../../utils/pointer";
 const COLS = 20;
 const ROWS = 18;
 const CELL = 16;
-const TICK_MS = 150;
+const TICK_MS = 140;
 // This many points finds the snake easter egg.
 const SNAKE_EGG_SCORE = 15;
 
