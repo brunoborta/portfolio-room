@@ -1,5 +1,6 @@
 import { useState } from "react";
 import styled, { keyframes } from "styled-components";
+import EggCounter from "../eggs/EggCounter";
 import AppView from "./apps/AppView";
 import ContextMenu from "./ContextMenu";
 import { deletable } from "./desktopPoint";
@@ -145,6 +146,7 @@ function Phone({ preview = false }) {
           bounds={{ width: window.innerWidth, height: window.innerHeight }}
         />
       )}
+      {!preview && <EggCounter place="phone" />}
     </Screen>
   );
 }
