@@ -26,7 +26,8 @@ export const WaveSurferProvider = ({ children }) => {
         wavesurferRef.current = WaveSurfer.create({
           container: waveformRef.current,
           //   cursorColor: "#4353ff",
-          height: 60,
+          // The container sets it: smaller on short screens.
+          height: "auto",
           responsive: true,
           barWidth: 3,
           barGap: 2,

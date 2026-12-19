@@ -14,6 +14,7 @@ import {
   Title,
   SongTime,
   Button,
+  Waveform,
 } from "./styles";
 
 const AudioPlayer = () => {
@@ -43,7 +44,7 @@ const AudioPlayer = () => {
             {isPlaying ? <FaPause /> : <FaPlay />}
           </Button>
         </TopWrapper>
-        <div ref={waveformRef} />
+        <Waveform ref={waveformRef} />
       </Content>
     </Container>
   );

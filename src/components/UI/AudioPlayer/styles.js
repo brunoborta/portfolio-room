@@ -1,10 +1,15 @@
 import styled from "styled-components";
 
+// A laptop's short screen: the full-size card would cover a quarter of it.
+const SHORT = "@media (min-width: 769px) and (max-height: 800px)";
+
 export const Container = styled.div`
   display: grid;
   grid-template-columns: 10rem 1fr;
   position: fixed;
-  top: -16dvh;
+  /* Hidden above the screen; useShowBadge slides it to and from here. The
+     card is as tall as its content, so this clears it at any viewport. */
+  top: -15rem;
   left: 50%;
   transform: translateX(-50%);
   background-color: var(--color-card);
@@ -12,7 +17,6 @@ export const Container = styled.div`
   backdrop-filter: blur(16px);
   border: 1px solid var(--color-border);
   color: var(--color-text);
-  max-height: 15dvh;
   width: 40dvw;
   /* Above the exit backdrop (20) and the monitors' screens (30-40). */
   z-index: 50;
@@ -22,21 +26,45 @@ export const Container = styled.div`
 
   // Ensure the image doesn't overflow the container
   overflow: hidden;
+
+  /* 40dvw of a phone is narrower than the picture's 10rem column alone,
+     which pushed the title, button and waveform out of the box. */
+  @media (max-width: 768px) {
+    width: 92dvw;
+    grid-template-columns: 6rem 1fr;
+  }
+
+  ${SHORT} {
+    width: 30dvw;
+    grid-template-columns: 7rem 1fr;
+  }
 `;
 
+// The picture fills its column without setting the card's height.
 export const ImageContainer = styled.div`
+  position: relative;
   width: 100%;
 `;
 
 export const Gramophone = styled.img`
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-  max-width: 100%;
-  max-height: 100%;
 `;
 
 export const Content = styled.div`
   width: 100%;
   padding: 15px;
+
+  @media (max-width: 768px) {
+    padding: 10px;
+  }
+
+  ${SHORT} {
+    padding: 10px;
+  }
 `;
 
 export const TopWrapper = styled.div`
@@ -53,6 +81,14 @@ export const DescriptionWrapper = styled.div`
 export const Title = styled.h3`
   font-size: 1.5rem;
   font-weight: 500;
+
+  @media (max-width: 768px) {
+    font-size: 1.1rem;
+  }
+
+  ${SHORT} {
+    font-size: 1.1rem;
+  }
 `;
 
 export const SongTime = styled.p`
@@ -74,4 +110,23 @@ export const Button = styled.div`
   color: var(--color-text);
   border-radius: 50%;
   cursor: pointer;
+
+  @media (max-width: 768px) {
+    padding: 0.6rem;
+    font-size: 1.1rem;
+  }
+
+  ${SHORT} {
+    padding: 0.6rem;
+    font-size: 1.1rem;
+  }
+`;
+
+// WaveSurfer draws at this box's height ("auto"), so it shrinks with it.
+export const Waveform = styled.div`
+  height: 60px;
+
+  ${SHORT} {
+    height: 40px;
+  }
 `;
