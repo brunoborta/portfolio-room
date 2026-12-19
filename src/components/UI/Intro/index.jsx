@@ -6,7 +6,8 @@ import { Container, Lead, Name, Note, Welcome } from "./styles";
 import { useIntro } from "../../../hooks/useIntro";
 
 // The name rises in, the welcome joins it, and after a hold the three
-// pieces leave one by one, half a second apart.
+// pieces leave one by one: the welcome half a second after the name, and
+// the note, read last, a second after the welcome.
 const IN = { y: 0, opacity: 1, duration: 0.9, ease: "power3.out" };
 const HOLD = 1.2;
 const OUT = { y: -24, opacity: 0, duration: 0.6, ease: "power2.in" };
@@ -33,7 +34,7 @@ const Intro = () => {
         .to(welcomeRef.current, { ...IN, delay: HOLD + 0.2 })
         .to(nameRef.current, { ...OUT, delay: HOLD })
         .to(titleRef.current, OUT, `<${GAP}`)
-        .to(noteRef.current, OUT, `<${GAP}`)
+        .to(noteRef.current, OUT, `<${GAP * 2}`)
         .call(() => setIntroCompleted(true))
         .to(containerRef.current, {
           "--intro-blur": "0px",
