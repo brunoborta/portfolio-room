@@ -3,6 +3,30 @@
 All notable changes to this project are written here. Versions follow
 [Semantic Versioning](https://semver.org).
 
+## [1.5.0] - 2026-12-19
+
+### Added
+- The achievements counter slides in and rolls to the new count when one
+  is found. Inside BortaOS it shows in the system itself, and on the
+  monitor the achievement rises inside the screen.
+- A right click, or a held finger, inside an open folder shows the hidden
+  files option.
+- While a file is dragged, the folder or the trash it would land in
+  lights up.
+- borta.eu's system.nfo tells how the site is built.
+
+### Changed
+- Two Worlds is chapter 2, and the Developer Journey chapter 3.
+- The site is lighter: the song loads after the room and plays while it
+  streams, and the monitor's video and the gramophone are smaller files.
+- Windows open in the middle of the desktop, and Dragoncraft next to
+  contact-me.exe.
+- The achievement card is smaller, and the counter has no background.
+- passwords.txt has a new answer.
+
+### Fixed
+- The Links 2 3 4 achievement can be found on phones.
+
 ## [1.4.0] - 2026-12-19
 
 ### Added
