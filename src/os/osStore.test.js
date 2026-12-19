@@ -31,7 +31,12 @@ describe("file system", () => {
       expect(names).toContain(name);
     }
     const shown = entries.photos.children.filter((id) => !entries[id].hidden);
-    expect(shown).toHaveLength(6);
+    expect(shown).toHaveLength(1);
+  });
+
+  it("hides the crowned picture in Photos", () => {
+    expect(entries.koenig.hidden).toBe(true);
+    expect(state().childrenOf("photos")).toContain("koenig");
   });
 
   it("only references entries that exist", () => {
@@ -152,14 +157,14 @@ describe("the trash", () => {
   });
 
   it("takes a deleted file out of its folder", () => {
-    state().trash("photo-2");
+    state().trash("photo-1");
     const inFolder = visibleEntries(
       entries.photos.children,
       false,
       entries,
       new Set(state().trashed)
     ).map((e) => e.id);
-    expect(inFolder).not.toContain("photo-2");
+    expect(inFolder).not.toContain("photo-1");
   });
 
   it("puts a restored file back where it was", () => {

@@ -9,24 +9,17 @@ export const DESKTOP = { width: 1024, height: 496 };
 
 const center = { x: DESKTOP.width / 2, y: DESKTOP.height / 2 };
 
-const photo = (n) => ({
-  id: `photo-${n}`,
-  name: `photo-${n}.svg`,
-  icon: "image",
-  type: "image",
-  app: "image",
-  src: asset(`/media/photos/placeholder-${n}.svg`),
-  size: { w: 420, h: 340 },
-});
-
-// The first is Bruno; the id stays photo-1, a key the store keeps.
+// Bruno's picture; the id stays photo-1, a key the store keeps.
 const photos = [
   {
-    ...photo(1),
+    id: "photo-1",
     name: "me.jpg",
+    icon: "image",
+    type: "image",
+    app: "image",
     src: asset("/media/photos/me.jpg"),
+    size: { w: 420, h: 340 },
   },
-  ...[2, 3, 4, 5, 6].map(photo),
 ];
 
 // Hidden in Photos until "Show hidden files" is on: an easter egg.
@@ -50,6 +43,17 @@ const secrets = [
     app: "image",
     hidden: true,
     src: asset("/media/photos/enigma-placeholder.svg"),
+    size: { w: 420, h: 340 },
+  },
+  {
+    // "King", in German.
+    id: "koenig",
+    name: "könig.jpg",
+    icon: "image",
+    type: "image",
+    app: "image",
+    hidden: true,
+    src: asset("/media/photos/koenig.jpg"),
     size: { w: 420, h: 340 },
   },
 ];
