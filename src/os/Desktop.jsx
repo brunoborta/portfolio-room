@@ -32,7 +32,7 @@ const IconButton = styled.button`
   padding: 4px;
   border: none;
   background: none;
-  font: 400 16px ${pixelFont};
+  font: 400 18px ${pixelFont};
   color: ${palette.label};
   cursor: pointer;
   touch-action: none;
@@ -77,7 +77,7 @@ const Ghost = styled.div`
   gap: 4px;
   opacity: 0.8;
   pointer-events: none;
-  font: 400 16px ${pixelFont};
+  font: 400 18px ${pixelFont};
   color: ${palette.label};
   text-shadow: 1px 1px 0 ${palette.labelShadow};
   white-space: nowrap;

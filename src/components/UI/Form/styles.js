@@ -15,7 +15,7 @@ const field = css`
   width: 100%;
   border: none;
   padding: 8px 10px;
-  font: 400 18px ${pixelFont};
+  font: 400 20px ${pixelFont};
   color: ${palette.ink};
 
   &::placeholder {
@@ -53,6 +53,6 @@ export const Actions = styled.div`
 export const StatusLine = styled.p`
   flex: 1;
   margin: 0;
-  font-size: 16px;
+  font-size: 18px;
   color: ${({ $error }) => ($error ? "#a01818" : "#1f6b1f")};
 `;

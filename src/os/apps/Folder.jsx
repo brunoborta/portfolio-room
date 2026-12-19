@@ -32,7 +32,7 @@ const Thumb = styled.button`
   border: none;
   background: ${({ $selected }) => ($selected ? palette.select : "none")};
   color: ${({ $selected }) => ($selected ? palette.selectText : palette.ink)};
-  font: 400 15px ${pixelFont};
+  font: 400 17px ${pixelFont};
   cursor: pointer;
   touch-action: none;
   /* Held on a phone it opens its own menu, not the system's. */
@@ -51,7 +51,7 @@ const Thumb = styled.button`
 const Empty = styled.p`
   grid-column: 1 / -1;
   margin: 0;
-  font: 400 16px ${pixelFont};
+  font: 400 18px ${pixelFont};
   color: ${palette.shadow};
 `;
 

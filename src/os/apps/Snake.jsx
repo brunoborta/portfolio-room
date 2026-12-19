@@ -27,7 +27,7 @@ const Layout = styled.div`
   height: 100%;
   background: ${palette.dark};
   color: #7bd36b;
-  font: 400 16px ${pixelFont};
+  font: 400 18px ${pixelFont};
 
   p {
     margin: 4px 0;
@@ -62,7 +62,7 @@ const PadButton = styled.button`
   width: 64px;
   height: 64px;
   border: none;
-  font: 600 26px ${pixelFont};
+  font: 600 28px ${pixelFont};
   color: ${palette.ink};
   touch-action: manipulation;
   user-select: none;

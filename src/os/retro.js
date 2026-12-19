@@ -23,7 +23,9 @@ export const palette = {
   selectText: "#FFFFFF",
 };
 
-export const pixelFont = '"Pixelify Sans", "JetBrains Mono", monospace';
+// Pixel type with Latin, Cyrillic and Greek, so file names in any of them
+// keep the look.
+export const pixelFont = '"Tiny5", "JetBrains Mono", monospace';
 
 // A raised 3D edge, the way every button and window looked back then.
 export const raised = css`
@@ -46,7 +48,7 @@ export const PushButton = styled.button`
   ${raised};
   border: none;
   padding: 8px 18px;
-  font: 600 18px ${pixelFont};
+  font: 600 20px ${pixelFont};
   color: ${palette.ink};
   cursor: pointer;
 

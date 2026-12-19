@@ -205,7 +205,7 @@ const Header = styled.header`
 const Title = styled.span`
   flex: 1;
   overflow: hidden;
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 600;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -217,7 +217,7 @@ const HeaderButton = styled.button`
   height: 36px;
   border: none;
   padding: 0;
-  font: 600 22px ${pixelFont};
+  font: 600 24px ${pixelFont};
   line-height: 1;
   color: ${palette.ink};
 `;
@@ -236,7 +236,7 @@ const MenuItem = styled.button`
   padding: 10px 14px;
   border: none;
   background: none;
-  font: 400 18px ${pixelFont};
+  font: 400 20px ${pixelFont};
   color: ${palette.ink};
 `;
 
@@ -276,7 +276,7 @@ const Tile = styled.button`
   gap: 6px;
   border: none;
   background: none;
-  font: 400 15px ${pixelFont};
+  font: 400 17px ${pixelFont};
   color: ${palette.label};
   text-shadow: 1px 1px 0 ${palette.labelShadow};
   overflow-wrap: anywhere;

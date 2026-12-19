@@ -63,7 +63,7 @@ const Sheet = styled.div`
   box-sizing: border-box;
   height: 100%;
   overflow: auto;
-  font: 400 15px ${pixelFont};
+  font: 400 17px ${pixelFont};
   color: ${palette.ink};
 
   table {

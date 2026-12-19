@@ -23,7 +23,7 @@ const TitleBar = styled.header`
   padding: 0 4px 0 10px;
   background: ${({ $focused }) => ($focused ? palette.title : palette.shadow)};
   color: ${palette.titleText};
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 600;
   cursor: grab;
   user-select: none;
@@ -43,7 +43,7 @@ const Close = styled.button`
   height: 22px;
   border: none;
   padding: 0;
-  font: 600 16px ${pixelFont};
+  font: 600 18px ${pixelFont};
   line-height: 1;
   color: ${palette.ink};
   cursor: pointer;

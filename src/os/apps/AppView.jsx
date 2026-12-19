@@ -13,7 +13,7 @@ const Placeholder = styled.div`
   place-items: center;
   height: 100%;
   background: ${palette.paper};
-  font-size: 18px;
+  font-size: 20px;
 `;
 
 const APPS = {

@@ -17,13 +17,13 @@ const Layout = styled.div`
 
   h2 {
     margin: 0;
-    font-size: 22px;
+    font-size: 24px;
   }
 
   nav {
     display: flex;
     gap: 18px;
-    font-size: 17px;
+    font-size: 19px;
   }
 
   a {

@@ -24,7 +24,7 @@ const Item = styled.button`
   border: none;
   background: none;
   text-align: left;
-  font: 400 17px ${pixelFont};
+  font: 400 19px ${pixelFont};
   color: ${palette.ink};
   cursor: pointer;
 

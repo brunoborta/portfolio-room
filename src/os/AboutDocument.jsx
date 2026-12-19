@@ -17,7 +17,7 @@ const Page = styled.article`
 
   h1 {
     margin: 0;
-    font: 600 34px ${pixelFont};
+    font: 600 36px ${pixelFont};
     color: var(--color-screen-heading);
   }
 
