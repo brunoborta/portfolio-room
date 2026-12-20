@@ -128,7 +128,8 @@ const Counter = styled.p`
   position: fixed;
   left: 1.5rem;
   bottom: 1.25rem;
-  z-index: 42;
+  /* Under the chapter cards (42) and bar (43), like the room behind them. */
+  z-index: 41;
   margin: 0;
   font-size: 0.9rem;
   font-weight: 600;
