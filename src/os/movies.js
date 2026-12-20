@@ -1,6 +1,6 @@
 // The riddles in Photos' hidden movies folder: a still from a movie, named
-// after a clue to it. movies.xls asks for the movie of each clue.
-//   clue   the picture's name, without .jpg, and its row in movies.xls
+// after a clue to it. watchlist.xls asks for the movie of each clue.
+//   clue   the picture's name, without .jpg, and its row in watchlist.xls
 //   movie  the answer, as the dropdown offers it
 export const RIDDLES = [
   { clue: "scratch", movie: "Monty Python and the Holy Grail" },
@@ -15,5 +15,5 @@ export const RIDDLES = [
   { clue: "the-list", movie: "Atomic Blonde" },
 ];
 
-// Every movie, in alphabetical order: movies.xls's dropdown.
+// Every movie, in alphabetical order: watchlist.xls's dropdown.
 export const MOVIES = RIDDLES.map((r) => r.movie).sort();

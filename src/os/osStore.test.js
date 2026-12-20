@@ -115,11 +115,11 @@ describe("file system", () => {
     expect(torrent.content).toMatch(/you freak/i);
   });
 
-  it("puts each movie clue, and movies.xls, in the movies folder", () => {
+  it("puts each movie clue, and watchlist.xls, in the movies folder", () => {
     const names = entries.movies.children.map((id) => entries[id].name);
     expect(names).toEqual([
       "torrent.txt",
-      "movies.xls",
+      "watchlist.xls",
       "scratch.jpg",
       "oh-hi-mark.jpg",
       "singing-in-the-rain.jpg",
@@ -134,7 +134,7 @@ describe("file system", () => {
     expect(entries["movie-scratch"].src).toMatch(
       /\/media\/movies\/scratch\.jpg$/
     );
-    expect(entries["movies-xls"]).toMatchObject({
+    expect(entries.watchlist).toMatchObject({
       app: "spreadsheet",
       sheet: "movies",
     });

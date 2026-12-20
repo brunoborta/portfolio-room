@@ -33,7 +33,7 @@ export const EGGS = [
     song: "Always Look on the Bright Side of Life",
     artist: "Monty Python",
   },
-  // Every clue in movies.xls matched to its movie.
+  // Every clue in watchlist.xls matched to its movie.
   {
     id: "movies",
     song: "(I've Had) The Time of My Life",

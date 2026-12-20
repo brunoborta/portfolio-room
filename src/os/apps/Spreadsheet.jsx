@@ -82,7 +82,7 @@ const Playlist = () => {
   );
 };
 
-// movies.xls: every clue in the movies folder, each with a dropdown of
+// watchlist.xls: every clue in the movies folder, each with a dropdown of
 // every movie.
 const Movies = () => {
   const answers = useEggs((s) => s.movieAnswers);

@@ -80,7 +80,7 @@ my thing).`;
 
 // Photos' hidden movies folder. The visitor who opens it is caught looking
 // for pirated movies, and finds movie stills, each named after a clue to
-// its movie (see movies.js), and movies.xls to name them.
+// its movie (see movies.js), and watchlist.xls to name them.
 const movies = [
   {
     id: "torrent",
@@ -93,8 +93,8 @@ const movies = [
     size: { w: 400, h: 240 },
   },
   {
-    id: "movies-xls",
-    name: "movies.xls",
+    id: "watchlist",
+    name: "watchlist.xls",
     icon: "sheet",
     type: "sheet",
     app: "spreadsheet",

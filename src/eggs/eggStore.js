@@ -10,7 +10,7 @@ const addTo = (list, item) => (list.includes(item) ? list : [...list, item]);
 // The easter eggs found so far, kept across visits. `queue` holds the
 // achievements still to show, one at a time; `answers` the artist picked
 // for each song in playlist.xls, `movieAnswers` the movie picked for each
-// clue in movies.xls.
+// clue in watchlist.xls.
 export const useEggs = create(
   persist(
     (set, get) => ({

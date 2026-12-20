@@ -94,7 +94,7 @@ describe("easter eggs", () => {
     expect(saved.state.queue).toBeUndefined();
   });
 
-  describe("movies.xls", () => {
+  describe("watchlist.xls", () => {
     it("finds the movies egg once every clue has its movie", () => {
       const [first, ...rest] = RIDDLES;
       useEggs.getState().answerMovie(first.clue, "wrong");

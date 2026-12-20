@@ -70,7 +70,7 @@ describe("Spreadsheet (playlist.xls)", () => {
   });
 });
 
-describe("Spreadsheet (movies.xls)", () => {
+describe("Spreadsheet (watchlist.xls)", () => {
   afterEach(cleanup);
   beforeEach(() => {
     localStorage.clear();
@@ -78,7 +78,7 @@ describe("Spreadsheet (movies.xls)", () => {
   });
 
   it("lists every clue from the start, each with a dropdown of movies", () => {
-    render(<Spreadsheet entry={entries["movies-xls"]} />);
+    render(<Spreadsheet entry={entries.watchlist} />);
     expect(screen.getByText("scratch")).toBeTruthy();
     expect(screen.getByText("oh-hi-mark")).toBeTruthy();
     const options = [...screen.getByLabelText("Movie of scratch").options]
@@ -100,7 +100,7 @@ describe("Spreadsheet (movies.xls)", () => {
 
   // A status bar under the sheet counts the right picks, not which ones.
   it("counts the movies picked right", () => {
-    render(<Spreadsheet entry={entries["movies-xls"]} />);
+    render(<Spreadsheet entry={entries.watchlist} />);
     expect(screen.getByText("Right: 0/10")).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Movie of scratch"), {
       target: { value: "Monty Python and the Holy Grail" },
@@ -113,7 +113,7 @@ describe("Spreadsheet (movies.xls)", () => {
   });
 
   it("keeps the movie picked", () => {
-    render(<Spreadsheet entry={entries["movies-xls"]} />);
+    render(<Spreadsheet entry={entries.watchlist} />);
     fireEvent.change(screen.getByLabelText("Movie of scratch"), {
       target: { value: "Monty Python and the Holy Grail" },
     });
