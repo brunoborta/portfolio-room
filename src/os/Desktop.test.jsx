@@ -303,6 +303,14 @@ describe("Desktop: hidden files", () => {
     expect(photosMenu().getAttribute("aria-checked")).toBe("true");
   });
 
+  // Drawn in pixels: phones turn the ballot box characters into emoji.
+  it("draws the switch's box in pixels, not with a character", () => {
+    render(<Desktop />);
+    const toggle = photosMenu();
+    expect(toggle.textContent).toBe("Show hidden files");
+    expect(toggle.querySelector("svg").dataset.checked).toBe("false");
+  });
+
   // The open folder's empty space: its list of files.
   const inside = () => screen.getByRole("list");
 

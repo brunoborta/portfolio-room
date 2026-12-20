@@ -86,7 +86,10 @@ describe("PhoneOS", () => {
     render(<PhoneOS />);
     fireEvent.click(button("Documents"));
     fireEvent.click(button("Menu"));
-    fireEvent.click(screen.getByRole("menuitemcheckbox"));
+    const toggle = screen.getByRole("menuitemcheckbox");
+    expect(toggle.textContent.trim()).toBe("Show hidden files");
+    expect(toggle.querySelector("svg").dataset.checked).toBe("false");
+    fireEvent.click(toggle);
     expect(useOsStore.getState().showHidden).toBe(true);
   });
 });

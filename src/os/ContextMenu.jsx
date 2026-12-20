@@ -1,6 +1,7 @@
 import styled from "styled-components";
 import { DESKTOP, entries } from "./fileSystem";
 import { useOsStore } from "./osStore";
+import PixelCheck from "./PixelCheck";
 import { palette, pixelFont, raised } from "./retro";
 
 const WIDTH = 220;
@@ -34,10 +35,6 @@ const Item = styled.button`
     color: ${palette.selectText};
     outline: none;
   }
-`;
-
-const Check = styled.span`
-  margin-right: 8px;
 `;
 
 // The right-click menu of a file: open it, and move it to the trash or, from
@@ -97,9 +94,7 @@ const ContextMenu = ({ bounds = DESKTOP }) => {
               run();
             }}
           >
-            {checked !== undefined && (
-              <Check aria-hidden="true">{checked ? "☑" : "☐"}</Check>
-            )}
+            {checked !== undefined && <PixelCheck checked={checked} />}
             {label}
           </Item>
         </li>

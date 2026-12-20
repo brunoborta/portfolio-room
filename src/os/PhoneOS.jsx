@@ -9,6 +9,7 @@ import Icon from "./Icon";
 import { useOsStore, visibleEntries } from "./osStore";
 import { palette, pixelFont, raised } from "./retro";
 import { parentOf, useCameraView } from "../stores/cameraView";
+import PixelCheck from "./PixelCheck";
 import { usesMouse } from "../utils/pointer";
 
 // On touch screens BortaOS runs full screen, like an app, instead of on the
@@ -112,7 +113,8 @@ function Phone({ preview = false }) {
               setMenuOpen(false);
             }}
           >
-            {showHidden ? "☑" : "☐"} Show hidden files
+            <PixelCheck checked={showHidden} />
+            Show hidden files
           </MenuItem>
         </Menu>
       )}
