@@ -53,6 +53,23 @@ body, input, textarea, button {
   font-family: var(--font-body);
 }
 
+/* On a touch screen a held finger selects text and opens the phone's menu,
+   over a site that is mostly something to touch. Not there: only where
+   the visitor writes. A mouse still selects as usual. */
+@media (hover: none) and (pointer: coarse) {
+  body {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  input, textarea, [contenteditable] {
+    -webkit-user-select: text;
+    user-select: text;
+    -webkit-touch-callout: default;
+  }
+}
+
 h1, h2, h3 {
   font-family: var(--font-display);
 }
