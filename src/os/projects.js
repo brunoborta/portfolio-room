@@ -341,6 +341,9 @@ const PROJECTS = [
 ];
 
 const TEXT_SIZE = { w: 540, h: 400 };
+// Screenshots keep more pixels and colors than the photos (80 px, 10
+// shades), so what is on them can be read.
+const SHOT_PIXELS = { side: 240, shades: 16 };
 const FOLDER_SIZE = { w: 480, h: 372 };
 
 const link = (id, name, url) => ({
@@ -362,6 +365,7 @@ function filesOf(project, exeWindow) {
     app: "image",
     src: asset(`/media/projects/${id}/${file}`),
     size: { w: 420, h: 340 },
+    pixels: SHOT_PIXELS,
   }));
   const files = [
     project.exe && {

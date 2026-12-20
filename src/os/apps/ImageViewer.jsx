@@ -9,7 +9,7 @@ const Frame = styled.div`
 
 const ImageViewer = ({ entry }) => (
   <Frame>
-    <PhonePhoto src={entry.src} alt={entry.name} />
+    <PhonePhoto src={entry.src} alt={entry.name} pixels={entry.pixels} />
   </Frame>
 );
 

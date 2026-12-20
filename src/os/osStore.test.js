@@ -86,6 +86,16 @@ describe("projects", () => {
     );
     expect(shots).toEqual(["room.jpg", "cristo.jpg", "borta-exe.jpg"]);
   });
+
+  // Sharper than the photos, so the game can be read; the photos stay
+  // as they are.
+  it("draws projects' screenshots with more pixels than the photos", () => {
+    expect(entries["project-1-shot-1"].pixels).toEqual({
+      side: 240,
+      shades: 16,
+    });
+    expect(entries["photo-1"].pixels).toBeUndefined();
+  });
 });
 
 describe("a .url file", () => {

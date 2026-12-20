@@ -11,8 +11,17 @@ const Canvas = styled.canvas`
 `;
 
 // A picture as BortaOS shows it, pixel art like its icons: drawn tiny with few
-// colors, then blown up without smoothing. `fit` is the CSS object-fit.
-export default function PhonePhoto({ src, alt, fit = "contain", className }) {
+// colors, then blown up without smoothing. `fit` is the CSS object-fit;
+// `pixels` ({ side, shades }) overrides how small and how few.
+export default function PhonePhoto({
+  src,
+  alt,
+  fit = "contain",
+  pixels,
+  className,
+}) {
+  const side = pixels?.side;
+  const shades = pixels?.shades;
   const ref = useRef(null);
 
   useEffect(() => {
@@ -24,19 +33,19 @@ export default function PhonePhoto({ src, alt, fit = "contain", className }) {
       // No 2D canvas (jsdom, some locked-down browsers): stay blank.
       const context = canvas.getContext("2d");
       if (!context) return;
-      const { w, h } = photoSize(image.naturalWidth, image.naturalHeight);
+      const { w, h } = photoSize(image.naturalWidth, image.naturalHeight, side);
       canvas.width = w;
       canvas.height = h;
       context.drawImage(image, 0, 0, w, h);
-      const pixels = context.getImageData(0, 0, w, h);
-      crush(pixels.data);
-      context.putImageData(pixels, 0, 0);
+      const data = context.getImageData(0, 0, w, h);
+      crush(data.data, shades);
+      context.putImageData(data, 0, 0);
     };
     image.src = src;
     return () => {
       cancelled = true;
     };
-  }, [src]);
+  }, [src, side, shades]);
 
   return (
     <Canvas
