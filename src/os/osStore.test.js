@@ -140,6 +140,12 @@ describe("file system", () => {
     });
   });
 
+  it("tells about Bruno in about-me.txt, könig.jpg included", () => {
+    const text = entries["about-me"].content;
+    expect(text.startsWith("Things you should know about me")).toBe(true);
+    expect(text).toContain('Puts the umlauts on "könig" correctly.');
+  });
+
   it("hides the crowned picture in Photos", () => {
     expect(entries.koenig.hidden).toBe(true);
     expect(state().childrenOf("photos")).toContain("koenig");

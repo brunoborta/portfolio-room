@@ -67,16 +67,43 @@ const DRAGONCRAFT_WINDOW = {
 // Each project's folder and files, in the Projects folder.
 const projects = projectFiles(DRAGONCRAFT_WINDOW);
 
-const ABOUT_ME = `Welcome to my digital lair!
+const ABOUT_ME = `Things you should know about me, in the third person
 
-This is where all the magic happens. Literally.
-
-What you're seeing here is a 3D model of my actual room, the epicenter of
-my creativity.
-
-Pull up a chair (virtually), relax, and take a look around. Spoiler alert:
-this is where I turn tea into code (because for some reason, coffee is not
-my thing).`;
+1. Brazilian in Germany progress:
+- Hates small talk: done
+- Arrives on time: kinda
+- Separates the trash correctly: almost there
+- Plans dinner three weeks ahead: nope
+- Survives February without complaining: not even close.
+2. Built this entire room in Blender. Blender won most of the rounds.
+3. Spent more time fixing 3D models than writing the code you're clicking on.
+4. Hid a bunch of achievements in this site. Still loses his keys.
+5. Knows every single song in the achievements by heart. Sings most of them wrong.
+6. Watched the movies in the riddles more times than he will admit.
+7. Writes TODO in the code and means it...eventually.
+8. Plays Snake to test it. Has the highest score. Keeps testing every day.
+9. The christmas tree will be replaced by an aquarium. Nobody asked the tree.
+10. Writes all the texts and jokes of this site. Yes, he's the one to blame.
+11. Thinks in Portuguese, codes in English, orders food in German.
+12. Has opened DevTools on someone else's site just to see how they did it. You are probably doing it right now.
+13. Named a variable "temp" in 2022. Nothing is more permanent than that variable.
+14. Rewrote this portfolio more times than he updated his CV.
+15. Made the computer in this room run better than his real one. Still searching Kleinanzeigen for a gaming PC.
+16. Believes every bug is a feature until someone else finds it.
+17. Has a commit called "final fix". And another called "final fix final".
+18. Reads the docs. After trying everything else without any knowledge first.
+19. Gets more excited about a smooth animation than most birthdays.
+20. Keeps 400 browser tabs open "for research".
+21. Writes the tests first. Mostly. Sometimes.
+22. Has never once closed a terminal without being sure nothing was running in it. Ok, no one believed that one.
+23. Talks to the rubber duck. The duck is usually nice, but has strong opinions.
+24. Can explain a closure but not the rules of the game he coded.
+25. Hid more details in this room than you've clicked. Keep looking.
+26. Laughs at his own jokes. Nobody else does.
+27. Says "that's a quick fix" before every two-day fix.
+28. Drinks tea while coding. The tea is always cold by the time he remembers it.
+29. Puts the umlauts on "könig" correctly. Go check. Still lost the battle with "Eichhörnchen".
+30. Turned his own room into a website instead of cleaning it.`;
 
 // Photos' hidden movies folder. The visitor who opens it is caught looking
 // for pirated movies, and finds movie stills, each named after a clue to
