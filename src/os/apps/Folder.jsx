@@ -41,9 +41,10 @@ const Thumb = styled.button`
   /* Lifted while dragged; hidden files show faded, as in file managers. */
   opacity: ${({ $lifted, $hidden }) => ($lifted ? 0.4 : $hidden ? 0.55 : 1)};
 
+  /* A picture is no bigger than a file's icon: a glimpse, opened to see. */
   canvas {
-    aspect-ratio: 4 / 3;
-    height: auto;
+    width: 48px;
+    height: 48px;
   }
 `;
 
