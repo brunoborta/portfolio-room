@@ -55,9 +55,12 @@ export const useEggs = create(
       answerMovie: (clue, movie) => {
         const movieAnswers = { ...get().movieAnswers, [clue]: movie };
         set({ movieAnswers });
-        if (RIDDLES.every((r) => movieAnswers[r.clue] === r.movie)) {
-          get().find("movies");
+        const right = RIDDLES.filter((r) => movieAnswers[r.clue] === r.movie);
+        // Halfway there: half the clues, rounded up, however many there are.
+        if (right.length >= Math.ceil(RIDDLES.length / 2)) {
+          get().find("halfway");
         }
+        if (right.length === RIDDLES.length) get().find("movies");
       },
     }),
     {

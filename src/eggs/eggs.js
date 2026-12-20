@@ -33,6 +33,8 @@ export const EGGS = [
     song: "Always Look on the Bright Side of Life",
     artist: "Monty Python",
   },
+  // Half the clues in watchlist.xls matched to their movie, rounded up.
+  { id: "halfway", song: "One Step Closer", artist: "Linkin Park" },
   // Every clue in watchlist.xls matched to its movie.
   {
     id: "movies",

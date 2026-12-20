@@ -45,7 +45,7 @@ describe("EggCounter", () => {
 
   it("counts the eggs found, in the room", () => {
     render(<EggCounter />);
-    expect(counter().textContent).toBe("Achievements: 2/16");
+    expect(counter().textContent).toBe("Achievements: 2/17");
     expect(hidden()).toBe(false);
   });
 

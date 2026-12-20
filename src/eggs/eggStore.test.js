@@ -19,9 +19,9 @@ describe("easter eggs", () => {
     reset();
   });
 
-  it("has sixteen, each named after a song", () => {
-    expect(EGGS).toHaveLength(16);
-    expect(PLAYLIST).toHaveLength(15);
+  it("has seventeen, each named after a song", () => {
+    expect(EGGS).toHaveLength(17);
+    expect(PLAYLIST).toHaveLength(16);
     expect(EGGS.find((e) => e.id === "oops").song).toBe(
       "Oops!... I Did It Again"
     );
@@ -45,6 +45,7 @@ describe("easter eggs", () => {
     expect(songOf("scratch")).toBe(
       "Always Look on the Bright Side of Life - Monty Python"
     );
+    expect(songOf("halfway")).toBe("One Step Closer - Linkin Park");
     expect(songOf("movies")).toBe(
       "(I've Had) The Time of My Life - Bill Medley & Jennifer Warnes"
     );
@@ -102,6 +103,21 @@ describe("easter eggs", () => {
       expect(useEggs.getState().found).not.toContain("movies");
       useEggs.getState().answerMovie(first.clue, first.movie);
       expect(useEggs.getState().found).toContain("movies");
+    });
+
+    // Half the clues, rounded up: 5 of 10 today, 6 of 11 if one is added.
+    it("finds One Step Closer at half the movies right", () => {
+      const half = Math.ceil(RIDDLES.length / 2);
+      const pick = (r) => useEggs.getState().answerMovie(r.clue, r.movie);
+      RIDDLES.slice(half, half + 2).forEach((r) =>
+        useEggs.getState().answerMovie(r.clue, "wrong")
+      );
+      RIDDLES.slice(0, half - 1).forEach(pick);
+      expect(useEggs.getState().found).not.toContain("halfway");
+      pick(RIDDLES[half - 1]);
+      expect(useEggs.getState().found).toEqual(["halfway"]);
+      RIDDLES.slice(half).forEach(pick);
+      expect(useEggs.getState().found).toEqual(["halfway", "movies"]);
     });
 
     it("keeps each answer, across visits", () => {
@@ -179,7 +195,7 @@ describe("easter eggs", () => {
         movieAnswers: Object.fromEntries(rest.map((r) => [r.clue, r.movie])),
       });
       useEggs.getState().answerMovie(first.clue, first.movie);
-      expect(saved().found).toEqual(["chair", "movies"]);
+      expect(saved().found).toEqual(["chair", "halfway", "movies"]);
       expect(Object.keys(saved().movieAnswers)).toHaveLength(RIDDLES.length);
     });
 
