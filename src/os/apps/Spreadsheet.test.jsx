@@ -30,6 +30,11 @@ describe("Spreadsheet (playlist.xls)", () => {
     expect(options).toEqual(PLAYLIST.map((e) => e.artist).sort());
   });
 
+  it("has no count of the right picks", () => {
+    render(<Spreadsheet entry={entries.playlist} />);
+    expect(screen.queryByText(/^Right:/)).toBeNull();
+  });
+
   it("keeps the artist picked, without saying if it is right", () => {
     useEggs.setState({ found: ["chair"] });
     render(<Spreadsheet entry={entries.playlist} />);
@@ -68,6 +73,20 @@ describe("Spreadsheet (movies.xls)", () => {
       "The Room",
       "Whiplash",
     ]);
+  });
+
+  // A status bar under the sheet counts the right picks, not which ones.
+  it("counts the movies picked right", () => {
+    render(<Spreadsheet entry={entries["movies-xls"]} />);
+    expect(screen.getByText("Right: 0/10")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Movie of scratch"), {
+      target: { value: "Monty Python and the Holy Grail" },
+    });
+    expect(screen.getByText("Right: 1/10")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Movie of oh-hi-mark"), {
+      target: { value: "The Big Lebowski" },
+    });
+    expect(screen.getByText("Right: 1/10")).toBeTruthy();
   });
 
   it("keeps the movie picked", () => {

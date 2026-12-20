@@ -6,10 +6,11 @@ import { Well, palette, pixelFont } from "../retro";
 
 const ARTISTS = PLAYLIST.map((egg) => egg.artist).sort();
 
-// A two-column quiz: each row's question in A, a dropdown in B. Nothing
-// says whether a pick is right.
-const Quiz = ({ head, rows, options, answers, onAnswer, labelOf }) => (
-  <Well>
+// A two-column quiz: each row's question in A, a dropdown in B. No row
+// says whether its pick is right; a `status` bar under the sheet may say
+// how many are.
+const Quiz = ({ head, rows, options, answers, onAnswer, labelOf, status }) => (
+  <Book>
     <Sheet>
       <table>
         <thead>
@@ -48,7 +49,8 @@ const Quiz = ({ head, rows, options, answers, onAnswer, labelOf }) => (
         </tbody>
       </table>
     </Sheet>
-  </Well>
+    {status && <Status>{status}</Status>}
+  </Book>
 );
 
 // playlist.xls: the song of every easter egg found so far, each with a
@@ -79,6 +81,7 @@ const Movies = () => {
   const answers = useEggs((s) => s.movieAnswers);
   const answer = useEggs((s) => s.answerMovie);
   const rows = RIDDLES.map(({ clue }) => ({ id: clue, text: clue }));
+  const right = RIDDLES.filter((r) => answers[r.clue] === r.movie).length;
   return (
     <Quiz
       head={["Clue", "Movie"]}
@@ -87,6 +90,7 @@ const Movies = () => {
       answers={answers}
       onAnswer={answer}
       labelOf={(clue) => `Movie of ${clue}`}
+      status={`Right: ${right}/${RIDDLES.length}`}
     />
   );
 };
@@ -94,9 +98,15 @@ const Movies = () => {
 const Spreadsheet = ({ entry }) =>
   entry?.sheet === "movies" ? <Movies /> : <Playlist />;
 
+const Book = styled(Well)`
+  display: flex;
+  flex-direction: column;
+`;
+
 const Sheet = styled.div`
   box-sizing: border-box;
-  height: 100%;
+  flex: 1;
+  min-height: 0;
   overflow: auto;
   font: 400 17px ${pixelFont};
   color: ${palette.ink};
@@ -136,6 +146,18 @@ const Sheet = styled.div`
     color: inherit;
     cursor: pointer;
   }
+`;
+
+// Like a spreadsheet's status bar, under the cells.
+const Status = styled.p`
+  flex: none;
+  margin: 0;
+  padding: 4px 8px;
+  border-top: 2px solid ${palette.shadow};
+  background: ${palette.face};
+  font: 600 17px ${pixelFont};
+  color: ${palette.ink};
+  text-align: right;
 `;
 
 const Row = styled.th`
