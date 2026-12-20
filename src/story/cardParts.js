@@ -2,7 +2,10 @@ import { styled } from "styled-components";
 
 // The chapter cards' parts, shared by ChapterCard and TouchChapterCard.
 
+// Round, never squeezed: in a card whose text scrolls, a column of flex
+// items shrinks to fit, and the circle would flatten.
 export const Number = styled.span`
+  flex: none;
   display: grid;
   place-items: center;
   width: 2rem;
