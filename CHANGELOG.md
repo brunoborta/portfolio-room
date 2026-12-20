@@ -3,6 +3,11 @@
 All notable changes to this project are written here. Versions follow
 [Semantic Versioning](https://semver.org).
 
+## [1.7.1] - 2026-12-20
+
+### Removed
+- könig.jpg, the hidden picture in Photos. The enigma stays hidden there.
+
 ## [1.7.0] - 2026-12-20
 
 ### Added
