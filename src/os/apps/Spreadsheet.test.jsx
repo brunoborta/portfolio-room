@@ -35,18 +35,18 @@ describe("Spreadsheet (playlist.xls)", () => {
   it("counts the artists picked right, out of every achievement", () => {
     useEggs.setState({ found: ["chair", "dark"] });
     render(<Spreadsheet entry={entries.playlist} />);
-    expect(screen.getByText("Right: 0/17")).toBeTruthy();
+    expect(screen.getByText("Right: 0/18")).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Artist of You Spin Me Round"), {
       target: { value: "Dead or Alive" },
     });
-    expect(screen.getByText("Right: 1/17")).toBeTruthy();
+    expect(screen.getByText("Right: 1/18")).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Artist of Paint It Black"), {
       target: { value: "Europe" },
     });
-    expect(screen.getByText("Right: 1/17")).toBeTruthy();
+    expect(screen.getByText("Right: 1/18")).toBeTruthy();
   });
 
-  it("ends at 17/17, the last achievement included", () => {
+  it("ends at 18/18, the last achievement included", () => {
     useEggs.setState({ found: PLAYLIST.map((egg) => egg.id) });
     render(<Spreadsheet entry={entries.playlist} />);
     PLAYLIST.forEach((egg) =>
@@ -55,7 +55,7 @@ describe("Spreadsheet (playlist.xls)", () => {
       })
     );
     expect(useEggs.getState().found).toContain("playlist");
-    expect(screen.getByText("Right: 17/17")).toBeTruthy();
+    expect(screen.getByText("Right: 18/18")).toBeTruthy();
   });
 
   it("keeps the artist picked, without saying if it is right", () => {

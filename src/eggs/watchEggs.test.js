@@ -88,6 +88,12 @@ describe("watchEggs", () => {
     expect(found()).toEqual(["projects"]);
   });
 
+  // könig.jpg, hidden in Photos: about-me.txt says to go and check it.
+  it("finds the king when könig.jpg opens", () => {
+    useOsStore.getState().open("koenig");
+    expect(found()).toContain("king");
+  });
+
   it("finds a hidden file when one opens", () => {
     useOsStore.getState().open("poem");
     expect(found()).toEqual(["hidden"]);

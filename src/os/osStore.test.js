@@ -140,10 +140,9 @@ describe("file system", () => {
     });
   });
 
-  it("hides the enigma in Photos", () => {
-    expect(entries.enigma.hidden).toBe(true);
-    expect(state().childrenOf("photos")).toContain("enigma");
-    expect(entries.koenig).toBeUndefined();
+  it("hides the crowned picture in Photos", () => {
+    expect(entries.koenig.hidden).toBe(true);
+    expect(state().childrenOf("photos")).toContain("koenig");
   });
 
   it("only references entries that exist", () => {

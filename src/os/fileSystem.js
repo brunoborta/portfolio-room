@@ -37,6 +37,17 @@ const secrets = [
     src: asset("/media/photos/enigma-placeholder.svg"),
     size: { w: 420, h: 340 },
   },
+  {
+    // "King", in German.
+    id: "koenig",
+    name: "könig.jpg",
+    icon: "image",
+    type: "image",
+    app: "image",
+    hidden: true,
+    src: asset("/media/photos/koenig.jpg"),
+    size: { w: 420, h: 340 },
+  },
 ];
 
 // A phone game: a phone-shaped window as tall as the desktop. It opens in

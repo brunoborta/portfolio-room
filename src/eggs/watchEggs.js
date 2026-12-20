@@ -18,6 +18,7 @@ function opened(entryId) {
   if (PROJECTS.includes(entryId)) eggs.openProject(entryId);
   if (entryId === "project-4-exe") eggs.find("oops");
   if (entryId === "movie-scratch") eggs.find("scratch");
+  if (entryId === "koenig") eggs.find("king");
   if (entries[entryId]?.hidden) eggs.find("hidden");
 }
 

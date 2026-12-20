@@ -18,6 +18,8 @@ export const EGGS = [
     song: "I Still Haven't Found What I'm Looking For",
     artist: "U2",
   },
+  // könig.jpg, hidden in Photos: about-me.txt says to go and check it.
+  { id: "king", song: "Hail to the King", artist: "Avenged Sevenfold" },
   { id: "projects", song: "Workin' Day and Night", artist: "Michael Jackson" },
   { id: "snake", song: "Anaconda", artist: "Nicki Minaj" },
   {

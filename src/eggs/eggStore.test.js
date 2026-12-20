@@ -19,9 +19,9 @@ describe("easter eggs", () => {
     reset();
   });
 
-  it("has seventeen, each named after a song", () => {
-    expect(EGGS).toHaveLength(17);
-    expect(PLAYLIST).toHaveLength(16);
+  it("has eighteen, each named after a song", () => {
+    expect(EGGS).toHaveLength(18);
+    expect(PLAYLIST).toHaveLength(17);
     expect(EGGS.find((e) => e.id === "oops").song).toBe(
       "Oops!... I Did It Again"
     );
@@ -45,6 +45,7 @@ describe("easter eggs", () => {
     expect(songOf("scratch")).toBe(
       "Always Look on the Bright Side of Life - Monty Python"
     );
+    expect(songOf("king")).toBe("Hail to the King - Avenged Sevenfold");
     expect(songOf("halfway")).toBe("One Step Closer - Linkin Park");
     expect(songOf("movies")).toBe(
       "(I've Had) The Time of My Life - Bill Medley & Jennifer Warnes"
