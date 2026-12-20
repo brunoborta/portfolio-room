@@ -3,6 +3,8 @@ import { persist } from "zustand/middleware";
 import { RIDDLES } from "../os/movies";
 import { CHAPTERS, PLAYLIST, PROJECTS, eggById } from "./eggs";
 
+const STORAGE_KEY = "borta-easter-eggs";
+
 const addTo = (list, item) => (list.includes(item) ? list : [...list, item]);
 
 // The easter eggs found so far, kept across visits. `queue` holds the
@@ -59,7 +61,7 @@ export const useEggs = create(
       },
     }),
     {
-      name: "borta-easter-eggs",
+      name: STORAGE_KEY,
       partialize: ({ found, chapters, projects, answers, movieAnswers }) => ({
         found,
         chapters,
@@ -70,6 +72,16 @@ export const useEggs = create(
     }
   )
 );
+
+// Every tab keeps its own copy of the progress in memory and saves all of
+// it on each change: a tab left open would save its old copy over what
+// another tab found since. So when another tab saves, the browser tells
+// this one ("storage" fires in every other tab of the site), and it takes
+// the saved progress in. `queue` isn't saved, so achievements still to show
+// here stay.
+window.addEventListener("storage", (event) => {
+  if (event.key === STORAGE_KEY) useEggs.persist.rehydrate();
+});
 
 // For event handlers: finds the egg without subscribing to the store.
 export const findEgg = (id) => useEggs.getState().find(id);

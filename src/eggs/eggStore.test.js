@@ -141,4 +141,64 @@ describe("easter eggs", () => {
       expect(useEggs.getState().found).toEqual([]);
     });
   });
+
+  // Another tab, open at the same time, saves its progress: the browser
+  // tells this tab with a "storage" event.
+  describe("across tabs", () => {
+    const KEY = "borta-easter-eggs";
+    const savedInAnotherTab = (state) => {
+      const value = JSON.stringify({ state, version: 0 });
+      localStorage.setItem(KEY, value);
+      window.dispatchEvent(
+        new StorageEvent("storage", { key: KEY, newValue: value })
+      );
+    };
+    const saved = () => JSON.parse(localStorage.getItem(KEY)).state;
+
+    it("takes what another tab found", () => {
+      savedInAnotherTab({
+        found: ["chair"],
+        chapters: [],
+        projects: [],
+        answers: {},
+        movieAnswers: { scratch: RIDDLES[0].movie },
+      });
+      expect(useEggs.getState().found).toEqual(["chair"]);
+      expect(useEggs.getState().movieAnswers).toEqual({
+        scratch: RIDDLES[0].movie,
+      });
+    });
+
+    it("never saves an old copy over another tab's progress", () => {
+      const [first, ...rest] = RIDDLES;
+      savedInAnotherTab({
+        found: ["chair"],
+        chapters: [],
+        projects: [],
+        answers: {},
+        movieAnswers: Object.fromEntries(rest.map((r) => [r.clue, r.movie])),
+      });
+      useEggs.getState().answerMovie(first.clue, first.movie);
+      expect(saved().found).toEqual(["chair", "movies"]);
+      expect(Object.keys(saved().movieAnswers)).toHaveLength(RIDDLES.length);
+    });
+
+    it("keeps the achievements still to show here", () => {
+      useEggs.getState().find("dark");
+      savedInAnotherTab({
+        found: ["dark", "chair"],
+        chapters: [],
+        projects: [],
+        answers: {},
+        movieAnswers: {},
+      });
+      expect(useEggs.getState().queue).toEqual(["dark"]);
+    });
+
+    it("ignores other keys", () => {
+      useEggs.getState().find("dark");
+      window.dispatchEvent(new StorageEvent("storage", { key: "theme" }));
+      expect(useEggs.getState().found).toEqual(["dark"]);
+    });
+  });
 });
