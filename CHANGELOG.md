@@ -3,6 +3,21 @@
 All notable changes to this project are written here. Versions follow
 [Semantic Versioning](https://semver.org).
 
+## [1.7.2] - 2026-12-20
+
+### Added
+- Hail to the King, an 18th achievement, for opening könig.jpg: it is back
+  in Photos, hidden.
+- about-me.txt tells the things that don't fit in a CV.
+- Dragoncraft's folder has its readme.txt, its system.nfo and a link to
+  the live game.
+
+### Changed
+- The hidden files achievement comes with turning Show hidden files on,
+  not with opening a hidden file.
+- On touch screens a held finger no longer selects text, except where the
+  visitor writes.
+
 ## [1.7.1] - 2026-12-20
 
 ### Removed
