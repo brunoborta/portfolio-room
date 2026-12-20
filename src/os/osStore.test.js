@@ -67,6 +67,25 @@ describe("projects", () => {
       ["website.url", "https://dragoncraft.pages.dev/"],
     ]);
   });
+
+  it("shows Dragoncraft in its screenshots folder", () => {
+    const shots = entries["project-1-screenshots"].children.map(
+      (id) => entries[id]
+    );
+    expect(shots.map((s) => s.name)).toEqual([
+      "title.jpg",
+      "menu.jpg",
+      "game.jpg",
+    ]);
+    expect(shots[0].src).toMatch(/media\/projects\/project-1\/title\.jpg$/);
+  });
+
+  it("shows borta.eu in its screenshots folder", () => {
+    const shots = entries["project-4-screenshots"].children.map(
+      (id) => entries[id].name
+    );
+    expect(shots).toEqual(["room.jpg", "cristo.jpg", "borta-exe.jpg"]);
+  });
 });
 
 describe("a .url file", () => {

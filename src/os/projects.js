@@ -308,6 +308,7 @@ const PROJECTS = [
     nfo: DRAGONCRAFT_NFO,
     // Its repository is private: no source.url.
     website: "https://dragoncraft.pages.dev/",
+    screenshots: ["title.jpg", "menu.jpg", "game.jpg"],
   },
   {
     id: "project-2",
@@ -335,6 +336,7 @@ const PROJECTS = [
     readme: BORTA_README,
     nfo: BORTA_NFO,
     source: "https://github.com/brunoborta/portfolio-room",
+    screenshots: ["room.jpg", "cristo.jpg", "borta-exe.jpg"],
   },
 ];
 
