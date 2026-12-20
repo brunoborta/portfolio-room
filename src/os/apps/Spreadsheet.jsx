@@ -1,5 +1,5 @@
 import styled from "styled-components";
-import { PLAYLIST } from "../../eggs/eggs";
+import { EGGS, PLAYLIST } from "../../eggs/eggs";
 import { useEggs } from "../../eggs/eggStore";
 import { MOVIES, RIDDLES } from "../movies";
 import { Well, palette, pixelFont } from "../retro";
@@ -63,6 +63,12 @@ const Playlist = () => {
     id: egg.id,
     text: egg.song,
   }));
+  // Out of every achievement: the songs not found yet count as not right,
+  // and the last achievement, its own, counts once they all are.
+  const right =
+    PLAYLIST.filter(
+      (egg) => found.includes(egg.id) && answers[egg.id] === egg.artist
+    ).length + (found.includes("playlist") ? 1 : 0);
   return (
     <Quiz
       head={["Song", "Artist"]}
@@ -71,6 +77,7 @@ const Playlist = () => {
       answers={answers}
       onAnswer={answer}
       labelOf={(song) => `Artist of ${song}`}
+      status={`Right: ${right}/${EGGS.length}`}
     />
   );
 };
