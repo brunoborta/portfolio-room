@@ -2,13 +2,14 @@ import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import { gsap } from "gsap";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { useIntro } from "../hooks/useIntro";
+import { useOsStore } from "../os/osStore";
 import { useCameraView } from "../stores/cameraView";
 import EggCounter from "./EggCounter";
 import { useEggs } from "./eggStore";
 
 const counter = (place = "page") => screen.getByTestId(`egg-counter-${place}`);
 const countOf = (place) => counter(place).dataset.count;
-const hidden = () => counter().getAttribute("aria-hidden") === "true";
+const hidden = (place) => counter(place).getAttribute("aria-hidden") === "true";
 const offScreen = (place) => gsap.getProperty(counter(place), "x") < 0;
 
 // Watches a counter every few milliseconds until it has peeked in and gone
@@ -41,6 +42,7 @@ describe("EggCounter", () => {
     useEggs.setState({ found: ["chair", "dark"], queue: [] });
     useIntro.setState({ introCompleted: true });
     useCameraView.setState({ view: "room" });
+    useOsStore.setState({ windows: [] });
   });
 
   it("counts the eggs found, in the room", () => {
@@ -118,26 +120,45 @@ describe("EggCounter", () => {
         </>
       );
 
-    it("on the monitor, peeks in there and not on the page", async () => {
+    // Seated at the monitor it stays in BortaOS's corner, as in the room.
+    it("on the monitor, stays in view and only rolls", async () => {
       useCameraView.setState({ view: "os" });
       renderAll();
-      const peek = watchPeek("monitor");
+      await waitFor(() => expect(offScreen("monitor")).toBe(false));
+      expect(hidden("monitor")).toBe(false);
       act(() => useEggs.getState().find("record"));
-
-      expect((await peek).at(-1)).toBe("3");
+      await waitFor(() => expect(countOf("monitor")).toBe("3"));
+      expect(offScreen("monitor")).toBe(false);
       expect(offScreen("page")).toBe(true);
       expect(offScreen("phone")).toBe(true);
-      expect(countOf("page")).toBe("3");
-    }, 8000);
+    });
 
-    it("on the phone, peeks in there", async () => {
+    // On the phone too, on its home screen: an app takes the whole screen.
+    it("on the phone's home screen, stays in view", async () => {
       useCameraView.setState({ view: "phoneOs" });
       renderAll();
+      await waitFor(() => expect(offScreen("phone")).toBe(false));
+      expect(hidden("phone")).toBe(false);
+      expect(offScreen("monitor")).toBe(true);
+    });
+
+    it("with an app open on the phone, peeks in there", async () => {
+      useCameraView.setState({ view: "phoneOs" });
+      useOsStore.getState().open("todo");
+      renderAll();
+      await waitFor(() => expect(offScreen("phone")).toBe(true));
       const peek = watchPeek("phone");
       act(() => useEggs.getState().find("record"));
-
       expect((await peek).at(-1)).toBe("3");
-      expect(offScreen("monitor")).toBe(true);
     }, 8000);
+
+    it("goes when an app opens on the phone, and back when it closes", async () => {
+      useCameraView.setState({ view: "phoneOs" });
+      renderAll();
+      act(() => useOsStore.getState().open("todo"));
+      await waitFor(() => expect(offScreen("phone")).toBe(true));
+      act(() => useOsStore.setState({ windows: [] }));
+      await waitFor(() => expect(offScreen("phone")).toBe(false));
+    });
   });
 });

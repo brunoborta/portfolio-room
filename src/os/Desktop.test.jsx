@@ -266,6 +266,22 @@ describe("Desktop: where a dragged file would land", () => {
   });
 });
 
+describe("Desktop: the achievements counter", () => {
+  // Part of the wallpaper: icons and windows go over it, drawn after it.
+  it("lies under the icons and the windows", () => {
+    render(<Desktop />);
+    act(() => useOsStore.getState().open("todo"));
+    const counter = screen.getByTestId("egg-counter-monitor");
+    const before = (other) =>
+      Boolean(
+        counter.compareDocumentPosition(other) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+      );
+    expect(before(screen.getByRole("button", { name: /^Photos/ }))).toBe(true);
+    expect(before(screen.getByRole("dialog", { name: "todo.txt" }))).toBe(true);
+  });
+});
+
 describe("Desktop: hidden files", () => {
   const photosMenu = () => {
     fireEvent.contextMenu(screen.getByRole("button", { name: /^Photos$/ }));

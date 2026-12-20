@@ -2,6 +2,8 @@ import { gsap } from "gsap";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { keyframes, styled } from "styled-components";
 import { useIntro } from "../hooks/useIntro";
+import { useOsStore } from "../os/osStore";
+import { palette, pixelFont } from "../os/retro";
 import { useCameraView } from "../stores/cameraView";
 import { EGGS } from "./eggs";
 import { useEggs } from "./eggStore";
@@ -19,8 +21,9 @@ const placeOf = (view) =>
   view === "os" ? "monitor" : view === "phoneOs" ? "phone" : "page";
 
 // How many easter eggs were found. On the page it rests in a corner of the
-// room view; there is one inside BortaOS too, on the monitor (`monitor`)
-// and on the phone (`phone`). Only the one where the visitor is looking
+// room view; there is one inside BortaOS too, resting in the monitor's
+// corner (`monitor`) and on the phone's home screen (`phone`), where an
+// open app takes the whole screen. Only the one where the visitor is looking
 // moves: when an egg is found it slides in from the left edge, rolls to
 // the new count and slides back out, unless it was already resting in
 // view, where it only rolls. The count follows the achievement on screen,
@@ -31,8 +34,12 @@ export default function EggCounter({ place = "page" }) {
   );
   const view = useCameraView((s) => s.view);
   const introCompleted = useIntro((s) => s.introCompleted);
-  const resting = place === "page" && view === "room" && introCompleted;
+  const appOpen = useOsStore((s) => s.windows.length > 0);
   const here = placeOf(view) === place;
+  const resting =
+    introCompleted &&
+    here &&
+    (place === "monitor" || (place === "phone" ? !appOpen : view === "room"));
 
   const ref = useRef(null);
   const motion = useRef(null);
@@ -137,9 +144,21 @@ const Counter = styled.p`
     bottom: calc(5rem + env(safe-area-inset-bottom));
   }
 
-  /* Inside BortaOS: in its screen's corner, above the windows, and clipped
+  /* Inside BortaOS: in its screen's corner (on the monitor, under the icons
+     and windows, like the wallpaper), and clipped
      by the screen's edge as it slides out. The monitor's desktop is 1024
-     px wide and shown smaller. */
+     px wide and shown smaller. Written like the icons' names there, in
+     the system's pixel font, color and shadow. */
+  ${({ $place }) =>
+    $place !== "page" &&
+    `
+    && {
+      font: 400 17px ${pixelFont};
+      color: ${palette.label};
+      text-shadow: 1px 1px 0 ${palette.labelShadow};
+      opacity: 1;
+    }
+  `}
   ${({ $place }) =>
     $place === "monitor" &&
     `
@@ -147,7 +166,7 @@ const Counter = styled.p`
       position: absolute;
       left: 16px;
       bottom: 16px;
-      z-index: 100000;
+      z-index: auto;
       font-size: 18px;
     }
   `}

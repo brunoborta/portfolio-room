@@ -124,6 +124,8 @@ const Desktop = () => {
       onKeyDown={(event) => event.key === "Escape" && closeMenu()}
     >
       <Wallpaper center={entries["contact-me"].desktop} />
+      {/* Part of the wallpaper: the icons and windows after it go over it. */}
+      <EggCounter place="monitor" />
 
       {visibleEntries(childrenOf("desktop"), showHidden).map((entry) => {
         const at = positionOf(entry.id);
@@ -171,7 +173,6 @@ const Desktop = () => {
       })}
 
       <ContextMenu />
-      <EggCounter place="monitor" />
       <Achievement place="monitor" />
 
       {dragging && (
