@@ -13,6 +13,7 @@ export const EGGS = [
   // Dragoncraft, from the desktop or from its project folder.
   { id: "dragon", song: "My Favourite Game", artist: "The Cardigans" },
   { id: "trash", song: "Bye Bye Bye", artist: "NSYNC" },
+  // Show hidden files, turned on in BortaOS.
   {
     id: "hidden",
     song: "I Still Haven't Found What I'm Looking For",

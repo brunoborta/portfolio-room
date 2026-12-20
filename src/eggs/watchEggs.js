@@ -19,7 +19,6 @@ function opened(entryId) {
   if (entryId === "project-4-exe") eggs.find("oops");
   if (entryId === "movie-scratch") eggs.find("scratch");
   if (entryId === "koenig") eggs.find("king");
-  if (entries[entryId]?.hidden) eggs.find("hidden");
 }
 
 // Finds the easter eggs that show in other stores: the theme, the camera,
@@ -36,7 +35,9 @@ export function watchEggs() {
     useVaultCard.subscribe(({ open }) => {
       if (open) eggs().seeChapter(1);
     }),
-    useOsStore.subscribe(({ windows, trashed }, before) => {
+    useOsStore.subscribe(({ windows, trashed, showHidden }, before) => {
+      // Show hidden files, from the desktop's menu or the phone's.
+      if (showHidden && !before.showHidden) eggs().find("hidden");
       const was = new Set(before.windows.map((w) => w.entryId));
       windows
         .filter((w) => !was.has(w.entryId))

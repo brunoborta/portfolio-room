@@ -13,7 +13,7 @@ describe("watchEggs", () => {
   beforeEach(() => {
     localStorage.clear();
     useEggs.setState({ found: [], queue: [], chapters: [], projects: [] });
-    useOsStore.setState({ windows: [], trashed: [] });
+    useOsStore.setState({ windows: [], trashed: [], showHidden: false });
     useTheme.setState({ isLight: true });
     stop = watchEggs();
   });
@@ -91,11 +91,17 @@ describe("watchEggs", () => {
   // könig.jpg, hidden in Photos: about-me.txt says to go and check it.
   it("finds the king when könig.jpg opens", () => {
     useOsStore.getState().open("koenig");
-    expect(found()).toContain("king");
+    expect(found()).toEqual(["king"]);
   });
 
-  it("finds a hidden file when one opens", () => {
+  // Found as the hidden files show, on the monitor or on the phone; not
+  // when one opens, nor when they hide again.
+  it("finds the hidden files when Show hidden files turns on", () => {
     useOsStore.getState().open("poem");
+    expect(found()).toEqual([]);
+    useOsStore.getState().setShowHidden(true);
+    expect(found()).toEqual(["hidden"]);
+    useOsStore.getState().setShowHidden(false);
     expect(found()).toEqual(["hidden"]);
   });
 
