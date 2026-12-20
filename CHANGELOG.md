@@ -3,6 +3,21 @@
 All notable changes to this project are written here. Versions follow
 [Semantic Versioning](https://semver.org).
 
+## [1.6.0] - 2026-12-20
+
+### Added
+- watchlist.xls and playlist.xls count the picks that are right, not
+  which ones: out of 10 for the movies, out of every achievement for the
+  songs.
+
+### Changed
+- movies.xls is now watchlist.xls.
+- Pictures in folders are as small as a file's icon: open one to see it.
+
+### Fixed
+- With the site open in more than one tab, achievements and answers
+  found in one are no longer lost by another.
+
 ## [1.5.1] - 2026-12-19
 
 ### Fixed
