@@ -3,6 +3,16 @@
 All notable changes to this project are written here. Versions follow
 [Semantic Versioning](https://semver.org).
 
+## [1.7.3] - 2026-12-20
+
+### Added
+- Screenshots in the project folders: Dragoncraft's title, menu and a game
+  under way; borta.eu's room at night, the Cristo and borta.exe's error.
+
+### Changed
+- Projects' screenshots keep enough pixels to be read. Photos stay as they
+  were.
+
 ## [1.7.2] - 2026-12-20
 
 ### Added
