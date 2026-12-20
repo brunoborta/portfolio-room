@@ -54,6 +54,19 @@ describe("projects", () => {
       ["source.url", "https://github.com/brunoborta/portfolio-room"],
     ]);
   });
+
+  // Its repository is private: the live game only.
+  it("tells about Dragoncraft and links the live game", () => {
+    const files = entries["project-1"].children.map((id) => entries[id]);
+    const content = (name) => files.find((f) => f.name === name).content;
+    expect(content("readme.txt").startsWith("Dragoncraft Versus")).toBe(true);
+    expect(content("readme.txt")).toContain("Flamecraft Duals");
+    expect(content("system.nfo")).toContain("--[ CHALLENGES ]");
+    const links = files.filter((f) => f.type === "url");
+    expect(links.map((e) => [e.name, e.url])).toEqual([
+      ["website.url", "https://dragoncraft.pages.dev/"],
+    ]);
+  });
 });
 
 describe("a .url file", () => {

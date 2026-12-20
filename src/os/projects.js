@@ -17,65 +17,297 @@ const SOON = (name) => `${name}\n\nBruno is still writing this one.`;
 // Paragraphs are one line each: the text window wraps them.
 const BORTA_README = `borta.eu
 
-My portfolio, and the room you are standing in.
+Well, this is a bit weird.
 
-It is a 3D model of my actual room. The camera takes you through it in four chapters, and the computer on the desk runs BortaOS 3.11: the system you are using right now.
+You are reading a file about my portfolio,
+inside a computer I made for my portfolio,
+inside my portfolio.
 
-Why: a portfolio you explore. Every object is there for a reason, and some of them hide easter eggs. Can you find them all?
+Anyway...
 
-Things to try:
-- turn the lights off
-- open everything
-- come back in December`;
+This is my room. My actual room. Well, a
+3D version of it. The real one is probably
+a little bit messier at the moment.
+
+I wanted to make a portfolio where you
+could get to know me a little bit while
+looking at the things I made. And I think
+you can learn quite a lot about someone
+just by looking around their room.
+
+What books do they have? What do they
+listen to? What do they keep on their
+desk? What do they have on their walls?
+
+So I made my room.
+
+And then I had a computer sitting on the
+desk. And it would be quite disappointing
+if you clicked on a computer and couldn't
+actually use it, wouldn't it?
+
+So I made an operating system too.
+
+And clearly things got a little bit out of hand.
+
+There are four chapters, a bunch of things
+to interact with and some easter eggs
+hidden around the room. Some of them are
+quite obvious. Some of them I would be
+very surprised if you found by accident.
+
+A few things I would recommend doing:
+
+- Turn the lights off.
+- Put some music on.
+- Play a game.
+- Mess around with this computer. You
+  can't really break anything. I think.
+- Come back in December.
+
+If you are curious about how any of this
+works, there is a system.nfo in this
+folder. I had quite a lot to say about it.
+
+Oh, and borta.exe doesn't work.
+
+You are already running it.`;
 
 // The window fits about 46 characters a line: the bars are 44.
-const BORTA_NFO = `============================================
-  borta.eu - system information
+const BORTA_NFO = `
+============================================
+  Dragoncraft Versus - system information
 ============================================
 
 --[ STACK ]---------------------------------
-- React 19, React Three Fiber 9, drei, three.js
-- zustand, styled-components, GSAP, wavesurfer.js, EmailJS
-- Vite, Vitest, ESLint
-- Blender, for the model and the light
-- GitHub Actions & Pages, Cloudflare
+- TypeScript, React 18, Vite, motion
+- Node, WebSockets (ws)
+- Web Audio API
+- Vitest
+- Cloudflare Pages for the website, Fly for the server
 
 --[ ARCHITECTURE ]--------------------------
-- Everything runs in the browser. No server, no database, no accounts: the site is a folder of static files on GitHub Pages, behind Cloudflare. Nothing to keep alive, nothing to scale, and it costs nothing to run. The only thing that leaves the page is the contact form, sent through EmailJS.
-- One WebGL canvas holds the room. A camera rig flies between views, one per chapter.
-- BortaOS is plain React, drawn onto the monitor and onto the phone, with a store of its own: windows, files, the trash.
-- The state lives in small zustand stores, one per concern: the camera, BortaOS, the intro, the easter eggs. No feature knows about the eggs: a watcher listens to the other stores and decides what counts as found, so a new egg never touches the code it hides in.
-- Your progress stays with you. The eggs you found and your answers are saved in localStorage, through zustand's persist: no login, nothing sent anywhere. What you do in BortaOS is for the visit only: a reload brings the system back as it was.
-- The light is baked, not computed. I bake from Blender the day, night and Christmas lightmaps into WebP images, and the browser only paints them on. The date picks the season.
-
---[ LOADING ]-------------------------------
-- The room opens as soon as its code, models and light are in. Everything else waits.
-- Only the current season is downloaded: at Christmas the aquarium and the normal lightmaps are never fetched, and the rest of the year the tree isn't.
-- The materials are unlit: the GPU paints the baked light, it doesn't compute any.
-- The song waits for the room, then streams in the background. Its waveform is worked out ahead of time, so it plays before it has fully arrived. It is mono at 48 kbps. The fact that the recording is old also helps: it has almost no treble to store.
-- Every picture and video is cut to the size it is seen at: the monitor's video is 640 px wide, the gramophone's picture 400 px.
+- A monorepo with five packages: engine, ai, protocol, web and server.
+- The engine is the whole game. It knows nothing about React, the browser, the server or who is playing it. Give it a game and an action and it gives you a new game. I can play an entire match without drawing a single pixel.
+- The same engine runs in three places: on your phone when you play against the machine, inside the machine's head when it is considering what to do (more about that later), and on the server when you play against a friend.
+- The protocol is shared between the website, the server and the bots I use to try to break the server.
+- There is no Math.random in the engine. Even the order in which you take the tokens out of the bag comes from a seed. Give me the seed and everything both players did and I can reproduce the entire match, including all the things that were supposed to be random. Thanks Slay the Spire for giving me the idea.
 
 --[ TECHNICAL CHALLENGES ]------------------
-- Real light on a phone. A dozen real-time lights with shadows would melt a phone, so the light is baked: Blender's Cycles path-traces the room once and stores only the light, no color, in a second UV map, one texture per model. Day and night share those UVs, and a custom shader crossfades between them, which is why the lights fade instead of snapping. An 8-bit texture clips the lamps' hotspots, so the bake halves the light and the shader doubles it back. The colors live in code, so repainting a wall needs no rebake. Christmas is a second set over the same UVs, and each set is less than 1 MB.
-- Everything the bake can't see. Baked light is frozen in place, so anything that moves can't use it: the clock's hands (they follow your own time) and the gramophone's crank get flat colors, dimmed by the same night value as the rest of the room. The Christmas bulbs twinkle out of step with each other: each bulb's phase hides in its vertex color, and the shader pulses only their glow, never the baked light. Before I baked everything, I had live lights. The website was cool with it, but not that beautiful: the GPU recalculate the light every frame. To make a 60fps, the light try to approximate using shadow maps, which cause the shadow to be a bit sawed. Baking, the gpu doesn't need to do anything in runtime, so the calculation is not approximated, and the shadows are more beautiful. The shadow doesn't change when I spin the chair or the gramophone's crank, but it's the price... 
-- A computer inside the scene. BortaOS is real DOM, not a texture: it is laid onto the monitor's quad with a CSS 3D transform that follows the camera, and that breaks everything a browser assumes. The pointer arrives in screen pixels and has to be divided by the monitor's on-screen scale before any drag makes sense. Focusing a text field made the browser scroll its hidden containers to "show" it, throwing the whole screen off the monitor, so they are pinned back on every scroll. The screen must take your clicks without stealing the room's, and the keyboard can't reach it until you sit down at it. This was quite tricky to make, but the result is good.
-- An operating system from scratch, and it isn't a canvas. BortaOS is plain HTML rendered by React: a 1024 x 496 px desktop laid onto the monitor with a CSS 3D transform (a matrix3d the browser recomputes as the camera moves). Being DOM is the whole point: the text is real text, the editor is a real textarea with your real keyboard, the files are buttons you can tab to, and the Dragoncraft window runs my actual game in an iframe. On a canvas I would have had to write all of that by hand.
-  - The system is data. The files are a static tree: an id, a type, the app that opens it, its children. Everything you change lives in one zustand store, as layers over that tree: where each file was moved, where each icon sits, what is in the trash, what you rewrote, whether hidden files show. The tree itself never changes, so a reload is a clean reinstall.
-  - The window manager is that store too. A window is { x, y, w, h, z }: focus is the highest z, a new window opens 24 px below and right of the last one and is clamped inside the screen, and a file that is already open comes to the front instead of opening twice. Each file names its app (text, folder, image, spreadsheet, snake, game, error) and a single component picks it.
-  - Drag and drop is written from scratch on pointer events. A 3 px threshold tells a drag from a click, and the click that ends a drag is swallowed. What you drop on is found with elementFromPoint and the nearest [data-drop]: a folder takes the file, the trash deletes it, the desktop places it. Iframes would swallow the pointer mid-drag, so they stop listening while you drag. On a phone, holding a finger opens the right-click menu, since iOS has no contextmenu event for it.
-  - The icons are 16 x 16 pixel art, drawn as SVG rects with crisp edges, so they stay sharp at any scale, even in perspective.
-  - The same store runs on the phone, where the topmost window is the app on screen and Back closes it. One system, two shells.
-- One site for mouse and touch. Instead of going for media queries everywhere, the site asks what you point with. With a mouse you get a custom cursor and the monitor. With a finger the monitor is too small, so chapter 3 is the phone on the desk: its home screen is drawn at the size of your real screen, then projected every frame onto the 3D phone's four corners with a matrix3d (drei's own 3D mode misplaces it in iOS Safari). When you tap it, the app opens exactly where its icons were. Why? Well, why not?
-- A camera that frames, not just flies. Only the room's view is placed by hand. Every other view is worked out from the scene itself: the screen's plane and corners say where to stand so it fills your window, at any aspect ratio. Every move starts from wherever the camera is, so changing your mind mid-flight never jumps.
-- Blender, from zero. The whole modeling in Blender was a new thing to me, and a bake is merciless with geometry: every model needs a second UV map with no overlaps, and two faces in the same place bake black (the curtain rod did). So the bake scene is built by a script (baking by hand means re-unwrapping, re-placing the lamps and re-exporting every model each time, a pain in the a**): now I can import the models, fix them, add the lamps, the sconce and the tree, bake, and write the models back, checking that every node name still matches the React components that draw them. Yay!`;
+- Making a physical game digital. This is quite interesting because when I started I was thinking about how to reproduce the experience of playing the physical game. And then I started thinking about what I could do BETTER than the physical game. If you have a card in your hand and the pattern is already on the board, why wouldn't I tell you? If you are holding a token and there is a place on the board that would complete one of your cards, why wouldn't I show you? How many breads are still in the bag? Well, tap the bag. Of course, part of being good at the physical game is being able to see all of that by yourself, so you can turn the hints off. I like having the choice.
+- Teaching a computer how to play a board game. Oh boy. There are only 19 spaces on the board. How complicated can it be? A potion alone can give you more than 170 possible swaps. And that can be ONE decision of ONE turn. A bread gives you another token, which can be another bread, a plant can activate another plant, and so on. So when the machine is deciding where to put a token, it would be quite nice if it knew what it could do AFTER putting it there.
+  - First of all, it can't cheat. I have the entire game in memory, including your cards, the order of the tokens in the bag and the cards you are going to draw. It would be very easy to make a ridiculously good opponent with that information. The machine receives the same information a player would receive. To play a possible future, it has to make up the parts of the game it doesn't know, using the cards and tokens that are still unaccounted for. Hard does that three times and averages the results. Sometimes it makes a very good move against a hand you don't have. Well, so can you.
+  - Medium tries the possible actions, evaluates the board they leave behind and takes into consideration how much it is helping you too. Hard tries to play the rest of the turn. It keeps the eight most promising sequences of actions, plays a little further on each of them, keeps the best eight again and so on (beam search). Otherwise I would probably still be waiting for it to finish its first turn.
+  - How hard should Hard be? I made the machine play against Medium and started changing how many possibilities it could explore and how many times it could guess the hidden information. Going from 4 possibilities and 2 guesses to 8 and 3 took its average score from 25.8 to 28.8. Going to 16 and 4 gave me another 1.4 points, but the worst decision took 248 ms. The AI runs on the main thread. A quarter of a second in which your phone can't do anything so the machine can beat you by another point and a half? Nah. With 8 and 3 it took around 9 ms per decision, 81 ms at worst in those tests.
+  - Making Easy was surprisingly interesting. The first Easy just picked a random legal action. It was terrible. It would score around 3 points against Medium's 14. There is very little satisfaction in beating someone who doesn't seem to be playing the game at all. So now Easy knows how to play exactly like Medium, but has a 45% chance of ignoring its own idea at each decision. A turn has around five decisions, so it actually manages to follow the whole plan about 5% of the time. You can see it building something and then completely screwing it up. It scores around 9 now. I don't let it forget to score a finished card though, that just looks like a bug.
+- The most expensive thing in the AI was looking at the board. Each recipe is a pattern of three tokens. To see if you completed one I can rotate the pattern six times and try each rotation on each of the 19 spaces of the board. Quite simple. And quite fast too, when YOU are playing.
+  - To estimate what a single board offers the other player, Hard can do around 13,000 cell checks. And it has dozens of boards to look at before deciding what to do. I was creating coordinate objects, adding hex coordinates, converting them to strings ("q,r") and looking them up in a map over and over again.
+  - The funny thing is that I already know every possible place every card can be completed before you even start playing. The board doesn't change its shape, neither do the cards. So I calculate all of that once. For the AI the board becomes 19 small integers and checking a cell becomes an array access and a bitwise AND.
+  - I kept the original implementation in the engine because it is much easier to understand, and I have tests that make sure both implementations agree. I quite like this solution.
+- Playing a game that already happened. In the beginning, when the machine played, you would have a board, wait a little bit and have a completely different board. What the hell happened? React was doing exactly what I asked it to do, rendering the current state of the game. The problem is that I wanted to see all the states in between.
+  - Every action in the game leaves an entry in a log. So the difference between the log you saw and the one you just received is basically a script of what I have to animate. I reconstruct the board after each of those events and play them one by one. While you are watching a dragon move a token, the game might already be several actions ahead of you.
+  - The tokens also need an identity. Two breads are exactly the same thing as far as the rules are concerned, but if one of them moves across the board I need to know WHICH bread moved. And if you undo a move, I need to know how to play it backwards too.
+- Playing in silence is terrible. When you play a physical board game in silence it is actually not that silent. You are talking to your friend, picking things up, putting them down, shuffling cards, moving pieces around. The first version of this game was completely silent and it felt so weird. You can use emotes when playing online, but it is not the same.
+  - I started making sounds with the Web Audio API, a few oscillators and some noise, so I could hear the game while I was building it. The game asks for a sound by what happened (draw, place, stack, score, etc.) and I can replace those little synthesized sounds with recorded ones individually. There can be several recordings of the same action, and even versions of the same sound in different pitches, so a sequence of actions can go up in pitch without getting any shorter.
+- Playing against a friend. You create a room, give your friend a six digit PIN and play. That's pretty much everything you need to know as a player. Unfortunately I needed to know a little bit more than that.
+  - Whose board is the right one? The server's. Both phones receive their own version of the game, without the information they are not supposed to have. Every move says which version of the game you were looking at when you made it. If the game has already changed, the server refuses the move.
+  - What if you make a move, the server receives it and your wifi dies before you receive the answer? Did you play or didn't you? If I send the move again I might play twice. If I don't, I might never play at all. The messages are numbered, so I can send the same one again and the server knows whether it already dealt with it.
+  - What if you close the browser? Your phone keeps a token that identifies your seat in the room. When you come back you can sit there again.
+  - What if the server dies? Remember the seed and the actions? Each room has a file with those. The server writes the move before telling anyone it happened, and when it starts again it plays the matches back to get to where everybody was. Having a deterministic engine turned out to be quite handy.
+  - What if your friend goes to make a sandwich in the middle of the game? In a physical game I can look at him. Here you have 3 minutes. In the last 30 seconds a fuse starts burning around the board, you can hear it, and in the last 10 you can hear a heartbeat too. When the time is over the game finishes your turn for you. Thanks Hearthstone for the idea.
+- How do I test all of that? I would have to be playing on two phones, turning the wifi on and off, refreshing the page, killing the server at very specific moments and somehow remembering exactly what I did when something went wrong. So I made a chaos harness.
+  - Two bots play a whole match against each other through the server. Meanwhile I disconnect them, reload them, delay messages, deliver them twice, deliver them in the wrong order, kill the server while it is writing a move, start it again and sometimes kill it AGAIN while it is starting.
+  - After every message I check what each player thinks the game is against what the server says that player should be seeing.
+  - Time is fake. If the next interesting thing is a timeout in 3 minutes I just move the clock 3 minutes ahead. And all the chaos comes from a seed too, so when something breaks I get the command to reproduce that exact disaster.
+  - In one of those runs I played 4,000 matches, 1,000 of each game mode. 892 times the server died after writing a move but before answering the player. 380 times it died while trying to come back to life. All 4,000 matches finished, both players agreed with the server and every single match could be replayed byte for byte. Yay!
+- Two plants. A plant can activate a neighbouring token. That token can be another plant. Now imagine two plants next to each other and absolutely nothing else around them. The first plant activates the second one. The second plant activates the first one. The first plant activates the second one...
+  - This bug survived for months. I already had tests making the machine play entire games against itself at different difficulties. Easy against Medium, Medium against Hard, etc. What I didn't have was Medium against Medium. Apparently Medium is particularly good at creating this very specific situation when it is playing both sides of the board.
+  - The fix? A plant remembers which plants have already been activated in that chain. Finding the bug was considerably more complicated than fixing it.`;
+
+const DRAGONCRAFT_README = `Dragoncraft Versus
+
+My girlfriend loves a board game called
+Flamecraft Duals. And so do I.
+
+Unfortunately, one of the requirements
+for playing a physical board game is
+being physically in the same place.
+
+We don't see each other as often as we'd
+like to, so I had an idea. What if I made a digital version of it so we could play together whenever we wanted?
+
+So I did.
+
+Turns out she really likes playing the
+BOARD game.
+
+Fair enough. So do I.
+
+But now I can also play it with people
+who live hundreds or thousands of
+kilometres away from me. And whenever
+none of them feel like playing, I have
+three little artificial intelligences
+that have absolutely no say in the
+matter.
+
+Anyway...
+
+Dragoncraft Versus is my digital take
+on Flamecraft Duals, with its own theme,
+names and identity.
+
+The dragons are hungry. You have a bag
+full of food and a handful of recipes.
+
+Your job is to feed them. Pretty simple, right?
+
+Let's say one of your recipes asks for
+bread, bread and meat, in a straight line.
+The two breads are already next to each
+other on the board. All you need is a
+piece of meat at either end.
+
+You reach into the bag.
+It's a plant.
+
+Well, sh*t.
+
+But a plant can activate a neighbouring
+token. And what does a bread do? It lets
+you draw another token from the bag.
+
+So you put the plant next to one of the
+breads, activate it and reach into the
+bag again.
+
+It's another bread.
+
+You see where this is going...
+
+Now, the interesting part is that you
+and your opponent share the same board.
+That very clever move you just spent two
+minutes thinking about might have
+completed three of their recipes too.
+
+And you have absolutely no idea what
+they have in their hand.
+
+--[ HOW TO PLAY ]---------------------------
+
+You can play against the machine, against
+a friend online or by yourself in Solo.
+
+If you are playing against the machine:
+
+- Easy knows how to play. Sometimes.
+- Medium is a decent opponent.
+- Hard is an a**hole.
+
+If you are playing against a friend,
+create a room and send them the six-digit
+PIN. That's it. No accounts, no passwords,
+nothing to install, no questions asked.
+
+There are four game modes: Standard,
+Gourmet, Cauldron and Gourmet Cauldron. I would start with Standard.
+
+I designed the game to be played on a
+phone, so if you are reading this on a
+computer, give it a try on your phone too or here in this virtual computer.
+
+--[ A LITTLE SECRET ]-----------------------
+
+The machine doesn't know what cards you
+have. It doesn't know what token it is
+going to draw either.
+
+If you are wondering how the hell it
+manages to play without knowing any of
+that, have a look at system.nfo.
+
+One thing I didn't expect when I started
+making a digital version of a board game
+was how much it would make me appreciate
+the little things about playing the
+physical one.
+
+The sound of the pieces, picking a token
+out of a bag without looking, watching
+the other person think, the conversation
+in between turns...
+
+I tried to bring some of that into the
+game.
+
+I still prefer playing it at a table
+though.
+
+But if the person you'd like to play
+with is a little too far away to sit
+across from you, Dragoncraft.exe is
+right here in this folder.
+
+Or open website.url and play it in your actual browser, outside of fake computers. Just keep in mind that I designer this game to be played on a phone.
+
+Have fun :)`;
+
+const DRAGONCRAFT_NFO = `============================================
+  Dragoncraft Versus - system information
+============================================
+
+--[ STACK ]---------------------------------
+- TypeScript, React 18, Vite, motion
+- Node, WebSockets (ws), Web Audio API
+- Vitest
+- Cloudflare Pages for the website, Fly for the server
+
+--[ ARCHITECTURE ]--------------------------
+- A monorepo with five packages: engine, ai, protocol, web and server. The website, the server and the bots I use to try to break the server all speak the same protocol.
+- The engine is the whole game. Give it a game and an action and it gives you a new game, leaving the old one alone. I can play an entire match without drawing a single pixel.
+- That same engine runs on your phone when you play against the machine, inside the machine's head when it is considering what to do, and on the server when you play against a friend.
+- There is no Math.random in the engine. Even the order in which you take the tokens out of the bag comes from a seed. Give me the seed and everything both players did and I can reproduce the entire match, including all the things that were supposed to be random. Thanks Slay the Spire for giving me the idea.
+
+--[ CHALLENGES ]----------------------------
+- Making a physical game digital. When I started I was thinking about how to reproduce the experience of playing the physical game. And then I started thinking about what I could do BETTER. If the pattern on a card in your hand is already on the board, why wouldn't I tell you? If you are holding a token and there is a place that would complete one of your cards, why wouldn't I show you? How many breads are still in the bag? Well, tap the bag. Of course, part of being good at the physical game is being able to see all of that by yourself, so you can turn the hints off.
+  - One thing I completely underestimated was the sound. The first version was silent and it was terrible. Playing a board game in silence with a friend is actually quite noisy. You are shuffling cards, picking things up, putting them down, talking to your friend and all. Here you can send an emote, but it's not quite the same...
+  - I started with a few oscillators and some noise in the Web Audio API. The game asks for a sound by what happened (draw, place, stack, score, etc.), so I could replace those little sounds with recordings one by one. The same action can have several takes, and I even have versions of the same recording in different pitches so a sequence of sounds can go up in pitch without getting any shorter.
+
+- Teaching a computer how to play a board game. There are only 19 spaces on the board. How complicated can it be? Well, a potion alone can give you more than 170 possible swaps. And that can be ONE decision of ONE turn. A bread gives you another token, which can be another bread, a plant can activate another plant and so on. It would be quite nice if the machine knew what it could do AFTER putting the token there.
+  - First of all, it can't cheat. I have your cards, the order of the tokens in the bag and the cards you are going to draw, all in memory. The machine only gets what a player would see. To try a move it has to make up the parts of the game it doesn't know, using the cards and tokens still unaccounted for. Hard does that three times and averages the results. Sometimes it makes a very good move against a hand you don't have. Well, so do I.
+  - Medium tries moves and evaluates the board they leave behind, including how much it is helping you. Hard tries to play the rest of the turn. It keeps the eight most promising sequences of actions, plays a little further on each of them, keeps the best eight again and so on (beam search).
+  - Where was it spending most of its time? Looking at the board. A recipe is a pattern of three tokens. I rotate it six ways and try each rotation on each of the 19 spaces. Quite fast when YOU are playing. Hard can do around 13,000 cell checks just to estimate what ONE board offers you. And it has dozens of boards to look at. I was adding hex coordinates, creating objects, converting the coordinates to strings ("q,r") and looking them up over and over again.
+  - The funny thing is that I know every possible place every card can be completed before you even start playing. Neither the board nor the cards change shape. So I calculate all of that once. For the AI the board becomes 19 small integers and checking a cell becomes an array access and a bitwise AND. I kept the original implementation in the engine because it is much easier to understand, and I have tests that make sure the two agree.
+  - Why eight sequences and three guesses? I made Hard play 20 games against Medium. Going from 4 and 2 to 8 and 3 took its average score from 25.8 to 28.8. Going to 16 and 4 bought me another 1.4 points, but the worst decision took 248 ms. The AI runs on the main thread. A quarter of a second in which your phone can't do anything so the machine can beat you by another point and a half? Nah. With 8 and 3 it took around 9 ms per decision, 81 ms at worst in those tests.
+  - Making Easy was surprisingly interesting. The first Easy just picked a random legal action. It scored around 3 points against Medium's 14. There is very little satisfaction in beating someone who doesn't seem to be playing the game at all. So now Easy knows how to play exactly like Medium, but has a 45% chance of ignoring its own idea at each decision. In five of those decisions it has about a 5% chance of sticking to the plan all the way through. You can see it building something and then completely screwing it up. It scores around 9 now. I don't let it forget to score a finished card though, that just looks like a bug.
+
+- Playing a game that already happened. In the beginning, when the machine played, you would have a board, wait a little bit and have a completely different board. What the hell happened? React was doing exactly what I asked it to do, rendering the current state of the game. I wanted to see all the states in between.
+  - The game already had a log. The difference between the log you saw and the one you just received is basically a script of what I have to animate. I reconstruct the board after each event and play them one by one. While you are watching a token move, the game might already be several actions ahead of you.
+  - Two breads are exactly the same thing as far as the rules are concerned, but if one of them moves across the board I need to know WHICH bread moved. So the tokens get an identity that follows them around the board. And if you undo a move I have to play the whole thing backwards too.
+
+- Playing against a friend. You create a room, give your friend a six digit PIN and play. That's pretty much everything you need to know as a player. Unfortunately I needed to know a little bit more than that.
+  - Whose board is the right one? The server's. Each phone gets its own view of the game. A move says which version of the game you were looking at when you made it. If the game has already changed, the server refuses the move.
+  - What if you make a move and your wifi dies before you receive the answer? Did you play or didn't you? If I send the move again I might play twice. If I don't, I might never play at all. The messages are numbered, so I can send the same one again and the server knows whether it already dealt with it. Even if you close the browser, your phone keeps a token that brings you back to your seat.
+  - What if the server dies? Remember the seed and the actions? Each room has a file with those. The server writes the move before telling anyone it happened, and when it starts again it plays the matches back to get to where everybody was.
+  - What if your friend goes to make a sandwich in the middle of the game? At a real table I can give him a look. Here you have 3 minutes. In the last 30 seconds a fuse starts burning around the board, hissing, with a heartbeat for the last 10. When time is up the game finishes your turn for you. Thanks Hearthstone for the idea.
+
+- How do I test all of that? I would have to be playing on two phones, turning the wifi on and off, refreshing the page, killing the server at very specific moments and somehow remembering exactly what I did when something went wrong. So I made a chaos harness.
+  - Two bots play a whole match through the server. Meanwhile I disconnect them, reload them, delay messages, deliver them twice, deliver them in the wrong order, kill the server while it is writing a move, start it again and sometimes kill it AGAIN while it is starting. After every message I check what each player thinks the game is against what the server says that player should be seeing.
+  - Time is fake. If the next interesting thing is a timeout in 3 minutes I just move the clock 3 minutes ahead. And all the chaos comes from a seed too, so when something breaks I get the command to reproduce that exact disaster.
+  - In one run I played 4,000 matches, 1,000 of each mode. 892 times the server died after writing a move but before answering the player. 380 times it died while trying to come back to life. All 4,000 matches finished, nobody got out of sync and every single match could be replayed byte for byte. Yay!
+  - And you know what managed to break the game for months? Two plants. A plant can activate a neighbouring token. Now put two plants next to each other with absolutely nothing else around them. The first plant activates the second one. The second plant activates the first one. The first plant activates the second one...
+  - I already had tests playing Easy against Medium, Medium against Hard, etc. What I didn't have was Medium against Medium. Apparently Medium is particularly good at creating this very specific situation when it plays both sides of the board. The fix? Keep track of which plants have already been activated in that chain. Finding the bug was considerably more complicated than fixing it.`;
 
 const PROJECTS = [
   {
     id: "project-1",
     name: "Dragoncraft",
     exe: { name: "Dragoncraft.exe", icon: "dragon", app: "dragoncraft" },
-    readme: SOON("Dragoncraft"),
-    nfo: SOON("Dragoncraft - system information"),
+    readme: DRAGONCRAFT_README,
+    nfo: DRAGONCRAFT_NFO,
+    // Its repository is private: no source.url.
+    website: "https://dragoncraft.pages.dev/",
   },
   {
     id: "project-2",
