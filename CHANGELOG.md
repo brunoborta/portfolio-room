@@ -3,6 +3,22 @@
 All notable changes to this project are written here. Versions follow
 [Semantic Versioning](https://semver.org).
 
+## [1.7.0] - 2026-12-20
+
+### Added
+- One Step Closer, a 17th achievement, for half the movies in
+  watchlist.xls right.
+
+### Changed
+- Inside BortaOS the achievements counter stays in view: in the
+  monitor's corner, under the icons and windows, and on the phone's home
+  screen. It is written like the icons' names.
+
+### Fixed
+- On phones the achievements counter no longer covers My Work Vault's
+  card.
+- The chapter cards' number stays round on phones.
+
 ## [1.6.0] - 2026-12-20
 
 ### Added
