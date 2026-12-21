@@ -3,6 +3,14 @@
 All notable changes to this project are written here. Versions follow
 [Semantic Versioning](https://semver.org).
 
+## [1.7.4] - 2026-12-21
+
+### Fixed
+- contact-me checks its fields before sending: an empty form no longer goes
+  out, nor gives the achievement. Each field says what is wrong under it.
+- Show hidden files' box is drawn in pixels, on the font's grid, instead of
+  a character phones turned into a colored emoji.
+
 ## [1.7.3] - 2026-12-20
 
 ### Added
