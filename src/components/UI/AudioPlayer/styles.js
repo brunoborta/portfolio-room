@@ -1,7 +1,12 @@
 import styled from "styled-components";
 
-// A laptop's short screen: the full-size card would cover a quarter of it.
-const SHORT = "@media (min-width: 769px) and (max-height: 800px)";
+// A laptop's short screen (1280x631, a MacBook Air's 1440x790): the card's
+// full-size text, button and waveform would make it too tall for it. Only
+// with a mouse: a tablet lying down is as short, and takes the touch width.
+const SHORT =
+  "@media (min-width: 769px) and (max-height: 800px) and (hover: hover) and (pointer: fine)";
+// A touch screen, a tablet's included, whatever its width.
+const TOUCH = "@media not ((hover: hover) and (pointer: fine))";
 
 export const Container = styled.div`
   display: grid;
@@ -34,8 +39,15 @@ export const Container = styled.div`
     grid-template-columns: 6rem 1fr;
   }
 
+  /* A tablet wider than 768px would fall back to 40dvw and get a smaller
+     card than a smaller tablet: touch screens keep the phone's width, up to
+     the card's full size. */
+  ${TOUCH} {
+    width: min(92dvw, 44rem);
+  }
+
+  /* As wide as on any desktop: only its height is kept down. */
   ${SHORT} {
-    width: 30dvw;
     grid-template-columns: 7rem 1fr;
   }
 `;
