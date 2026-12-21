@@ -7,9 +7,6 @@ import { openContact } from "./contact";
 
 const TAGLINE = "Creative developer. Part-time wizard, full-time debugger.";
 
-// Room between a pill and the cursor wrapped around it, in pixels.
-const CURSOR_GAP = 4;
-
 // The site's name, big at the bottom and blended into the room it crosses,
 // once the intro has told it; over it, quick links for whoever would rather
 // not look around.
@@ -25,21 +22,11 @@ export default function SiteHeader() {
       <Tagline>{TAGLINE}</Tagline>
       <Links aria-label="Quick links">
         {LINKS.map(({ label, href }) => (
-          <a
-            key={label}
-            href={href}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-cursor-gap={CURSOR_GAP}
-          >
+          <a key={label} href={href} target="_blank" rel="noopener noreferrer">
             {label}
           </a>
         ))}
-        <button
-          type="button"
-          onClick={openContact}
-          data-cursor-gap={CURSOR_GAP}
-        >
+        <button type="button" onClick={openContact}>
           Contact me
         </button>
       </Links>

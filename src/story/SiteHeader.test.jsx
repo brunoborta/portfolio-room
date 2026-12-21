@@ -51,6 +51,18 @@ describe("SiteHeader", () => {
     expect(header().textContent).toContain("Creative developer");
   });
 
+  // The cursor wraps each pill on its own border, as it does every button:
+  // no room asked between them.
+  it("lets the cursor wrap the pills on their border", () => {
+    pointer(true);
+    render(<SiteHeader />);
+    const pills = [
+      ...screen.getAllByRole("link"),
+      screen.getByRole("button", { name: "Contact me" }),
+    ];
+    pills.forEach((pill) => expect(pill.dataset.cursorGap).toBeUndefined());
+  });
+
   // For whoever would rather not look around.
   it("links straight to GitHub and LinkedIn, in a new tab", () => {
     pointer(true);
