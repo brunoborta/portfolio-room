@@ -7,6 +7,22 @@ const STORAGE_KEY = "borta-easter-eggs";
 
 const addTo = (list, item) => (list.includes(item) ? list : [...list, item]);
 
+// The eggs that come from adding up steps, in the order they are given.
+function earned({ found, chapters, projects, answers, movieAnswers }) {
+  const ids = [];
+  if (CHAPTERS.every((c) => chapters.includes(c))) ids.push("chapters");
+  if (PROJECTS.every((p) => projects.includes(p))) ids.push("projects");
+  const right = RIDDLES.filter((r) => movieAnswers[r.clue] === r.movie);
+  // Halfway there: half the clues, rounded up, however many there are.
+  if (right.length >= Math.ceil(RIDDLES.length / 2)) ids.push("halfway");
+  if (right.length === RIDDLES.length) ids.push("movies");
+  const solved = PLAYLIST.every(
+    (egg) => found.includes(egg.id) && answers[egg.id] === egg.artist
+  );
+  if (solved) ids.push("playlist");
+  return ids;
+}
+
 // The easter eggs found so far, kept across visits. `queue` holds the
 // achievements still to show, one at a time; `answers` the artist picked
 // for each song in playlist.xls, `movieAnswers` the movie picked for each
@@ -25,42 +41,36 @@ export const useEggs = create(
         const { found, queue } = get();
         if (!eggById[id] || found.includes(id)) return;
         set({ found: [...found, id], queue: [...queue, id] });
+        // The last egg found can complete the playlist already answered.
+        get().check();
       },
+
+      // Finds every egg that what was done so far already earns. Runs after
+      // each step, and when the saved progress is loaded: an achievement
+      // added after a visit is then given for what was done back then.
+      check: () => earned(get()).forEach((id) => get().find(id)),
 
       // The first achievement in the queue has been shown.
       shown: () => set({ queue: get().queue.slice(1) }),
 
       seeChapter: (n) => {
-        const chapters = addTo(get().chapters, n);
-        set({ chapters });
-        if (CHAPTERS.every((c) => chapters.includes(c))) get().find("chapters");
+        set({ chapters: addTo(get().chapters, n) });
+        get().check();
       },
 
       openProject: (id) => {
-        const projects = addTo(get().projects, id);
-        set({ projects });
-        if (PROJECTS.every((p) => projects.includes(p))) get().find("projects");
+        set({ projects: addTo(get().projects, id) });
+        get().check();
       },
 
       answer: (id, artist) => {
-        const answers = { ...get().answers, [id]: artist };
-        set({ answers });
-        const { found } = get();
-        const solved = PLAYLIST.every(
-          (egg) => found.includes(egg.id) && answers[egg.id] === egg.artist
-        );
-        if (solved) get().find("playlist");
+        set({ answers: { ...get().answers, [id]: artist } });
+        get().check();
       },
 
       answerMovie: (clue, movie) => {
-        const movieAnswers = { ...get().movieAnswers, [clue]: movie };
-        set({ movieAnswers });
-        const right = RIDDLES.filter((r) => movieAnswers[r.clue] === r.movie);
-        // Halfway there: half the clues, rounded up, however many there are.
-        if (right.length >= Math.ceil(RIDDLES.length / 2)) {
-          get().find("halfway");
-        }
-        if (right.length === RIDDLES.length) get().find("movies");
+        set({ movieAnswers: { ...get().movieAnswers, [clue]: movie } });
+        get().check();
       },
     }),
     {
@@ -72,6 +82,7 @@ export const useEggs = create(
         answers,
         movieAnswers,
       }),
+      onRehydrateStorage: () => (state) => state?.check(),
     }
   )
 );

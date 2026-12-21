@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { EGGS, PLAYLIST } from "./eggs";
+import { EGGS, PLAYLIST, PROJECTS } from "./eggs";
 import { RIDDLES } from "../os/movies";
 import { useEggs } from "./eggStore";
 
@@ -156,6 +156,63 @@ describe("easter eggs", () => {
     it("needs every other egg found first", () => {
       answerAll(false);
       expect(useEggs.getState().found).toEqual([]);
+    });
+  });
+
+  // A visitor who came before an achievement existed: what they did then
+  // is saved, but the check that gives it never runs again.
+  describe("achievements added after a visit", () => {
+    const KEY = "borta-easter-eggs";
+    const cameBack = async (state) => {
+      localStorage.setItem(
+        KEY,
+        JSON.stringify({
+          state: {
+            found: [],
+            chapters: [],
+            projects: [],
+            answers: {},
+            movieAnswers: {},
+            ...state,
+          },
+          version: 0,
+        })
+      );
+      await useEggs.persist.rehydrate();
+    };
+    const allMovies = Object.fromEntries(RIDDLES.map((r) => [r.clue, r.movie]));
+
+    it("gives One Step Closer to whoever had every movie right", async () => {
+      await cameBack({ found: ["movies"], movieAnswers: allMovies });
+      expect(useEggs.getState().found).toEqual(["movies", "halfway"]);
+      expect(useEggs.getState().queue).toEqual(["halfway"]);
+    });
+
+    it("gives both movie achievements, halfway first", async () => {
+      await cameBack({ movieAnswers: allMovies });
+      expect(useEggs.getState().found).toEqual(["halfway", "movies"]);
+    });
+
+    it("gives chapters and projects already seen", async () => {
+      await cameBack({ chapters: [1, 2, 3, 4], projects: PROJECTS });
+      expect(useEggs.getState().found).toEqual(["chapters", "projects"]);
+    });
+
+    it("gives nothing that was not earned", async () => {
+      await cameBack({ found: ["chair"], chapters: [1, 2] });
+      expect(useEggs.getState().found).toEqual(["chair"]);
+      expect(useEggs.getState().queue).toEqual([]);
+    });
+  });
+
+  describe("the last egg found after the playlist was answered", () => {
+    it("gives The Final Countdown", () => {
+      const [last, ...others] = PLAYLIST;
+      others.forEach((egg) => useEggs.getState().find(egg.id));
+      PLAYLIST.forEach((egg) => useEggs.getState().answer(egg.id, egg.artist));
+      expect(useEggs.getState().found).not.toContain("playlist");
+      useEggs.getState().find(last.id);
+      expect(useEggs.getState().found).toContain("playlist");
     });
   });
 
