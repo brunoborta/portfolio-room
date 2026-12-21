@@ -27,8 +27,9 @@ const field = css`
     outline-offset: -6px;
   }
 
-  &:invalid:not(:placeholder-shown) {
-    color: #a01818;
+  &[aria-invalid="true"] {
+    outline: 2px solid #a01818;
+    outline-offset: -2px;
   }
 `;
 
@@ -41,6 +42,13 @@ export const TextArea = styled.textarea`
   ${field};
   height: 120px;
   resize: none;
+`;
+
+// What is wrong with the field above it.
+export const FieldError = styled.p`
+  margin: -6px 0 0;
+  font-size: 17px;
+  color: #a01818;
 `;
 
 export const Actions = styled.div`
