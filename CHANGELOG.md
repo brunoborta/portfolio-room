@@ -3,6 +3,22 @@
 All notable changes to this project are written here. Versions follow
 [Semantic Versioning](https://semver.org).
 
+## [1.7.5] - 2026-12-21
+
+### Added
+- Duck and Run, a 19th achievement: the furniture's top drawer slides
+  out, with a rubber duck inside that quacks when squeezed. At night a
+  warm light strip lights the drawer.
+
+### Fixed
+- Achievements added after a visit are given for what was done then:
+  whoever had every movie right before One Step Closer existed now gets
+  it, and the last egg found completes a playlist already answered.
+- The cursor wraps the GitHub, LinkedIn and Contact me pills on their own
+  border, not a size bigger.
+- The song card no longer shrinks on wide tablets (an iPad Pro got a
+  smaller one than an iPad Mini), and is wider on short laptops.
+
 ## [1.7.4] - 2026-12-21
 
 ### Fixed
