@@ -280,4 +280,26 @@ describe("easter eggs", () => {
       expect(useEggs.getState().found).toEqual(["dark"]);
     });
   });
+
+  // #debug's reset, to test from a first visit again.
+  it("resets every achievement and the steps towards them", () => {
+    const eggs = useEggs.getState();
+    eggs.find("dark");
+    eggs.seeChapter(1);
+    eggs.openProject(PROJECTS[0]);
+    eggs.answer("dark", "The Rolling Stones");
+    eggs.answerMovie("scratch", "Monty Python and the Holy Grail");
+    useEggs.getState().reset();
+    expect(useEggs.getState()).toMatchObject({
+      found: [],
+      queue: [],
+      chapters: [],
+      projects: [],
+      answers: {},
+      movieAnswers: {},
+    });
+    expect(
+      JSON.parse(localStorage.getItem("borta-easter-eggs")).state.found
+    ).toEqual([]);
+  });
 });

@@ -72,6 +72,18 @@ export const useEggs = create(
         set({ movieAnswers: { ...get().movieAnswers, [clue]: movie } });
         get().check();
       },
+
+      // Back to a first visit: no achievement, nor any step towards one.
+      // For #debug.
+      reset: () =>
+        set({
+          found: [],
+          queue: [],
+          chapters: [],
+          projects: [],
+          answers: {},
+          movieAnswers: {},
+        }),
     }),
     {
       name: STORAGE_KEY,

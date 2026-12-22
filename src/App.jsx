@@ -25,6 +25,7 @@ import Achievement from "./eggs/Achievement";
 import EggCounter from "./eggs/EggCounter";
 import { watchEggs } from "./eggs/watchEggs";
 import Silence from "./eggs/Silence";
+import EggsDebug from "./eggs/EggsDebug";
 
 function App() {
   const [hideDebug] = useState(() => window.location.hash !== "#debug");
@@ -58,6 +59,7 @@ function App() {
       <EggCounter />
       <Achievement />
       <Silence />
+      <EggsDebug />
       <Canvas
         camera={{
           fov: 45,
