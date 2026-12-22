@@ -16,7 +16,7 @@ describe("Spreadsheet (playlist.xls)", () => {
     useEggs.setState({ found: ["chair", "dark"] });
     render(<Spreadsheet entry={entries.playlist} />);
     expect(screen.getByText("You Spin Me Round")).toBeTruthy();
-    expect(screen.getByText("Paint It Black")).toBeTruthy();
+    expect(screen.getByText("Black or White")).toBeTruthy();
     expect(screen.queryByText("Bye Bye Bye")).toBeNull();
     expect(screen.getAllByRole("combobox")).toHaveLength(2);
   });
@@ -30,7 +30,7 @@ describe("Spreadsheet (playlist.xls)", () => {
       .slice(2)
       .map((row) => row.querySelector("td").textContent);
     expect(songs).toEqual([
-      "Paint It Black",
+      "Black or White",
       "Duck and Run",
       "You Spin Me Round",
     ]);
@@ -55,7 +55,7 @@ describe("Spreadsheet (playlist.xls)", () => {
       target: { value: "Dead or Alive" },
     });
     expect(screen.getByText("Right: 1/23")).toBeTruthy();
-    fireEvent.change(screen.getByLabelText("Artist of Paint It Black"), {
+    fireEvent.change(screen.getByLabelText("Artist of Black or White"), {
       target: { value: "Europe" },
     });
     expect(screen.getByText("Right: 1/23")).toBeTruthy();

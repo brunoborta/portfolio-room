@@ -46,6 +46,8 @@ describe("easter eggs", () => {
     };
     expect(songOf("record")).toBe("Video Killed the Radio Star - The Buggles");
     expect(songOf("bin")).toBe("Smells Like Teen Spirit - Nirvana");
+    expect(songOf("dark")).toBe("Black or White - Michael Jackson");
+    expect(songOf("projects")).toBe("Work - Rihanna");
     expect(songOf("hidden")).toBe(
       "I Still Haven't Found What I'm Looking For - U2"
     );
@@ -298,7 +300,7 @@ describe("easter eggs", () => {
     eggs.find("dark");
     eggs.seeChapter(1);
     eggs.openProject(PROJECTS[0]);
-    eggs.answer("dark", "The Rolling Stones");
+    eggs.answer("dark", "Michael Jackson");
     eggs.answerMovie("scratch", "Monty Python and the Holy Grail");
     useEggs.getState().reset();
     expect(useEggs.getState()).toMatchObject({

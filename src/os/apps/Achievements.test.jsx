@@ -25,7 +25,7 @@ describe("Achievements (achievements.exe)", () => {
     render(<Achievements />);
     const names = screen.getAllByRole("heading", { level: 3 });
     expect(names.map((n) => n.textContent)).toEqual([
-      "Paint It Black",
+      "Black or White",
       "You Spin Me Round",
     ]);
     expect(screen.queryByText("Smoke on the Water")).toBeNull();
@@ -46,7 +46,7 @@ describe("Achievements (achievements.exe)", () => {
     });
     render(<Achievements />);
     expect(screen.getByText("Dead or Alive")).toBeTruthy();
-    expect(screen.queryByText("The Rolling Stones")).toBeNull();
+    expect(screen.queryByText("Michael Jackson")).toBeNull();
     expect(screen.queryByText("Nirvana")).toBeNull();
     expect(screen.getAllByText("???")).toHaveLength(1);
   });

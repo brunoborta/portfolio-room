@@ -19,13 +19,23 @@ describe("watchEggs", () => {
   });
   afterEach(() => stop());
 
-  it("finds dark mode", () => {
+  // Black or White: the theme switched, either way.
+  it("finds a switch to the dark theme", () => {
     useTheme.getState().setIsLight(false);
     expect(found()).toEqual(["dark"]);
   });
 
-  // The Sound of Silence turns the room dark: that isn't the visitor's doing.
-  it("doesn't find dark mode while the room is asleep", () => {
+  it("finds a switch back to the light theme", () => {
+    stop();
+    useTheme.setState({ isLight: false });
+    stop = watchEggs();
+    useTheme.getState().setIsLight(true);
+    expect(found()).toEqual(["dark"]);
+  });
+
+  // The Sound of Silence turns the room dark and back: that isn't the
+  // visitor's doing.
+  it("doesn't find the switch while the room falls asleep or wakes", () => {
     useTheme.getState().fallAsleep();
     expect(useTheme.getState().isLight).toBe(false);
     expect(found()).toEqual([]);

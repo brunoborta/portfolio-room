@@ -40,7 +40,7 @@ describe("Achievement", () => {
     expect(card.textContent).toContain("Achievement Unlocked!");
     expect(card.textContent).toContain("You Spin Me Round");
     act(() => ended(card));
-    expect(screen.getByRole("status").textContent).toContain("Paint It Black");
+    expect(screen.getByRole("status").textContent).toContain("Black or White");
   });
 
   // Both are mounted, as in the app: one on the page, one inside BortaOS.

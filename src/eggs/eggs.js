@@ -19,12 +19,14 @@ export const EGGS = [
     rarity: "Common",
     how: "Spun the chair.",
   },
+  // The theme switched, either way. Its id is from when it was only to
+  // the dark theme: kept, as visitors have it saved.
   {
     id: "dark",
-    song: "Paint It Black",
-    artist: "The Rolling Stones",
+    song: "Black or White",
+    artist: "Michael Jackson",
     rarity: "Common",
-    how: "Switched the room to night mode.",
+    how: "Switched the room's theme.",
   },
   {
     id: "chapters",
@@ -80,8 +82,8 @@ export const EGGS = [
   },
   {
     id: "projects",
-    song: "Workin' Day and Night",
-    artist: "Michael Jackson",
+    song: "Work",
+    artist: "Rihanna",
     rarity: "Uncommon",
     how: "Opened all four projects.",
   },
