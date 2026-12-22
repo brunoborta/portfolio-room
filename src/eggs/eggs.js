@@ -38,6 +38,8 @@ export const EGGS = [
   },
   // The rubber duck in the top drawer, squeezed.
   { id: "duck", song: "Duck and Run", artist: "3 Doors Down" },
+  // The clock's hands spun round twelve hours.
+  { id: "time", song: "Time", artist: "Pink Floyd" },
   // Two minutes without a move: the music stops and the lights go down.
   { id: "silence", song: "The Sound of Silence", artist: "Simon & Garfunkel" },
   // The duck squeezed ten times in a row, each soon after the last.

@@ -1,24 +1,25 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import gsap from "gsap";
 import { useGLTF } from "@react-three/drei";
 import { MeshBasicMaterial } from "three";
 import { useLightmappedMaterials } from "../../lighting/useLightmappedMaterials";
 import { shadeByNight } from "../../lighting/lightmaps";
 import { materialColor } from "../../lighting/roomMaterials";
 import { asset } from "../../utils/asset";
+import { hoverRing } from "../../cursor/cursorTarget";
+import { findEgg } from "../../eggs/eggStore";
+import { clockHands } from "./clockHands";
 
-function clockHands() {
-  const now = new Date();
-  const hours = now.getHours() % 12; // Convert to 12-hour format
-  const minutes = now.getMinutes();
-
-  return {
-    hourRotation: (hours + minutes / 60) * (Math.PI / 6), // 30 degrees per hour
-    minuteRotation: minutes * (Math.PI / 30), // 6 degrees per minute
-  };
-}
+// A click winds the hands round twelve hours, fast, as if the knob at the
+// back were spun: the minute hand goes round once for each hour the hour
+// hand moves on, and both stop back at the time.
+const SPIN = { hours: 12, duration: 3.5 };
 
 export function Clock(props) {
-  const [time, setTime] = useState(clockHands);
+  const [time, setTime] = useState(() => clockHands(new Date()));
+  const minuteRef = useRef();
+  const hourRef = useRef();
+  const spinning = useRef(false);
 
   const { nodes, materials: gltfMaterials } = useGLTF(
     asset("/models/Clock.gltf")
@@ -36,13 +37,40 @@ export function Clock(props) {
     []
   );
   useEffect(() => {
-    const interval = setInterval(() => setTime(clockHands()), 60000);
+    const interval = setInterval(() => setTime(clockHands(new Date())), 60000);
 
     return () => clearInterval(interval);
   }, []);
 
+  const turn = ({ minuteRotation, hourRotation }) => {
+    minuteRef.current.rotation.z = minuteRotation;
+    hourRef.current.rotation.z = hourRotation;
+  };
+
+  const spin = (event) => {
+    event.stopPropagation();
+    if (spinning.current) return;
+    spinning.current = true;
+    const from = new Date();
+    const wound = { hours: 0 };
+    gsap.to(wound, {
+      hours: SPIN.hours,
+      duration: SPIN.duration,
+      ease: "power2.inOut",
+      onUpdate: () => turn(clockHands(from, wound.hours)),
+      onComplete: () => {
+        const now = clockHands(new Date());
+        turn(now);
+        setTime(now);
+        spinning.current = false;
+        findEgg("time");
+      },
+    });
+  };
+
   return (
-    <group {...props} dispose={null}>
+    // A playful extra: its hands can be spun.
+    <group {...props} dispose={null} onClick={spin} {...hoverRing()}>
       <mesh
         name="Clock"
         geometry={nodes.Clock.geometry}
@@ -52,6 +80,7 @@ export function Clock(props) {
         scale={0.671}
       />
       <mesh
+        ref={minuteRef}
         name="MinuteHand"
         geometry={nodes.MinuteHand.geometry}
         material={handMaterial}
@@ -60,6 +89,7 @@ export function Clock(props) {
         scale={[0.032, 0.181, 0.029]}
       />
       <mesh
+        ref={hourRef}
         name="HourHand"
         geometry={nodes.HourHand.geometry}
         material={handMaterial}
