@@ -3,6 +3,22 @@
 All notable changes to this project are written here. Versions follow
 [Semantic Versioning](https://semver.org).
 
+## [1.7.6] - 2026-12-22
+
+### Added
+- Four achievements, 23 in all:
+  - Under Pressure: the rubber duck squeezed ten times in a row.
+  - The Sound of Silence: two minutes without a move, and the music
+    stops while the room falls asleep in the dark; the first move wakes
+    it as it was.
+  - Time: the clock's hands spun round twelve hours, back to the time.
+  - Shake It Off: the tree, clicked, shakes like jelly.
+
+### Fixed
+- The gramophone keeps the cursor's ring over its whole body, gaps
+  included, and no longer over its stand or crank.
+- A quick second squeeze on the duck's head no longer misses it.
+
 ## [1.7.5] - 2026-12-21
 
 ### Added
