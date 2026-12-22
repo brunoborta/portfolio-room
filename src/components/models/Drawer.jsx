@@ -4,7 +4,7 @@ import { Color, MeshBasicMaterial, MeshMatcapMaterial } from "three";
 import { splitByHeight } from "./splitByHeight";
 import gsap from "gsap";
 import { useLightmappedMaterials } from "../../lighting/useLightmappedMaterials";
-import { folder, useControls } from "leva";
+import { folder, useControls } from "../../utils/debugControls";
 import { asset } from "../../utils/asset";
 import { hoverRing } from "../../cursor/cursorTarget";
 import { useTheme } from "../../hooks/useTheme";

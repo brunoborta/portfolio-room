@@ -5,6 +5,10 @@ import { MouseRotationProvider } from "./hooks/providers/MouseRotationProvider.j
 import { AudioBadgeProvider } from "./hooks/providers/AudioBadgeProvider.jsx";
 import { WaveSurferProvider } from "./hooks/providers/WaveSurferProvider.jsx";
 import { CameraProvider } from "./hooks/providers/CameraProvider.jsx";
+import { loadControls } from "./utils/debugControls.js";
+
+// With #debug, leva comes first: the room is built with its controls.
+await loadControls();
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>

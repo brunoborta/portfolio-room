@@ -1,6 +1,5 @@
 import { Suspense, useEffect, useState } from "react";
 import { Canvas } from "@react-three/fiber";
-import { Leva } from "leva";
 import Experience from "./components/Experience";
 import AudioPlayer from "./components/UI/AudioPlayer";
 
@@ -26,9 +25,9 @@ import EggCounter from "./eggs/EggCounter";
 import { watchEggs } from "./eggs/watchEggs";
 import Silence from "./eggs/Silence";
 import EggsDebug from "./eggs/EggsDebug";
+import DebugPanel from "./components/DebugPanel";
 
 function App() {
-  const [hideDebug] = useState(() => window.location.hash !== "#debug");
   const [skipIntro] = useState(() => introSkipped(window.location.search));
   const [isLoading, setIsLoading] = useState(true);
   const { handlePointerMove } = useMouseRotation();
@@ -47,7 +46,7 @@ function App() {
       <GlobalStyle theme={getActualTheme()} />
       <ToggleMode />
       {!skipIntro && <Intro />}
-      <Leva hidden={hideDebug} />
+      <DebugPanel />
       <AudioPlayer />
       <ExitBackdrop />
       <Cursor />

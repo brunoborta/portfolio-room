@@ -10,7 +10,7 @@ import { useWaveSurfer } from "../../hooks/useWaveSurfer";
 import { useDebounced } from "../../hooks/useDebounced";
 import { useAudioBadge } from "../../hooks/useAudioBadge";
 import { useShowBadge } from "../../hooks/useShowBadge";
-import { folder, useControls } from "leva";
+import { folder, useControls } from "../../utils/debugControls";
 import { Placed } from "./Placed";
 import { hoverRing } from "../../cursor/cursorTarget";
 import { asset } from "../../utils/asset";

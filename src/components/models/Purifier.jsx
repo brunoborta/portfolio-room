@@ -4,7 +4,7 @@ import { useLightmappedMaterials } from "../../lighting/useLightmappedMaterials"
 import { SteamEffect } from "../effects/SteamEffect";
 import { useState } from "react";
 import { useDebounced } from "../../hooks/useDebounced";
-import { folder, useControls } from "leva";
+import { folder, useControls } from "../../utils/debugControls";
 import { hoverRing } from "../../cursor/cursorTarget";
 import { asset } from "../../utils/asset";
 

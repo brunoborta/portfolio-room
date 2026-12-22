@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from "react";
 import { OrbitControls } from "@react-three/drei";
-import { button, folder, useControls } from "leva";
+import { button, folder, useControls } from "../utils/debugControls";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Vector3 } from "three";
 import gsap from "gsap";

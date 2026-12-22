@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useControls, folder } from "leva";
+import { useControls, folder } from "../utils/debugControls";
 import { PerspectiveCamera } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
 import { useCamera } from "../hooks/useCamera";

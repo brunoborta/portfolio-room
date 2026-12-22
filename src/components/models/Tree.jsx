@@ -4,7 +4,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { Box3 } from "three";
 import { useLightmappedMaterials } from "../../lighting/useLightmappedMaterials";
 import { applyTwinkle, twinkleTime } from "../../lighting/lightmaps";
-import { folder, useControls } from "leva";
+import { folder, useControls } from "../../utils/debugControls";
 import { Placed } from "./Placed";
 import { asset } from "../../utils/asset";
 import { hoverRing } from "../../cursor/cursorTarget";

@@ -1,4 +1,4 @@
-import { button, folder, useControls } from "leva";
+import { button, folder, useControls } from "../utils/debugControls";
 import { useEggs } from "./eggStore";
 
 // #debug's achievements: a reset, to test from a first visit again.

@@ -1,16 +1,20 @@
 import { Sky } from "@react-three/drei";
-import { Perf } from "r3f-perf";
-import { folder, useControls } from "leva";
+import { folder, useControls } from "../utils/debugControls";
 
 import Camera from "./Camera";
 import CameraRig from "./CameraRig";
 import Apartment from "./Apartment";
 import { useNightMix } from "../lighting/useNightMix";
-import { useRef, useState } from "react";
+import { lazy, Suspense, useRef, useState } from "react";
 import { useTheme } from "../hooks/useTheme";
 import { useIntro } from "../hooks/useIntro";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
+
+// #debug only: downloaded when "Show Performance" is turned on.
+const Perf = lazy(() =>
+  import("r3f-perf").then((module) => ({ default: module.Perf }))
+);
 
 // The room waits a bit further back behind the intro overlay and glides in
 // as it clears. Lives on a wrapper group: the camera belongs to the
@@ -89,7 +93,11 @@ export default function Experience() {
 
   return (
     <>
-      {perfVisible && <Perf position="top-left" />}
+      {perfVisible && (
+        <Suspense fallback={null}>
+          <Perf position="top-left" />
+        </Suspense>
+      )}
       <Camera />
       <CameraRig />
       <Sky ref={skyRef} {...skySettings} distance={1000} />

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { folder, useControls } from "leva";
+import { folder, useControls } from "../utils/debugControls";
 import { useIntro } from "../hooks/useIntro";
 import { useTheme } from "../hooks/useTheme";
 import { useWaveSurfer } from "../hooks/useWaveSurfer";
