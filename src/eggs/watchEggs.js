@@ -1,5 +1,6 @@
 import { useTheme } from "../hooks/useTheme";
 import { entries } from "../os/fileSystem";
+import { trackChapter } from "../services/analytics";
 import { useOsStore } from "../os/osStore";
 import { useCameraView } from "../stores/cameraView";
 import { useVaultCard } from "../story/vaultCard";
@@ -11,9 +12,16 @@ import { useEggs } from "./eggStore";
 // Cristo alone and at the phone on the desk.
 const CHAPTER_OF_VIEW = { twoWorlds: 2, cristo: 2, desk: 3, phone: 3 };
 
+// A chapter reached: towards Links 2 3 4, and for analytics, which counts
+// how far visitors go.
+function seeChapter(n) {
+  useEggs.getState().seeChapter(n);
+  trackChapter(n);
+}
+
 function opened(entryId) {
   const eggs = useEggs.getState();
-  if (entryId === "contact-me") eggs.seeChapter(4);
+  if (entryId === "contact-me") seeChapter(4);
   if (entries[entryId]?.app === "dragoncraft") eggs.find("dragon");
   if (PROJECTS.includes(entryId)) eggs.openProject(entryId);
   if (entryId === "project-4-exe") eggs.find("oops");
@@ -34,10 +42,10 @@ export function watchEggs() {
       }
     }),
     useCameraView.subscribe(({ view }) => {
-      if (CHAPTER_OF_VIEW[view]) eggs().seeChapter(CHAPTER_OF_VIEW[view]);
+      if (CHAPTER_OF_VIEW[view]) seeChapter(CHAPTER_OF_VIEW[view]);
     }),
     useVaultCard.subscribe(({ open }) => {
-      if (open) eggs().seeChapter(1);
+      if (open) seeChapter(1);
     }),
     useOsStore.subscribe(({ windows, trashed, showHidden }, before) => {
       // Show hidden files, from the desktop's menu or the phone's.

@@ -6,9 +6,11 @@ import { AudioBadgeProvider } from "./hooks/providers/AudioBadgeProvider.jsx";
 import { WaveSurferProvider } from "./hooks/providers/WaveSurferProvider.jsx";
 import { CameraProvider } from "./hooks/providers/CameraProvider.jsx";
 import { loadControls } from "./utils/debugControls.js";
+import { loadAnalytics } from "./services/analytics.js";
 
 // With #debug, leva comes first: the room is built with its controls.
 await loadControls();
+loadAnalytics();
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>

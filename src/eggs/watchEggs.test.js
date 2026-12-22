@@ -1,10 +1,13 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { trackChapter } from "../services/analytics";
 import { useTheme } from "../hooks/useTheme";
 import { useOsStore } from "../os/osStore";
 import { useCameraView } from "../stores/cameraView";
 import { useVaultCard } from "../story/vaultCard";
 import { useEggs } from "./eggStore";
 import { watchEggs } from "./watchEggs";
+
+vi.mock("../services/analytics", () => ({ trackChapter: vi.fn() }));
 
 const found = () => useEggs.getState().found;
 
@@ -58,6 +61,15 @@ describe("watchEggs", () => {
     expect(found()).not.toContain("chapters");
     useOsStore.getState().open("contact-me");
     expect(found()).toContain("chapters");
+  });
+
+  // Analytics counts how far visitors go: every chapter they reach.
+  it("tells analytics each chapter reached", () => {
+    vi.mocked(trackChapter).mockClear();
+    useVaultCard.getState().show();
+    useCameraView.setState({ view: "desk" });
+    useOsStore.getState().open("contact-me");
+    expect(vi.mocked(trackChapter).mock.calls).toEqual([[1], [3], [4]]);
   });
 
   // With a mouse chapter 2 is the Cristo framed with the monitor, 3 the

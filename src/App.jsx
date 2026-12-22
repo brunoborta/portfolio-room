@@ -23,6 +23,7 @@ import PhoneOS from "./os/PhoneOS";
 import Achievement from "./eggs/Achievement";
 import EggCounter from "./eggs/EggCounter";
 import { watchEggs } from "./eggs/watchEggs";
+import { watchAnalytics } from "./services/analytics";
 import Silence from "./eggs/Silence";
 import EggsDebug from "./eggs/EggsDebug";
 import DebugPanel from "./components/DebugPanel";
@@ -35,6 +36,7 @@ function App() {
   const { getActualTheme } = useTheme();
 
   useEffect(() => watchEggs(), []);
+  useEffect(() => watchAnalytics(), []);
 
   const handleLoadComplete = () => {
     setIsLoading(false);
