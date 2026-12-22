@@ -3,6 +3,27 @@
 All notable changes to this project are written here. Versions follow
 [Semantic Versioning](https://semver.org).
 
+## [1.8.0] - 2026-12-22
+
+### Added
+- achievements.exe, on BortaOS's desktop: every achievement found so
+  far, in the order found, with its icon, what it took, its rarity
+  (Common, Uncommon, Rare or Epic) and its artist once it's matched in
+  playlist.xls. A bar on top shows how many are left, and Reset starts
+  over after asking: the achievements, and the deleted and hidden files
+  that some of them leave in BortaOS.
+
+### Changed
+- The theme achievement is now Black or White, by Michael Jackson, found
+  by switching the theme either way; its icon is the switch's sun and
+  moon.
+- Opening every project is now Work, by Rihanna.
+- playlist.xls lists the songs in the order they were found.
+
+### Fixed
+- playlist.xls shows The Final Countdown once it's found, already
+  answered.
+
 ## [1.7.7] - 2026-12-22
 
 ### Changed
