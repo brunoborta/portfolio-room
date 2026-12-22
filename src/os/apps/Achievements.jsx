@@ -51,29 +51,31 @@ const Achievements = () => {
           Reset
         </PushButton>
       </Top>
-      <List>
+      <Frame>
         {found.length === 0 && (
           <Empty>None yet. The room is full of them: keep clicking.</Empty>
         )}
-        {found.map((id) => {
-          const egg = eggById[id];
-          return (
-            <Item key={id}>
-              <Picture>
-                <EggIcon id={id} size={40} />
-              </Picture>
-              <Text>
-                <h3>{egg.song}</h3>
-                <Artist>
-                  {artistKnown(egg, answers) ? egg.artist : "???"}
-                </Artist>
-                <p>{egg.how}</p>
-              </Text>
-              <Rarity $color={RARITY_COLOR[egg.rarity]}>{egg.rarity}</Rarity>
-            </Item>
-          );
-        })}
-      </List>
+        <List>
+          {found.map((id) => {
+            const egg = eggById[id];
+            return (
+              <Item key={id}>
+                <Picture>
+                  <EggIcon id={id} size={40} />
+                </Picture>
+                <Text>
+                  <h3>{egg.song}</h3>
+                  <Artist>
+                    {artistKnown(egg, answers) ? egg.artist : "???"}
+                  </Artist>
+                  <p>{egg.how}</p>
+                </Text>
+                <Rarity $color={RARITY_COLOR[egg.rarity]}>{egg.rarity}</Rarity>
+              </Item>
+            );
+          })}
+        </List>
+      </Frame>
       {confirming && (
         <Backdrop>
           <Dialog role="alertdialog" aria-labelledby="reset-question">
@@ -142,10 +144,21 @@ const Fill = styled.div`
   background: ${palette.select};
 `;
 
-const List = styled(Well).attrs({ as: "ul" })`
+// As in the spreadsheets: the sunken frame stays put and the list scrolls
+// inside it, so its scrollbar keeps off the frame's edge.
+const Frame = styled(Well)`
+  flex: 1;
+  min-height: 0;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+`;
+
+const List = styled.ul`
   flex: 1;
   min-height: 0;
   margin: 0;
+  padding: 0;
   overflow: auto;
   list-style: none;
 `;
