@@ -10,7 +10,7 @@ export default function Camera() {
 
   // Position and aim belong to the CameraRig; only the lens is tunable here.
   const { fov, near, far } = useControls({
-    "Perspective Camera": folder(
+    Câmera: folder(
       {
         fov: { value: 50, min: 10, max: 120, step: 1 },
         near: { value: 0.1, min: 0.1, max: 1000, step: 0.1 },

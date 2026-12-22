@@ -19,6 +19,7 @@ import { useFrame } from "@react-three/fiber";
 import { useMouseRotation } from "../hooks/useMouseRotation";
 import { useTheme } from "../hooks/useTheme";
 import { useCameraView } from "../stores/cameraView";
+import { freeCamera } from "../three/freeCamera";
 
 function Apartment() {
   const apartmentRef = useRef();
@@ -30,9 +31,9 @@ function Apartment() {
 
   useFrame(() => {
     // Freeze the mouse parallax while the camera is at a desk place, so the
-    // pose it framed stays put.
+    // pose it framed stays put, and while #debug's free camera moves.
     const inRoom = useCameraView.getState().view === "room";
-    if (apartmentRef.current && inRoom) {
+    if (apartmentRef.current && inRoom && !freeCamera.on) {
       currentRotation.current.x = THREE.MathUtils.lerp(
         currentRotation.current.x,
         targetRotation.current.x,

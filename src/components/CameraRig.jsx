@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef } from "react";
+import { OrbitControls } from "@react-three/drei";
+import { button, folder, useControls } from "leva";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Vector3 } from "three";
 import gsap from "gsap";
@@ -7,6 +9,7 @@ import { useCameraView } from "../stores/cameraView";
 import { anchors } from "../three/sceneAnchors";
 import { placePose } from "../three/placePoses";
 import { backOffFor } from "../three/poses";
+import { describePose, freeCamera } from "../three/freeCamera";
 
 // As framed at fov 40 from (0.5, 9, 18), but at the scene's fov 50: closer
 // along the same line of sight. (A narrower lens made the Cristo view back
@@ -31,6 +34,23 @@ export default function CameraRig() {
   // The monitors lean a little; their poses tilt the camera with them.
   const up = useRef(ROOM_UP.clone());
   const followRoom = useRef(true);
+  const controlsRef = useRef();
+
+  // #debug: a free camera to get close, and its pose to paste.
+  const { free } = useControls({
+    Câmera: folder(
+      {
+        free: { value: false, label: "livre" },
+        "copiar pose": button(() => {
+          const pose = describePose(cameraRef.current.position, target.current);
+          console.log(pose);
+          navigator.clipboard?.writeText(pose).catch(() => {});
+        }),
+      },
+      { collapsed: true }
+    ),
+  });
+  freeCamera.on = free;
   const roomPosition = useMemo(
     () =>
       backOffFor(ROOM_POSITION, ROOM_TARGET, width / height, ROOM_MIN_ASPECT),
@@ -39,7 +59,8 @@ export default function CameraRig() {
 
   useEffect(() => {
     const camera = cameraRef.current;
-    if (!camera) return;
+    // Leaving the free camera, it flies back to the view from where it is.
+    if (!camera || free) return;
 
     const toRoom = view === "room";
     const pose = toRoom ? null : placePose(view, anchors, camera);
@@ -68,11 +89,11 @@ export default function CameraRig() {
     });
 
     return () => tween.kill();
-  }, [view, cameraRef, width, height, roomPosition]);
+  }, [view, cameraRef, width, height, roomPosition, free]);
 
   useFrame(() => {
     const camera = cameraRef.current;
-    if (!camera) return;
+    if (!camera || free) return;
     if (followRoom.current) {
       camera.position.copy(roomPosition);
       target.current.copy(ROOM_TARGET);
@@ -82,5 +103,13 @@ export default function CameraRig() {
     camera.lookAt(target.current);
   });
 
-  return null;
+  return free ? (
+    <OrbitControls
+      ref={controlsRef}
+      camera={cameraRef.current}
+      target={target.current.clone()}
+      enableDamping
+      onChange={() => target.current.copy(controlsRef.current.target)}
+    />
+  ) : null;
 }
