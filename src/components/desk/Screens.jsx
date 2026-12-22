@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useVideoTexture } from "@react-three/drei";
+import { useVideoTexture } from "../../hooks/useVideoTexture";
 import { MeshBasicMaterial } from "three";
 import Desktop from "../../os/Desktop";
 import AboutDocument from "../../os/AboutDocument";
