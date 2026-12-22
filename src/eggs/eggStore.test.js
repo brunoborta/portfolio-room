@@ -19,9 +19,9 @@ describe("easter eggs", () => {
     reset();
   });
 
-  it("has twenty, each named after a song", () => {
-    expect(EGGS).toHaveLength(20);
-    expect(PLAYLIST).toHaveLength(19);
+  it("has twenty-one, each named after a song", () => {
+    expect(EGGS).toHaveLength(21);
+    expect(PLAYLIST).toHaveLength(20);
     expect(EGGS.find((e) => e.id === "oops").song).toBe(
       "Oops!... I Did It Again"
     );
@@ -48,6 +48,7 @@ describe("easter eggs", () => {
     expect(songOf("king")).toBe("Hail to the King - Avenged Sevenfold");
     expect(songOf("duck")).toBe("Duck and Run - 3 Doors Down");
     expect(songOf("pressure")).toBe("Under Pressure - Queen");
+    expect(songOf("silence")).toBe("The Sound of Silence - Simon & Garfunkel");
     expect(songOf("halfway")).toBe("One Step Closer - Linkin Park");
     expect(songOf("movies")).toBe(
       "(I've Had) The Time of My Life - Bill Medley & Jennifer Warnes"

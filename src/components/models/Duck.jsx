@@ -7,6 +7,7 @@ import { quack } from "../../eggs/quack";
 import { hoverRing } from "../../cursor/cursorTarget";
 import { useTheme } from "../../hooks/useTheme";
 import { NIGHT, sphereShading } from "./shading";
+import { applyDimmer } from "../../lighting/lightmaps";
 
 // Where the duck is clicked: a box around it that the squeeze doesn't shrink,
 // so a quick second click on its head still finds it.
@@ -29,7 +30,7 @@ export function Duck({ size = 1, active = true, night = NIGHT, ...props }) {
     return Object.fromEntries(
       Object.keys(COLORS).map((part) => [
         part,
-        new MeshMatcapMaterial({ matcap }),
+        applyDimmer(new MeshMatcapMaterial({ matcap })),
       ])
     );
   }, []);

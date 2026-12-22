@@ -26,8 +26,9 @@ function opened(entryId) {
 export function watchEggs() {
   const eggs = () => useEggs.getState();
   const stops = [
-    useTheme.subscribe(({ isLight }) => {
-      if (!isLight) eggs().find("dark");
+    // Not when the room fell asleep: that dark isn't the visitor's doing.
+    useTheme.subscribe(({ isLight, asleep }) => {
+      if (!isLight && !asleep) eggs().find("dark");
     }),
     useCameraView.subscribe(({ view }) => {
       if (CHAPTER_OF_VIEW[view]) eggs().seeChapter(CHAPTER_OF_VIEW[view]);

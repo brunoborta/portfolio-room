@@ -38,6 +38,8 @@ export const EGGS = [
   },
   // The rubber duck in the top drawer, squeezed.
   { id: "duck", song: "Duck and Run", artist: "3 Doors Down" },
+  // Two minutes without a move: the music stops and the lights go down.
+  { id: "silence", song: "The Sound of Silence", artist: "Simon & Garfunkel" },
   // The duck squeezed ten times in a row, each soon after the last.
   { id: "pressure", song: "Under Pressure", artist: "Queen" },
   // Half the clues in watchlist.xls matched to their movie, rounded up.

@@ -14,7 +14,7 @@ describe("watchEggs", () => {
     localStorage.clear();
     useEggs.setState({ found: [], queue: [], chapters: [], projects: [] });
     useOsStore.setState({ windows: [], trashed: [], showHidden: false });
-    useTheme.setState({ isLight: true });
+    useTheme.setState({ isLight: true, asleep: null });
     stop = watchEggs();
   });
   afterEach(() => stop());
@@ -22,6 +22,23 @@ describe("watchEggs", () => {
   it("finds dark mode", () => {
     useTheme.getState().setIsLight(false);
     expect(found()).toEqual(["dark"]);
+  });
+
+  // The Sound of Silence turns the room dark: that isn't the visitor's doing.
+  it("doesn't find dark mode while the room is asleep", () => {
+    useTheme.getState().fallAsleep();
+    expect(useTheme.getState().isLight).toBe(false);
+    expect(found()).toEqual([]);
+    useTheme.getState().wakeUp();
+    expect(useTheme.getState().isLight).toBe(true);
+    expect(found()).toEqual([]);
+  });
+
+  it("wakes up in the theme it fell asleep in", () => {
+    useTheme.getState().setIsLight(false);
+    useTheme.getState().fallAsleep();
+    useTheme.getState().wakeUp();
+    expect(useTheme.getState().isLight).toBe(false);
   });
 
   it("counts the four chapters where they show", () => {

@@ -26,7 +26,12 @@ export const LIGHTMAP_SCALE = 2;
 // bake, 1 the night bake.
 export const nightMix = { value: 0 };
 
+// The room's light, shared like `nightMix`: 1 as baked, lower to dim it.
+// What glows (screens, bulbs, the lamp) is left as it is.
+export const dimmer = { value: 1 };
+
 let running = null;
+let dimming = null;
 
 // Moves the whole room between its day and night bakes. All the night
 // lights share one bake, so they come on together: a stutter here would
@@ -41,6 +46,28 @@ export function nightTimeline(toNight) {
   });
   running = timeline;
   return timeline;
+}
+
+// Dims the room's light to `level`, or brings it back with 1.
+export function dimTimeline(level, duration = 1.5) {
+  dimming?.kill();
+  dimming = gsap.to(dimmer, { value: level, duration, ease: "power2.inOut" });
+  return dimming;
+}
+
+// Dims a material made here, not baked (the duck, the drawer's inside), with
+// the room's light.
+export function applyDimmer(material) {
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uDim = dimmer;
+    shader.fragmentShader =
+      `uniform float uDim;\n${shader.fragmentShader}`.replace(
+        "#include <opaque_fragment>",
+        "outgoingLight *= uDim;\n#include <opaque_fragment>"
+      );
+  };
+  material.customProgramCacheKey = () => "dimmed";
+  return material;
 }
 
 // Turns a MeshBasicMaterial into one lit by the day and night bakes, mixed
@@ -60,6 +87,7 @@ export function applyLightmap(
   const glowColor = glow ? new Color(glow) : new Color(0, 0, 0);
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uNight = nightMix;
+    shader.uniforms.uDim = dimmer;
     shader.uniforms.nightLightMap = { value: nightMap };
     shader.uniforms.uGlow = { value: glowColor };
     shader.uniforms.uLift = { value: lift };
@@ -68,6 +96,7 @@ export function applyLightmap(
         "#include <lightmap_pars_fragment>",
         `#include <lightmap_pars_fragment>
 uniform float uNight;
+uniform float uDim;
 uniform sampler2D nightLightMap;
 uniform vec3 uGlow;
 uniform float uLift;`
@@ -82,7 +111,7 @@ uniform float uLift;`
       )
       .replace(
         "vec3 outgoingLight = reflectedLight.indirectDiffuse;",
-        "vec3 outgoingLight = mix(reflectedLight.indirectDiffuse, diffuseColor.rgb, uLift * (1.0 - uNight)) + uGlow * uNight;"
+        "vec3 outgoingLight = mix(reflectedLight.indirectDiffuse, diffuseColor.rgb, uLift * (1.0 - uNight)) * uDim + uGlow * uNight;"
       );
   };
   material.customProgramCacheKey = () => "lightmap-day-night";
@@ -127,15 +156,17 @@ export function shadeByNight(material, nightLevel) {
   const level = nightLevel.toFixed(2);
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uNight = nightMix;
+    shader.uniforms.uDim = dimmer;
     shader.fragmentShader = shader.fragmentShader
       .replace(
         "uniform vec3 diffuse;",
         `uniform vec3 diffuse;
-uniform float uNight;`
+uniform float uNight;
+uniform float uDim;`
       )
       .replace(
         "vec3 outgoingLight = reflectedLight.indirectDiffuse;",
-        `vec3 outgoingLight = reflectedLight.indirectDiffuse * mix(1.0, ${level}, uNight);`
+        `vec3 outgoingLight = reflectedLight.indirectDiffuse * mix(1.0, ${level}, uNight) * uDim;`
       );
   };
   material.customProgramCacheKey = () => `shade-by-night-${level}`;

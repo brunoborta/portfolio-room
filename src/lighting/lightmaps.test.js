@@ -6,12 +6,16 @@ import {
   DoubleSide,
   FrontSide,
   MeshBasicMaterial,
+  MeshMatcapMaterial,
   MeshStandardMaterial,
   Texture,
 } from "three";
 import {
   LIGHTMAP_SCALE,
+  applyDimmer,
   applyLightmap,
+  dimTimeline,
+  dimmer,
   applyTwinkle,
   lightmappedMaterials,
   nightMix,
@@ -230,5 +234,36 @@ describe("lightmappedMaterials", () => {
       materialLift("White.001")
     );
     expect(shaderFor(materials.Wall).uniforms.uLift.value).toBe(0);
+  });
+});
+
+describe("dimming", () => {
+  afterEach(() => {
+    dimTimeline(1).progress(1);
+  });
+
+  it("dims the room's light and brings it back", () => {
+    dimTimeline(0.15).progress(1);
+    expect(dimmer.value).toBe(0.15);
+    dimTimeline(1).progress(1);
+    expect(dimmer.value).toBe(1);
+  });
+
+  it("dims a material made here with the room", () => {
+    const material = applyDimmer(new MeshMatcapMaterial());
+    const shader = {
+      uniforms: {},
+      fragmentShader: [
+        "uniform vec3 diffuse;",
+        "vec3 outgoingLight = diffuseColor.rgb * matcapColor.rgb;",
+        "#include <opaque_fragment>",
+      ].join("\n"),
+    };
+    material.onBeforeCompile(shader);
+    expect(shader.uniforms.uDim).toBe(dimmer);
+    expect(shader.fragmentShader).toContain("uniform float uDim;");
+    expect(shader.fragmentShader).toContain(
+      "outgoingLight *= uDim;\n#include <opaque_fragment>"
+    );
   });
 });

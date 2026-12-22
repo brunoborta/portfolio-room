@@ -11,6 +11,7 @@ import { useTheme } from "../../hooks/useTheme";
 import { Duck } from "./Duck";
 import { loadQuack } from "../../eggs/quack";
 import { sphereShading, topGlow } from "./shading";
+import { applyDimmer } from "../../lighting/lightmaps";
 
 // Wider and deeper than modelled, so the small lamp fits beside the air
 // purifier; it can't grow taller under the desk's top.
@@ -70,8 +71,9 @@ export function Drawer(props) {
   const tray = useMemo(() => {
     const matcap = sphereShading();
     return {
-      inside: new MeshMatcapMaterial({ matcap }),
-      hole: new MeshBasicMaterial(),
+      inside: applyDimmer(new MeshMatcapMaterial({ matcap })),
+      hole: applyDimmer(new MeshBasicMaterial()),
+      // A light: it stays on when the room is dimmed.
       led: new MeshBasicMaterial({ toneMapped: false }),
       glow: topGlow(),
     };
