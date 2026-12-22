@@ -73,8 +73,8 @@ export const useEggs = create(
         get().check();
       },
 
-      // Back to a first visit: no achievement, nor any step towards one.
-      // For #debug.
+      // No achievement, nor any step towards one. resetEggs() also undoes
+      // what finding some left in BortaOS.
       reset: () =>
         set({
           found: [],

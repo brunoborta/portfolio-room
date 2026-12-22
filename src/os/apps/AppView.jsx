@@ -1,5 +1,6 @@
 import styled from "styled-components";
 import { palette } from "../retro";
+import Achievements from "./Achievements";
 import ContactMe from "./ContactMe";
 import DragonCraft from "./DragonCraft";
 import ErrorDialog from "./ErrorDialog";
@@ -26,6 +27,7 @@ const APPS = {
   contact: ContactMe,
   spreadsheet: Spreadsheet,
   error: ErrorDialog,
+  achievements: Achievements,
 };
 
 // Picks what a window shows for its entry.

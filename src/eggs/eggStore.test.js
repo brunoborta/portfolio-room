@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { EGGS, PLAYLIST, PROJECTS } from "./eggs";
+import { EGGS, PLAYLIST, PROJECTS, RARITIES } from "./eggs";
 import { RIDDLES } from "../os/movies";
 import { useEggs } from "./eggStore";
 
@@ -17,6 +17,17 @@ describe("easter eggs", () => {
   beforeEach(() => {
     localStorage.clear();
     reset();
+  });
+
+  // achievements.exe shows what each one took and how rare it is.
+  it("says, for each, what it took and how rare it is", () => {
+    for (const egg of EGGS) {
+      expect(RARITIES).toContain(egg.rarity);
+      expect(egg.how).toMatch(/^[A-Z].*\.$/);
+    }
+    const count = (rarity) => EGGS.filter((e) => e.rarity === rarity).length;
+    expect(RARITIES.map(count)).toEqual([8, 6, 5, 4]);
+    expect(EGGS.find((e) => e.id === "king").rarity).toBe("Epic");
   });
 
   it("has twenty-three, each named after a song", () => {

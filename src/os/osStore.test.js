@@ -126,6 +126,7 @@ describe("file system", () => {
       "dragoncraft",
       "contact-me",
       "documents",
+      "achievements",
     ]) {
       expect(desktopIds).toContain(id);
     }

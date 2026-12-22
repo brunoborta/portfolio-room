@@ -307,6 +307,17 @@ export const entries = {
     desktop: { x: DESKTOP.width - 88, y: 344 },
     size: { w: 440, h: 300 },
   },
+  // Every achievement found so far, and how many are left. Beside Photos:
+  // the left column is full down to the achievements counter.
+  achievements: {
+    id: "achievements",
+    name: "achievements.exe",
+    icon: "trophy",
+    type: "app",
+    app: "achievements",
+    desktop: { x: 200, y: 56 },
+    size: { w: 520, h: 440 },
+  },
   // A folder like any other, holding what was deleted; its files can be
   // opened or put back, but not deleted. It can't be deleted either.
   trash: {
@@ -335,5 +346,6 @@ export const desktopIds = [
   "projects",
   "documents",
   "contact-me",
+  "achievements",
   "trash",
 ];
