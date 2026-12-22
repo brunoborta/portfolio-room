@@ -3,7 +3,7 @@ import { findEgg } from "../../eggs/eggStore";
 import { useLightmappedMaterials } from "../../lighting/useLightmappedMaterials";
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
-import { MeshBasicMaterial } from "three";
+import { Box3, MeshBasicMaterial, Vector3 } from "three";
 import { shadeByNight } from "../../lighting/lightmaps";
 import { materialColor } from "../../lighting/roomMaterials";
 import { useWaveSurfer } from "../../hooks/useWaveSurfer";
@@ -26,6 +26,24 @@ const BODY = {
   PlayerLabel: "White.002",
 };
 const CRANK = { PlayerCrankArm: "Silver", PlayerCrankHandle: "Earth" };
+
+// The box around the gramophone's body, in the stand's space: where the
+// gramophone is hovered and clicked. Solid, so the pointer doesn't drop it in
+// the gaps between the horn and the case. The stand beneath and the crank
+// sticking out aren't part of it.
+function gramophoneBox(nodes) {
+  const box = new Box3();
+  for (const name of Object.keys(BODY)) {
+    const { geometry } = nodes[name];
+    geometry.computeBoundingBox();
+    nodes[name].updateMatrix();
+    box.union(geometry.boundingBox.clone().applyMatrix4(nodes[name].matrix));
+  }
+  return {
+    size: box.getSize(new Vector3()).toArray(),
+    position: box.getCenter(new Vector3()).toArray(),
+  };
+}
 
 export function Player(props) {
   const { audioBadgeRef } = useAudioBadge();
@@ -50,6 +68,7 @@ export function Player(props) {
       ),
     []
   );
+  const hit = useMemo(() => gramophoneBox(nodes), [nodes]);
   const { isPlaying, handlePlayPause } = useWaveSurfer();
 
   useFrame(() => {
@@ -90,7 +109,7 @@ export function Player(props) {
   const stand = nodes.PlayerStand;
   const crank = nodes.PlayerCrankArm;
   return (
-    <group {...props} dispose={null} onClick={debouncePlay} {...hoverRing()}>
+    <group {...props} dispose={null}>
       <Placed center={center} x={x} z={z} degrees={degrees}>
         <mesh
           name="PlayerStand"
@@ -106,22 +125,28 @@ export function Player(props) {
           z={center.z}
           degrees={gramophoneDegrees}
         >
-          {Object.entries(BODY).map(([name, material]) => {
-            const node = nodes[name];
-            return (
-              <mesh
-                key={name}
-                name={name}
-                geometry={node.geometry}
-                material={materials[material]}
-                position={node.position}
-                rotation={node.rotation}
-                scale={node.scale}
-              />
-            );
-          })}
+          <group onClick={debouncePlay} {...hoverRing()}>
+            <mesh position={hit.position} visible={false}>
+              <boxGeometry args={hit.size} />
+            </mesh>
+            {Object.entries(BODY).map(([name, material]) => {
+              const node = nodes[name];
+              return (
+                <mesh
+                  key={name}
+                  name={name}
+                  geometry={node.geometry}
+                  material={materials[material]}
+                  position={node.position}
+                  rotation={node.rotation}
+                  scale={node.scale}
+                />
+              );
+            })}
+          </group>
           {/* Both crank parts share one origin on the axle, which is their
-          local x: the inner group turns them about it. */}
+          local x: the inner group turns them about it. Outside the clicked
+          group: it turns while playing, but isn't clicked. */}
           <group
             position={crank.position}
             rotation={crank.rotation}
