@@ -3,6 +3,13 @@
 All notable changes to this project are written here. Versions follow
 [Semantic Versioning](https://semver.org).
 
+## [1.9.0] - 2026-12-22
+
+### Added
+- borta.eu now counts its visits with Umami, without cookies, along with
+  which achievements visitors find, which chapters they reach and when
+  they reset their achievements. Nothing a visitor types is sent.
+
 ## [1.8.0] - 2026-12-22
 
 ### Added
