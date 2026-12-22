@@ -1,4 +1,11 @@
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useGLTF } from "@react-three/drei";
 import { Color, MeshBasicMaterial, MeshMatcapMaterial } from "three";
 import { splitByHeight } from "./splitByHeight";
@@ -8,6 +15,7 @@ import { folder, useControls } from "../../utils/debugControls";
 import { asset } from "../../utils/asset";
 import { hoverRing } from "../../cursor/cursorTarget";
 import { useTheme } from "../../hooks/useTheme";
+import { useIntro } from "../../hooks/useIntro";
 import { Duck } from "./Duck";
 import { loadQuack } from "../../eggs/quack";
 import { sphereShading, topGlow } from "./shading";
@@ -62,6 +70,13 @@ export function Drawer(props) {
   // The hole over the modelled front, while the drawer is out.
   const [hole, setHole] = useState(false);
 
+  // The duck's quack is small: it comes in with the song, once the room has
+  // loaded, so the first squeeze sounds at once.
+  const loadingCompleted = useIntro((s) => s.loadingCompleted);
+  useEffect(() => {
+    if (loadingCompleted) loadQuack();
+  }, [loadingCompleted]);
+
   // The modelled fronts, the top one apart so it can slide.
   const fronts = useMemo(
     () => splitByHeight(nodes.Cube011_1.geometry, TOP_FRONT_BELOW),
@@ -94,10 +109,7 @@ export function Drawer(props) {
       event.stopPropagation();
       const opening = !open;
       setOpen(opening);
-      if (opening) {
-        setHole(true);
-        loadQuack();
-      }
+      if (opening) setHole(true);
       gsap.to(slideRef.current.position, {
         z: opening ? OUT * SCALE[2] : 0,
         duration: opening ? 0.7 : 0.5,

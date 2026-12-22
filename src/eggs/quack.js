@@ -5,7 +5,8 @@ import { asset } from "../utils/asset";
 // starts it over.
 let sound;
 
-// Loads it ahead, when the drawer opens, so the first squeeze isn't late.
+// Loads it ahead, once the room has loaded (Drawer.jsx), so the first
+// squeeze isn't late.
 export function loadQuack() {
   if (sound) return;
   sound = new Audio(asset("/media/quack-sound-effect.mp3"));
