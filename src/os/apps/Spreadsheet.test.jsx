@@ -21,6 +21,21 @@ describe("Spreadsheet (playlist.xls)", () => {
     expect(screen.getAllByRole("combobox")).toHaveLength(2);
   });
 
+  // Like achievements.exe: a song just found comes last.
+  it("lists the songs in the order they were found", () => {
+    useEggs.setState({ found: ["dark", "duck", "chair"] });
+    render(<Spreadsheet entry={entries.playlist} />);
+    const songs = screen
+      .getAllByRole("row")
+      .slice(2)
+      .map((row) => row.querySelector("td").textContent);
+    expect(songs).toEqual([
+      "Paint It Black",
+      "Duck and Run",
+      "You Spin Me Round",
+    ]);
+  });
+
   it("offers every artist, in alphabetical order", () => {
     useEggs.setState({ found: ["chair"] });
     render(<Spreadsheet entry={entries.playlist} />);
@@ -56,6 +71,24 @@ describe("Spreadsheet (playlist.xls)", () => {
     );
     expect(useEggs.getState().found).toContain("playlist");
     expect(screen.getByText("Right: 23/23")).toBeTruthy();
+  });
+
+  // Its own song comes last, once it is found, already answered: Europe,
+  // which no other song is by, so the dropdowns don't offer it.
+  it("adds The Final Countdown, filled in, once every artist is right", () => {
+    useEggs.setState({ found: PLAYLIST.map((egg) => egg.id) });
+    render(<Spreadsheet entry={entries.playlist} />);
+    expect(screen.queryByText("The Final Countdown")).toBeNull();
+    PLAYLIST.forEach((egg) =>
+      fireEvent.change(screen.getByLabelText(`Artist of ${egg.song}`), {
+        target: { value: egg.artist },
+      })
+    );
+    const rows = screen.getAllByRole("row");
+    expect(rows.at(-1).textContent).toContain("The Final Countdown");
+    const last = screen.getByLabelText("Artist of The Final Countdown");
+    expect(last.value).toBe("Europe");
+    expect(last.disabled).toBe(true);
   });
 
   it("keeps the artist picked, without saying if it is right", () => {

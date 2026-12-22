@@ -1,5 +1,5 @@
 import styled from "styled-components";
-import { EGGS, PLAYLIST } from "../../eggs/eggs";
+import { EGGS, PLAYLIST, eggById } from "../../eggs/eggs";
 import { useEggs } from "../../eggs/eggStore";
 import { MOVIES, RIDDLES } from "../movies";
 import { Well, palette, pixelFont } from "../retro";
@@ -8,7 +8,7 @@ const ARTISTS = PLAYLIST.map((egg) => egg.artist).sort();
 
 // A two-column quiz: each row's question in A, a dropdown in B. No row
 // says whether its pick is right; a `status` bar under the sheet may say
-// how many are.
+// how many are. A row with a `fixed` answer shows it, and it can't change.
 const Quiz = ({ head, rows, options, answers, onAnswer, labelOf, status }) => (
   <Book>
     <Sheet>
@@ -26,23 +26,29 @@ const Quiz = ({ head, rows, options, answers, onAnswer, labelOf, status }) => (
             <Head>{head[0]}</Head>
             <Head>{head[1]}</Head>
           </tr>
-          {rows.map(({ id, text }, index) => (
+          {rows.map(({ id, text, fixed }, index) => (
             <tr key={id}>
               <Row>{index + 2}</Row>
               <td>{text}</td>
               <td>
-                <select
-                  aria-label={labelOf(text)}
-                  value={answers[id] ?? ""}
-                  onChange={(event) => onAnswer(id, event.target.value)}
-                >
-                  <option value="" />
-                  {options.map((option) => (
-                    <option key={option} value={option}>
-                      {option}
-                    </option>
-                  ))}
-                </select>
+                {fixed ? (
+                  <select aria-label={labelOf(text)} value={fixed} disabled>
+                    <option value={fixed}>{fixed}</option>
+                  </select>
+                ) : (
+                  <select
+                    aria-label={labelOf(text)}
+                    value={answers[id] ?? ""}
+                    onChange={(event) => onAnswer(id, event.target.value)}
+                  >
+                    <option value="" />
+                    {options.map((option) => (
+                      <option key={option} value={option}>
+                        {option}
+                      </option>
+                    ))}
+                  </select>
+                )}
               </td>
             </tr>
           ))}
@@ -53,22 +59,26 @@ const Quiz = ({ head, rows, options, answers, onAnswer, labelOf, status }) => (
   </Book>
 );
 
-// playlist.xls: the song of every easter egg found so far, each with a
-// dropdown of every artist. Matching them all is the last easter egg.
+// playlist.xls: the song of every easter egg found so far, in the order
+// found (like achievements.exe), each with a dropdown of every artist. Matching them all is the last easter egg, and
+// its song then comes last, already answered.
 const Playlist = () => {
   const found = useEggs((s) => s.found);
   const answers = useEggs((s) => s.answers);
   const answer = useEggs((s) => s.answer);
-  const rows = PLAYLIST.filter((egg) => found.includes(egg.id)).map((egg) => ({
-    id: egg.id,
-    text: egg.song,
-  }));
+  const finale = eggById.playlist;
+  const rows = found
+    .filter((id) => id !== finale.id)
+    .map((id) => ({ id, text: eggById[id].song }));
+  if (found.includes(finale.id)) {
+    rows.push({ id: finale.id, text: finale.song, fixed: finale.artist });
+  }
   // Out of every achievement: the songs not found yet count as not right,
   // and the last achievement, its own, counts once they all are.
   const right =
     PLAYLIST.filter(
       (egg) => found.includes(egg.id) && answers[egg.id] === egg.artist
-    ).length + (found.includes("playlist") ? 1 : 0);
+    ).length + (found.includes(finale.id) ? 1 : 0);
   return (
     <Quiz
       head={["Song", "Artist"]}
