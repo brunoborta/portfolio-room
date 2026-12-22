@@ -91,6 +91,18 @@ const shapes = {
     ["#F07A1A", 0, 5, 3, 2],
     ["#111118", 5, 4, 1, 1],
   ],
+  // The rubber duck squeezed flat, its eye shut, shaking at the sides.
+  pressure: [
+    ["#F2C230", 3, 6, 7, 3],
+    ["#F2C230", 1, 9, 14, 4],
+    ["#F2C230", 13, 8, 2, 1],
+    ["#D9A514", 2, 13, 12, 1],
+    ["#D9A514", 9, 10, 3, 1],
+    ["#F07A1A", 0, 7, 3, 1],
+    ["#111118", 5, 7, 2, 1],
+    ["#C3C8D8", 0, 10, 1, 2],
+    ["#C3C8D8", 15, 10, 1, 2],
+  ],
   // A step below the flag at the top of the stairs.
   halfway: [
     ["#E8B931", 1, 12, 4, 3],

@@ -38,6 +38,8 @@ export const EGGS = [
   },
   // The rubber duck in the top drawer, squeezed.
   { id: "duck", song: "Duck and Run", artist: "3 Doors Down" },
+  // The duck squeezed ten times in a row, each soon after the last.
+  { id: "pressure", song: "Under Pressure", artist: "Queen" },
   // Half the clues in watchlist.xls matched to their movie, rounded up.
   { id: "halfway", song: "One Step Closer", artist: "Linkin Park" },
   // Every clue in watchlist.xls matched to its movie.
