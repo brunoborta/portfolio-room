@@ -3,6 +3,22 @@
 All notable changes to this project are written here. Versions follow
 [Semantic Versioning](https://semver.org).
 
+## [1.7.7] - 2026-12-22
+
+### Changed
+- The first visit downloads about 710 KB less: the screensaver video on
+  the monitors is lighter, and the site's script no longer carries a
+  video streaming library it never used, nor the debug panel and
+  performance monitor, which now come only with #debug.
+- The duck's quack loads with the song, once the room is in, instead of
+  when the drawer opens.
+
+### Fixed
+- A quick double click on the purifier or the gramophone no longer turns
+  it on and straight back off.
+- The Time achievement comes as the clock starts spinning, not once its
+  hands stop.
+
 ## [1.7.6] - 2026-12-22
 
 ### Added
