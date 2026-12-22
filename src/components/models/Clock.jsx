@@ -51,6 +51,7 @@ export function Clock(props) {
     event.stopPropagation();
     if (spinning.current) return;
     spinning.current = true;
+    findEgg("time");
     const from = new Date();
     const wound = { hours: 0 };
     gsap.to(wound, {
@@ -63,7 +64,6 @@ export function Clock(props) {
         turn(now);
         setTime(now);
         spinning.current = false;
-        findEgg("time");
       },
     });
   };
