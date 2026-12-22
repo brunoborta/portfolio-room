@@ -7,7 +7,7 @@ import { Box3, MeshBasicMaterial, Vector3 } from "three";
 import { shadeByNight } from "../../lighting/lightmaps";
 import { materialColor } from "../../lighting/roomMaterials";
 import { useWaveSurfer } from "../../hooks/useWaveSurfer";
-import _ from "lodash";
+import { useDebounced } from "../../hooks/useDebounced";
 import { useAudioBadge } from "../../hooks/useAudioBadge";
 import { useShowBadge } from "../../hooks/useShowBadge";
 import { folder, useControls } from "leva";
@@ -82,10 +82,7 @@ export function Player(props) {
     showHideBadge(audioBadgeRef.current, isPlaying, handlePlayPause);
   };
 
-  const debouncePlay = _.debounce(hideShowContainer, 500, {
-    leading: true,
-    trailing: false,
-  });
+  const debouncePlay = useDebounced(hideShowContainer, 500);
 
   // Both the stand and the gramophone sit on the stand's top center.
   const center = nodes.PlayerCase.position;

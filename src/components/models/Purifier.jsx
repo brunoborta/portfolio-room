@@ -3,7 +3,7 @@ import { findEgg } from "../../eggs/eggStore";
 import { useLightmappedMaterials } from "../../lighting/useLightmappedMaterials";
 import { SteamEffect } from "../effects/SteamEffect";
 import { useState } from "react";
-import _ from "lodash";
+import { useDebounced } from "../../hooks/useDebounced";
 import { folder, useControls } from "leva";
 import { hoverRing } from "../../cursor/cursorTarget";
 import { asset } from "../../utils/asset";
@@ -15,17 +15,10 @@ export function Purifier(props) {
   );
   const materials = useLightmappedMaterials("Purifier", gltfMaterials);
 
-  const debounceHandleSteam = _.debounce(
-    () => {
-      if (!clicked) findEgg("purifier");
-      setClicked(!clicked);
-    },
-    500,
-    {
-      leading: true,
-      trailing: false,
-    }
-  );
+  const debounceHandleSteam = useDebounced(() => {
+    if (!clicked) findEgg("purifier");
+    setClicked(!clicked);
+  }, 500);
 
   const { positionX, positionY, positionZ } = useControls({
     Purifier: folder(
