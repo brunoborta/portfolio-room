@@ -47,12 +47,16 @@ export const sunken = css`
 // A sunken frame around something that scrolls. The edge is an inset
 // shadow, so it is drawn inside the frame: the padding is as wide as that
 // edge (4 px top and left, 2 px bottom and right), and the scrollbar of
-// what is inside stays off it.
+// what is inside stays off it. So the frame itself never scrolls: what
+// scrolls is an element inside it (overflow: auto, filling it), as in
+// every app with this frame. Scrolling the frame would draw the
+// scrollbar over its edge.
 export const Well = styled.div`
   ${sunken};
   box-sizing: border-box;
   height: 100%;
   padding: 4px 2px 2px 4px;
+  overflow: hidden;
 `;
 
 export const PushButton = styled.button`
