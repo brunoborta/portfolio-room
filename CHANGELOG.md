@@ -3,6 +3,13 @@
 All notable changes to this project are written here. Versions follow
 [Semantic Versioning](https://semver.org).
 
+## [1.10.1] - 2026-12-23
+
+### Fixed
+- The cursor's ring holds still over the chair, the clock and the air
+  purifier instead of trembling as they move, and over the chair it is
+  smaller, fitted to the seat.
+
 ## [1.10.0] - 2026-12-23
 
 ### Added
