@@ -145,6 +145,29 @@ describe("the models' glTF contract", () => {
     const parts = primitiveNames(gltf);
     const materialNames = (gltf.materials ?? []).map((m) => m.name);
 
+    // A joined mesh gains a part for each material added in the .blend
+    // (Mesh_7 next to Mesh_0..Mesh_6): a component that draws some of a
+    // mesh's parts must draw them all.
+    it(`${file}: draws every part of each joined mesh it draws`, () => {
+      // Parts handed on with `nodes={nodes}` count as drawn where they go.
+      const handedOn = [
+        ...source.matchAll(/import (\w+) from "(\.\.?\/[^"]+)"/g),
+      ]
+        .filter(([, name]) => source.includes(`<${name} nodes={nodes}`))
+        .map(([, , path]) =>
+          readFileSync(join(COMPONENTS_DIR, `${path}.jsx`), "utf8")
+        );
+      const read = new Set(
+        [source, ...handedOn].flatMap((code) => namesRead(code, "nodes"))
+      );
+      const joined = (name) => name.match(/^(.+)_\d+$/)?.[1];
+      const meshes = new Set([...read].map((name) => joined(name) ?? name));
+      const undrawn = [...parts.keys()].filter(
+        (name) => meshes.has(joined(name)) && !read.has(name)
+      );
+      expect(undrawn).toEqual([]);
+    });
+
     it(`${file}: every nodes.Name it reads exists in ${model}.gltf`, () => {
       const missing = namesRead(source, "nodes").filter((n) => !parts.has(n));
       expect(missing).toEqual([]);

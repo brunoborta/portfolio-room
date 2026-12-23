@@ -32,6 +32,11 @@ export function Room(props) {
         />
         <mesh geometry={nodes.Cube013_5.geometry} material={materials.basic} />
         <mesh geometry={nodes.Cube013_6.geometry} material={materials.Carpet} />
+        {/* The curtain rod's brackets and rings. */}
+        <mesh
+          geometry={nodes.Cube013_7.geometry}
+          material={materials["Sconce Metal"]}
+        />
       </group>
     </group>
   );
