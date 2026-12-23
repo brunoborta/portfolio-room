@@ -44,7 +44,7 @@ export function Phone(props) {
   const screen = nodes.PhoneScreen;
   // When on, the screen is BortaOS's background, unlit: the camera flies
   // into it until it fills the view, and the apps open over the same color.
-  const isLight = useTheme((s) => s.isLight);
+  const isLight = useTheme((s) => s.lit);
   const glow = (isLight ? lightTheme : darkTheme).colors.screen;
 
   const tap = (event) => {

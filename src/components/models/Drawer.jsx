@@ -56,7 +56,7 @@ export function Drawer(props) {
     asset("/models/Drawer.gltf")
   );
   const materials = useLightmappedMaterials("Drawer", gltfMaterials);
-  const { isLight } = useTheme();
+  const isLight = useTheme((s) => s.lit);
   const slideRef = useRef();
   const [open, setOpen] = useState(false);
   // The hole over the modelled front, while the drawer is out.

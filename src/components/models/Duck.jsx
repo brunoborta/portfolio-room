@@ -37,7 +37,7 @@ export function Duck({
   ...props
 }) {
   const duckRef = useRef();
-  const { isLight } = useTheme();
+  const isLight = useTheme((s) => s.lit);
   const [pressed] = useState(() => streak(PRESSURE.count, PRESSURE.gap));
 
   const materials = useMemo(() => {

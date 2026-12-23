@@ -13,7 +13,7 @@ const TAGLINE = "Creative developer. Part-time wizard, full-time debugger.";
 export default function SiteHeader() {
   const introCompleted = useIntro((s) => s.introCompleted);
   const inRoom = useCameraView((s) => s.view === "room");
-  const isLight = useTheme((s) => s.isLight);
+  const isLight = useTheme((s) => s.lit);
   if (!introCompleted || !inRoom) return null;
 
   return (
