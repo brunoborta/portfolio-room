@@ -125,13 +125,14 @@ export const EGGS = [
     rarity: "Common",
     how: "Squeezed the rubber duck in the drawer.",
   },
-  // The tree shaken (and, when it comes, a fish jumping in the aquarium).
+  // The tree shaken in the holidays, or a fish made to jump in the aquarium
+  // the rest of the year.
   {
     id: "shake",
     song: "Shake It Off",
     artist: "Taylor Swift",
     rarity: "Common",
-    how: "Shook the Christmas tree.",
+    how: "Shook the Christmas tree or made a fish jump.",
   },
   // The clock's hands spun round twelve hours.
   {
