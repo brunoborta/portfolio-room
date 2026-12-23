@@ -1,6 +1,5 @@
 import { useRef } from "react";
 import * as THREE from "three";
-import { Bike } from "./models/Bike";
 import { Chair } from "./models/Chair";
 import { Clock } from "./models/Clock";
 import { Drawer } from "./models/Drawer";
@@ -12,6 +11,7 @@ import { Trash } from "./models/Trash";
 import { Player } from "./models/Player";
 import { Lamp } from "./models/Lamp";
 import { Tree } from "./models/Tree";
+import { Aquarium } from "./models/Aquarium";
 import { Sconce } from "./models/Sconce";
 import { SEASON } from "../lighting/season";
 import { useFrame } from "@react-three/fiber";
@@ -66,7 +66,7 @@ function Apartment() {
       <Chair />
       <Clock />
       {/* Only the current season's model and lightmaps are downloaded. */}
-      {SEASON === "christmas" ? <Tree /> : <Bike />}
+      {SEASON === "christmas" ? <Tree /> : <Aquarium />}
       <Drawer />
       <Purifier />
       <Table />

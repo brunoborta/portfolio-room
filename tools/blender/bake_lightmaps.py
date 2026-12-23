@@ -217,9 +217,13 @@ def main():
             bpy.data.collections[model].hide_render = model == hidden
         for theme in themes:
             set_theme(scene, theme)
-            # The tree's glow belongs to the holiday night only.
+            # The tree's glow belongs to the holiday night only, the
+            # aquarium's to the year-round one.
             bpy.data.collections["Tree Lights"].hide_render = not (
                 set_name == "christmas" and theme == "night"
+            )
+            bpy.data.collections["Aquarium Lights"].hide_render = not (
+                set_name == "normal" and theme == "night"
             )
             for model in only:
                 if model == hidden:

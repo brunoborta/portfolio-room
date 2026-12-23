@@ -1,5 +1,5 @@
 import { asset } from "../utils/asset";
-// The holiday set (a Christmas tree in place of the bike, with its own
+// The holiday set (a Christmas tree in place of the aquarium, with its own
 // lightmaps) runs from 1 December to 15 January in the visitor's local time.
 export function isChristmas(date) {
   const month = date.getMonth();

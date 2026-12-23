@@ -22,7 +22,7 @@ const PARTS = {
   TreeBulbs: "Tree Bulbs",
 };
 
-// The holiday tree in the bike's corner (tools/blender/room-source.blend).
+// The holiday tree in the aquarium's corner (tools/blender/room-source.blend).
 // Its bulbs glow and twinkle at night.
 // Clicked, it shakes: its top swings side to side and settles.
 export function Tree(props) {

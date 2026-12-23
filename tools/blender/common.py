@@ -19,25 +19,25 @@ MODELS = {
     "Table": 1024,
     "Chair": 512,
     "Clock": 256,
-    "Bike": 512,
     "Drawer": 256,
     "Purifier": 512,  # the lid's grille unwraps into hundreds of islands
     "Trash": 256,
     "Player": 512,
     "Lamp": 256,
     "Tree": 512,
+    "Aquarium": 512,  # small parts: pebbles, seaweed, fish, the little house
     "Sconce": 256,
     "Phone": 128,
 }
 
 # Two lightmap sets baked from the same scene and UVs: the year-round room
-# with the bike, and the holiday room with the tree in its place
+# with the aquarium, and the holiday room with the tree in its place
 # (src/lighting/season.js picks one). Each set hides one model.
 SETS = {
     "normal": LIGHTMAPS_DIR,
     "christmas": os.path.join(LIGHTMAPS_DIR, "christmas"),
 }
-SET_HIDES = {"normal": "Tree", "christmas": "Bike"}
+SET_HIDES = {"normal": "Tree", "christmas": "Aquarium"}
 
 # Light values are divided by this before they are stored in 8 bits, so
 # lamp hotspots above 1.0 survive; the app multiplies it back

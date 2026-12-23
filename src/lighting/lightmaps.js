@@ -7,13 +7,13 @@ export const MODELS = [
   "Table",
   "Chair",
   "Clock",
-  "Bike",
   "Drawer",
   "Purifier",
   "Trash",
   "Player",
   "Lamp",
   "Tree",
+  "Aquarium",
   "Sconce",
 ];
 
