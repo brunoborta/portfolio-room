@@ -9,6 +9,7 @@ import GlobalStyle from "./globalStyles";
 
 import Intro from "./components/UI/Intro";
 import ToggleMode from "./components/UI/ToggleMode";
+import SkyBackdrop from "./components/UI/SkyBackdrop";
 import LoadingScreen from "./components/UI/LoadingScreen";
 import { introSkipped, useIntro } from "./hooks/useIntro";
 import { useTheme } from "./hooks/useTheme";
@@ -46,6 +47,7 @@ function App() {
   return (
     <>
       <GlobalStyle theme={getActualTheme()} />
+      <SkyBackdrop />
       <ToggleMode />
       {!skipIntro && <Intro />}
       <DebugPanel />

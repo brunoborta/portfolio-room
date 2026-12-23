@@ -32,17 +32,25 @@ export const dimmer = { value: 1 };
 let running = null;
 let dimming = null;
 
+// How long the new sky takes to come in on a theme switch, in seconds
+// (src/components/UI/SkyBackdrop). The room lights up in its second half.
+export const SKY_REVEAL = 1;
+
 // Moves the whole room between its day and night bakes. All the night
 // lights share one bake, so they come on together: a stutter here would
 // make the moon flicker too.
 export function nightTimeline(toNight) {
   running?.kill();
   const timeline = gsap.timeline();
-  timeline.to(nightMix, {
-    value: toNight ? 1 : 0,
-    duration: 0.5,
-    ease: "power2.inOut",
-  });
+  timeline.to(
+    nightMix,
+    {
+      value: toNight ? 1 : 0,
+      duration: SKY_REVEAL / 2,
+      ease: "power2.inOut",
+    },
+    SKY_REVEAL / 2
+  );
   running = timeline;
   return timeline;
 }

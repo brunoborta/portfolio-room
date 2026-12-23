@@ -19,6 +19,7 @@ import {
   lightmappedMaterials,
   nightMix,
   nightTimeline,
+  SKY_REVEAL,
   shadeByNight,
   twinkleTime,
 } from "./lightmaps";
@@ -37,6 +38,18 @@ describe("nightTimeline", () => {
     nightTimeline(true).progress(1);
     nightTimeline(false).progress(1);
     expect(nightMix.value).toBe(0);
+  });
+
+  // The sky comes in first; the room lights up from halfway through it and
+  // is done when the sky is.
+  it("lights the room in the second half of the sky's reveal", () => {
+    const toNight = nightTimeline(true);
+    toNight.time(SKY_REVEAL / 2);
+    expect(nightMix.value).toBe(0);
+    toNight.time((SKY_REVEAL * 3) / 4);
+    expect(nightMix.value).toBeGreaterThan(0);
+    expect(nightMix.value).toBeLessThan(1);
+    expect(toNight.duration()).toBeCloseTo(SKY_REVEAL);
   });
 
   it("lets a quick second switch win over a flicker still running", () => {
