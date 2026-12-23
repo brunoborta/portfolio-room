@@ -3,6 +3,31 @@
 All notable changes to this project are written here. Versions follow
 [Semantic Versioning](https://semver.org).
 
+## [1.10.0] - 2026-12-23
+
+### Added
+- An aquarium stands in the corner outside the holidays. Its fish swim
+  their own loops round the little house and the rocks, rising and
+  sinking gently, its seaweed sways, and the house's window glows at
+  night. Click the tank and a fish leaps out of the water: that counts
+  for Shake It Off, whose icon is a little fish the rest of the year and
+  the shaken tree in the holidays.
+- New curtains, hung from a rod with brackets and rings.
+- Achievements found together stack on screen, like Steam's: each shows
+  at once with its chime, and when one leaves the ones above slide down.
+
+### Changed
+- Switching the theme sweeps the new sky in as a circle from the switch;
+  the room's light changes in its second half and the page's colors 0.7 s
+  in.
+
+### Removed
+- The bike, which the aquarium replaces.
+
+### Fixed
+- At night the lamp's light no longer shows through the air purifier as
+  bright lines.
+
 ## [1.9.0] - 2026-12-22
 
 ### Added
