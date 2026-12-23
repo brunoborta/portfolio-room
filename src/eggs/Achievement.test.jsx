@@ -30,17 +30,58 @@ describe("Achievement", () => {
     expect(container.textContent).toBe("");
   });
 
-  it("unlocks with the egg's song, then the next one", () => {
+  it("unlocks with the egg's song", () => {
+    render(<Achievement />);
+    act(() => useEggs.getState().find("chair"));
+    const card = screen.getByRole("status");
+    expect(card.textContent).toContain("Achievement Unlocked!");
+    expect(card.textContent).toContain("You Spin Me Round");
+  });
+
+  // Like Steam's: found together, they all show at once, the newest on top.
+  it("stacks the ones found together, the newest on top", () => {
     render(<Achievement />);
     act(() => {
       useEggs.getState().find("chair");
       useEggs.getState().find("dark");
     });
+    const cards = screen.getAllByRole("status");
+    expect(cards.map((card) => card.textContent)).toEqual([
+      expect.stringContaining("Black or White"),
+      expect.stringContaining("You Spin Me Round"),
+    ]);
+  });
+
+  // The oldest leaves first; the one above takes its place.
+  it("takes away only the one whose time is up", () => {
+    render(<Achievement />);
+    act(() => {
+      useEggs.getState().find("chair");
+      useEggs.getState().find("dark");
+    });
+    const [, chair] = screen.getAllByRole("status");
+    act(() => ended(chair));
+    const cards = screen.getAllByRole("status");
+    expect(cards).toHaveLength(1);
+    expect(cards[0].textContent).toContain("Black or White");
+  });
+
+  // Its card's own rise and sink, inside it, isn't the end of its time.
+  it("stays while only its card has finished moving", () => {
+    render(<Achievement />);
+    act(() => useEggs.getState().find("chair"));
     const card = screen.getByRole("status");
-    expect(card.textContent).toContain("Achievement Unlocked!");
-    expect(card.textContent).toContain("You Spin Me Round");
-    act(() => ended(card));
-    expect(screen.getByRole("status").textContent).toContain("Black or White");
+    act(() => ended(card.firstChild));
+    expect(screen.getAllByRole("status")).toHaveLength(1);
+  });
+
+  it("chimes for each one, as it shows", () => {
+    render(<Achievement />);
+    act(() => {
+      useEggs.getState().find("chair");
+      useEggs.getState().find("dark");
+    });
+    expect(chime).toHaveBeenCalledTimes(2);
   });
 
   // Both are mounted, as in the app: one on the page, one inside BortaOS.

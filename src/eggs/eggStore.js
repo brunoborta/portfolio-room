@@ -24,7 +24,7 @@ function earned({ found, chapters, projects, answers, movieAnswers }) {
 }
 
 // The easter eggs found so far, kept across visits. `queue` holds the
-// achievements still to show, one at a time; `answers` the artist picked
+// achievements on screen, oldest first, each shown for its own time; `answers` the artist picked
 // for each song in playlist.xls, `movieAnswers` the movie picked for each
 // clue in watchlist.xls.
 export const useEggs = create(
@@ -50,8 +50,8 @@ export const useEggs = create(
       // added after a visit is then given for what was done back then.
       check: () => earned(get()).forEach((id) => get().find(id)),
 
-      // The first achievement in the queue has been shown.
-      shown: () => set({ queue: get().queue.slice(1) }),
+      // The achievement `id` has been shown.
+      shown: (id) => set({ queue: get().queue.filter((q) => q !== id) }),
 
       seeChapter: (n) => {
         set({ chapters: addTo(get().chapters, n) });

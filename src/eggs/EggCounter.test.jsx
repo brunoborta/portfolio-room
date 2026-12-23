@@ -72,14 +72,13 @@ describe("EggCounter", () => {
     expect(offScreen()).toBe(false);
   });
 
-  it("rolls with the achievement on screen, one at a time", () => {
+  // The achievements found together all show at once, and so does the count.
+  it("rolls to every egg found together at once", () => {
     render(<EggCounter />);
     act(() => {
       useEggs.getState().find("record");
       useEggs.getState().find("bin");
     });
-    expect(countOf()).toBe("3");
-    act(() => useEggs.getState().shown());
     expect(countOf()).toBe("4");
   });
 
@@ -98,7 +97,7 @@ describe("EggCounter", () => {
     render(<EggCounter />);
     act(() => useEggs.getState().find("record"));
     await waitFor(() => expect(countOf()).toBe("3"), { timeout: 2000 });
-    act(() => useEggs.getState().shown());
+    act(() => useEggs.getState().shown("record"));
 
     // On its way out, another one: it turns back.
     await waitFor(

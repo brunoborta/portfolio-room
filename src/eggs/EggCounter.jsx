@@ -26,12 +26,10 @@ const placeOf = (view) =>
 // open app takes the whole screen. Only the one where the visitor is looking
 // moves: when an egg is found it slides in from the left edge, rolls to
 // the new count and slides back out, unless it was already resting in
-// view, where it only rolls. The count follows the achievement on screen,
-// so eggs found together roll it one at a time.
+// view, where it only rolls. Eggs found together show their achievements
+// at once, and roll it at once too.
 export default function EggCounter({ place = "page" }) {
-  const target = useEggs(
-    (s) => s.found.length - Math.max(0, s.queue.length - 1)
-  );
+  const target = useEggs((s) => s.found.length);
   const view = useCameraView((s) => s.view);
   const introCompleted = useIntro((s) => s.introCompleted);
   const appOpen = useOsStore((s) => s.windows.length > 0);

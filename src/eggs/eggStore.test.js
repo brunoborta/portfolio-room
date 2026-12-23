@@ -84,11 +84,12 @@ describe("easter eggs", () => {
     expect(useEggs.getState().found).toEqual([]);
   });
 
-  it("shows achievements one after another", () => {
+  // Each achievement shows for its own time: any can be done first.
+  it("takes away the achievement that was shown, whichever it is", () => {
     useEggs.getState().find("chair");
     useEggs.getState().find("dark");
-    useEggs.getState().shown();
-    expect(useEggs.getState().queue).toEqual(["dark"]);
+    useEggs.getState().shown("dark");
+    expect(useEggs.getState().queue).toEqual(["chair"]);
   });
 
   it("finds the chapters egg once all four were seen, in any order", () => {
