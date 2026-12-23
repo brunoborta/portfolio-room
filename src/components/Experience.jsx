@@ -1,4 +1,5 @@
 import { useControls } from "../utils/debugControls";
+import { useHitBoxes } from "../stores/hitBoxes";
 
 import Camera from "./Camera";
 import CameraRig from "./CameraRig";
@@ -27,6 +28,11 @@ export default function Experience() {
   const { introCompleted } = useIntro();
   const { perfVisible } = useControls({
     perfVisible: { value: false, label: "Show Performance" },
+    hitBoxes: {
+      value: false,
+      label: "Caixas clicáveis",
+      onChange: (show) => useHitBoxes.setState({ show }),
+    },
   });
 
   useGSAP(
