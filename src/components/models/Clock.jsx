@@ -5,7 +5,8 @@ import { MeshBasicMaterial } from "three";
 import { useLightmappedMaterials } from "../../lighting/useLightmappedMaterials";
 import { shadeByNight } from "../../lighting/lightmaps";
 import { asset } from "../../utils/asset";
-import { hoverRing } from "../../cursor/cursorTarget";
+import { boxAround } from "./boxAround";
+import { HitBox } from "./HitBox";
 import { findEgg } from "../../eggs/eggStore";
 import { clockHands } from "./clockHands";
 
@@ -34,6 +35,11 @@ export function Clock(props) {
         0.6
       ),
     [gltfMaterials]
+  );
+  // The face and its hands, so the ring holds still while they turn.
+  const hit = useMemo(
+    () => boxAround(nodes, ["Clock", "MinuteHand", "HourHand"]),
+    [nodes]
   );
   useEffect(() => {
     const interval = setInterval(() => setTime(clockHands(new Date())), 60000);
@@ -69,7 +75,8 @@ export function Clock(props) {
 
   return (
     // A playful extra: its hands can be spun.
-    <group {...props} dispose={null} onClick={spin} {...hoverRing()}>
+    <group {...props} dispose={null}>
+      <HitBox box={hit} onClick={spin} />
       <mesh
         name="Clock"
         geometry={nodes.Clock.geometry}

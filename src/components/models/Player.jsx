@@ -3,7 +3,8 @@ import { findEgg } from "../../eggs/eggStore";
 import { useLightmappedMaterials } from "../../lighting/useLightmappedMaterials";
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
-import { Box3, MeshBasicMaterial, Vector3 } from "three";
+import { MeshBasicMaterial } from "three";
+import { boxAround } from "./boxAround";
 import { shadeByNight } from "../../lighting/lightmaps";
 import { useWaveSurfer } from "../../hooks/useWaveSurfer";
 import { useDebounced } from "../../hooks/useDebounced";
@@ -11,7 +12,7 @@ import { useAudioBadge } from "../../hooks/useAudioBadge";
 import { useShowBadge } from "../../hooks/useShowBadge";
 import { folder, useControls } from "../../utils/debugControls";
 import { Placed } from "./Placed";
-import { hoverRing } from "../../cursor/cursorTarget";
+import { HitBox } from "./HitBox";
 import { asset } from "../../utils/asset";
 
 // Mesh name in Player.gltf → material name. The record player is modelled
@@ -24,24 +25,6 @@ const BODY = {
   PlayerLabel: "White.002",
 };
 const CRANK = { PlayerCrankArm: "Silver", PlayerCrankHandle: "Earth" };
-
-// The box around the gramophone's body, in the stand's space: where the
-// gramophone is hovered and clicked. Solid, so the pointer doesn't drop it in
-// the gaps between the horn and the case. The stand beneath and the crank
-// sticking out aren't part of it.
-function gramophoneBox(nodes) {
-  const box = new Box3();
-  for (const name of Object.keys(BODY)) {
-    const { geometry } = nodes[name];
-    geometry.computeBoundingBox();
-    nodes[name].updateMatrix();
-    box.union(geometry.boundingBox.clone().applyMatrix4(nodes[name].matrix));
-  }
-  return {
-    size: box.getSize(new Vector3()).toArray(),
-    position: box.getCenter(new Vector3()).toArray(),
-  };
-}
 
 export function Player(props) {
   const { audioBadgeRef } = useAudioBadge();
@@ -66,7 +49,8 @@ export function Player(props) {
       ),
     [gltfMaterials]
   );
-  const hit = useMemo(() => gramophoneBox(nodes), [nodes]);
+  // The gramophone's body, not the stand beneath or the crank sticking out.
+  const hit = useMemo(() => boxAround(nodes, Object.keys(BODY)), [nodes]);
   const { isPlaying, handlePlayPause } = useWaveSurfer();
 
   useFrame(() => {
@@ -120,10 +104,8 @@ export function Player(props) {
           z={center.z}
           degrees={gramophoneDegrees}
         >
-          <group onClick={debouncePlay} {...hoverRing()}>
-            <mesh position={hit.position} visible={false}>
-              <boxGeometry args={hit.size} />
-            </mesh>
+          <group>
+            <HitBox box={hit} onClick={debouncePlay} />
             {Object.entries(BODY).map(([name, material]) => {
               const node = nodes[name];
               return (

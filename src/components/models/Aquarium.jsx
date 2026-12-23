@@ -20,7 +20,7 @@ import {
   swimPaths,
   tailAngle,
 } from "./aquariumSwim";
-import { hoverRing } from "../../cursor/cursorTarget";
+import { HitBox } from "./HitBox";
 import { findEgg } from "../../eggs/eggStore";
 
 const FISH = ["Fish01", "Fish02", "Fish03", "Fish04", "Fish05"];
@@ -115,14 +115,7 @@ export function Aquarium(props) {
   return (
     <group {...props} dispose={null}>
       <primitive object={aquarium} />
-      <mesh
-        position={hit.position}
-        visible={false}
-        onClick={jump}
-        {...hoverRing()}
-      >
-        <boxGeometry args={hit.size} />
-      </mesh>
+      <HitBox box={hit} onClick={jump} />
     </group>
   );
 }

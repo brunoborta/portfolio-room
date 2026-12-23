@@ -2,10 +2,11 @@ import { useGLTF } from "@react-three/drei";
 import { findEgg } from "../../eggs/eggStore";
 import { useLightmappedMaterials } from "../../lighting/useLightmappedMaterials";
 import { SteamEffect } from "../effects/SteamEffect";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useDebounced } from "../../hooks/useDebounced";
 import { folder, useControls } from "../../utils/debugControls";
-import { hoverRing } from "../../cursor/cursorTarget";
+import { boxAround } from "./boxAround";
+import { HitBox } from "./HitBox";
 import { asset } from "../../utils/asset";
 
 export function Purifier(props) {
@@ -21,6 +22,10 @@ export function Purifier(props) {
   }, 500);
 
   const placed = nodes.Purifier;
+  const hit = useMemo(
+    () => boxAround(nodes, ["Circle008", "Circle008_1", "Circle008_2"]),
+    [nodes]
+  );
   const { positionX, positionY, positionZ } = useControls({
     Purifier: folder(
       {
@@ -43,18 +48,14 @@ export function Purifier(props) {
   });
   return (
     <>
-      <group
-        {...props}
-        dispose={null}
-        onClick={debounceHandleSteam}
-        {...hoverRing()}
-      >
+      <group {...props} dispose={null}>
         <group
           name="Purifier"
           position={[positionX, positionY, positionZ]}
           rotation={placed.rotation}
           scale={placed.scale}
         >
+          <HitBox box={hit} onClick={debounceHandleSteam} />
           <mesh
             name="Circle008"
             geometry={nodes.Circle008.geometry}
