@@ -1,6 +1,5 @@
 import gsap from "gsap";
 import { Color, MeshBasicMaterial } from "three";
-import { materialGlow, materialLift } from "./roomMaterials";
 
 // Models with baked lightmaps in public/lightmaps (`yarn bake`).
 export const MODELS = [
@@ -175,17 +174,22 @@ uniform float uDim;`
 
 // One lightmapped material per glTF material, keyed by name like useGLTF's
 // `materials`. Each keeps its glTF side: thin parts such as the gramophone
-// horn are single faces seen from behind.
+// horn are single faces seen from behind. Its color, and its glow and lift
+// (the material's glTF extras), come from tools/blender/room-source.blend.
 export function lightmappedMaterials(gltfMaterials, dayMap, nightMap) {
   return Object.fromEntries(
     Object.entries(gltfMaterials).map(([name, gltfMaterial]) => [
       name,
       applyLightmap(
-        new MeshBasicMaterial({ name, side: gltfMaterial.side }),
+        new MeshBasicMaterial({
+          name,
+          side: gltfMaterial.side,
+          color: gltfMaterial.color,
+        }),
         dayMap,
         nightMap,
-        materialGlow(name),
-        materialLift(name)
+        gltfMaterial.userData.glow ?? null,
+        gltfMaterial.userData.lift ?? 0
       ),
     ])
   );

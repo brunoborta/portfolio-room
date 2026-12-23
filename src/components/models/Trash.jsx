@@ -41,9 +41,9 @@ export function Trash(props) {
   return (
     <group {...props} dispose={null}>
       <group
-        position={[-3.759, 1.431, 0.309]}
-        rotation={[0, 1.129, 0]}
-        scale={0.671}
+        position={nodes.TrashCan.position}
+        rotation={nodes.TrashCan.rotation}
+        scale={nodes.TrashCan.scale}
         {...roomClick(open)}
       >
         <group position={HINGE}>

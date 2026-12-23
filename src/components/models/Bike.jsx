@@ -10,9 +10,9 @@ export function Bike(props) {
   return (
     <group {...props} dispose={null}>
       <group
-        position={[3.218, 2.243, -0.113]}
-        rotation={[2.146, -0.498, 2.507]}
-        scale={0.671}
+        position={nodes.bike.position}
+        rotation={nodes.bike.rotation}
+        scale={nodes.bike.scale}
       >
         <mesh
           geometry={nodes.Mesh007.geometry}

@@ -20,12 +20,23 @@ export function Purifier(props) {
     setClicked(!clicked);
   }, 500);
 
+  const placed = nodes.Purifier;
   const { positionX, positionY, positionZ } = useControls({
     Purifier: folder(
       {
-        positionX: { value: -4.995, min: -10, max: 100, step: 0.001 },
-        positionY: { value: 3.36, min: -10, max: 100, step: 0.001 },
-        positionZ: { value: 1.486, min: 0, max: 100, step: 0.001 },
+        positionX: {
+          value: placed.position.x,
+          min: -10,
+          max: 100,
+          step: 0.001,
+        },
+        positionY: {
+          value: placed.position.y,
+          min: -10,
+          max: 100,
+          step: 0.001,
+        },
+        positionZ: { value: placed.position.z, min: 0, max: 100, step: 0.001 },
       },
       { collapsed: true }
     ),
@@ -41,8 +52,8 @@ export function Purifier(props) {
         <group
           name="Purifier"
           position={[positionX, positionY, positionZ]}
-          rotation={[0, Math.PI / 4, 0]}
-          scale={0.671}
+          rotation={placed.rotation}
+          scale={placed.scale}
         >
           <mesh
             name="Circle008"

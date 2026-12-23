@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
 import gsap from "gsap";
-import { materialLift } from "./roomMaterials";
 import {
   Color,
   DoubleSide,
@@ -219,21 +218,42 @@ describe("lightmappedMaterials", () => {
     expect(materials.Wall.side).toBe(FrontSide);
   });
 
-  it("lifts the materials the room marks as lifted", () => {
-    const shaderFor = (material) => {
-      const shader = { uniforms: {}, fragmentShader: "" };
-      material.onBeforeCompile(shader);
-      return shader;
-    };
+  const shaderFor = (material) => {
+    const shader = { uniforms: {}, fragmentShader: "" };
+    material.onBeforeCompile(shader);
+    return shader;
+  };
+
+  // The room's colors live in tools/blender/room-source.blend; the glTF
+  // carries each as its material's base color.
+  it("takes each material's color from the glTF", () => {
+    const chair = new MeshStandardMaterial({
+      name: "Material",
+      color: "#4A5CC8",
+    });
+    const materials = lightmappedMaterials({ Material: chair }, day, night);
+    expect(materials.Material.color.getHexString()).toBe("4a5cc8");
+  });
+
+  // Glow and lift come as the glTF material's extras (three's userData).
+  it("takes glow and lift from the glTF material's extras", () => {
+    const purifier = new MeshStandardMaterial({ name: "White.001" });
+    purifier.userData = { palette: true, lift: 0.35 };
+    const light = new MeshStandardMaterial({ name: "Light" });
+    light.userData = { palette: true, glow: "#123456" };
     const materials = lightmappedMaterials(
-      { ...gltf, "White.001": new MeshStandardMaterial({ name: "White.001" }) },
+      { ...gltf, "White.001": purifier, Light: light },
       day,
       night
     );
-    expect(shaderFor(materials["White.001"]).uniforms.uLift.value).toBe(
-      materialLift("White.001")
+    expect(shaderFor(materials["White.001"]).uniforms.uLift.value).toBe(0.35);
+    expect(shaderFor(materials.Light).uniforms.uGlow.value.getHexString()).toBe(
+      new Color("#123456").getHexString()
     );
     expect(shaderFor(materials.Wall).uniforms.uLift.value).toBe(0);
+    expect(shaderFor(materials.Wall).uniforms.uGlow.value.getHexString()).toBe(
+      "000000"
+    );
   });
 });
 

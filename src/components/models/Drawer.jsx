@@ -21,23 +21,16 @@ import { loadQuack } from "../../eggs/quack";
 import { sphereShading, topGlow } from "./shading";
 import { applyDimmer } from "../../lighting/lightmaps";
 
-// Wider and deeper than modelled, so the small lamp fits beside the air
-// purifier; it can't grow taller under the desk's top.
-const SCALE = [0.778, 0.671, 0.919];
-
-// The top drawer, in the model's own units. Its front is cut out of the
-// modelled fronts (one mesh for all four) and slides out, its baked light
-// with it; behind it a tray, made here, holds the duck. The front is the
-// panel from y -0.27 to 0.27, from z 0.685 back to its face at 0.755.
+// The top drawer. Its front is cut out of the modelled fronts (one mesh for
+// all four), below this height in the model's own units, and slides out
+// this far, its baked light with it. Behind it, the tray holds the duck.
+// Drawer.gltf places everything: DrawerPlace stands the furniture in the
+// room; DrawerSlide holds what slides (the tray and the duck), and the
+// furniture's own scale sits on `drawer` and DrawerSlideScaled, never above
+// the duck, so the duck keeps its shape.
 const TOP_FRONT_BELOW = -0.3;
 const OUT = 0.85;
-const TRAY = [
-  // [width, height, depth, x, y, z]
-  [1.46, 0.03, 1, 0, -0.2, 0.185],
-  [0.03, 0.35, 1, 0.715, -0.04, 0.185],
-  [0.03, 0.35, 1, -0.715, -0.04, 0.185],
-  [1.46, 0.35, 0.03, 0, -0.04, -0.3],
-];
+const TRAY = ["TrayBottom", "TraySideL", "TraySideR", "TrayBack"];
 // The furniture stops the pointer: R3F only tests objects that listen, so
 // without this the duck would answer through the wood. Only the duck's own
 // visible part turns the cursor.
@@ -46,7 +39,6 @@ const BLOCK = { onPointerOver: stop, onPointerMove: stop, onClick: stop };
 
 // A warm white LED strip along the top of the opening, under the wood: off
 // by day, it lights the drawer at night (the colors below are what it lights).
-const STRIP = [1.5, 0.025, 0.05, 0, 0.232, 0.715];
 const LED = { day: "#D6D2DE", night: "#FFE7B8" };
 const INSIDE = { day: "#CFCBD8", night: "#B9A68B" };
 // The furniture's inside, where the front was: a shade darker; at night lit
@@ -111,7 +103,7 @@ export function Drawer(props) {
       setOpen(opening);
       if (opening) setHole(true);
       gsap.to(slideRef.current.position, {
-        z: opening ? OUT * SCALE[2] : 0,
+        z: opening ? OUT * nodes.drawer.scale.z : 0,
         duration: opening ? 0.7 : 0.5,
         ease: opening ? "back.out(1.4)" : "power2.in",
         overwrite: true,
@@ -120,15 +112,16 @@ export function Drawer(props) {
         },
       });
     },
-    [open]
+    [open, nodes]
   );
 
+  const place = nodes.DrawerPlace;
   const { positionX, positionY, positionZ } = useControls({
     Drawer: folder(
       {
-        positionX: { value: -4.974, min: -10, max: 100, step: 0.001 },
-        positionY: { value: 2.486, min: -10, max: 100, step: 0.001 },
-        positionZ: { value: 1.617, min: 0, max: 100, step: 0.001 },
+        positionX: { value: place.position.x, min: -10, max: 100, step: 0.001 },
+        positionY: { value: place.position.y, min: -10, max: 100, step: 0.001 },
+        positionZ: { value: place.position.z, min: 0, max: 100, step: 0.001 },
       },
       { collapsed: true }
     ),
@@ -138,9 +131,9 @@ export function Drawer(props) {
     <group {...props} dispose={null}>
       <group
         position={[positionX, positionY, positionZ]}
-        rotation={[0, Math.PI / 4, 0]}
+        rotation={place.rotation}
       >
-        <group name="drawer" scale={SCALE}>
+        <group name="drawer" scale={nodes.drawer.scale}>
           <mesh
             name="Cube011"
             {...BLOCK}
@@ -154,30 +147,32 @@ export function Drawer(props) {
             material={materials.White}
           />
           {/* Just behind the front, so it shows only where the front was. */}
-          <mesh material={tray.hole} position={[0, 0, 0.688]} visible={hole}>
-            <planeGeometry args={[1.57, 0.54]} />
-          </mesh>
-          <mesh material={tray.led} position={STRIP.slice(3)} visible={hole}>
-            <boxGeometry args={STRIP.slice(0, 3)} />
-          </mesh>
+          <mesh
+            geometry={nodes.DrawerHole.geometry}
+            material={tray.hole}
+            visible={hole}
+          />
+          <mesh
+            geometry={nodes.DrawerLed.geometry}
+            material={tray.led}
+            visible={hole}
+          />
         </group>
         <group ref={slideRef}>
-          <group scale={SCALE}>
+          <group scale={nodes.DrawerSlideScaled.scale}>
             <mesh
               geometry={fronts.above}
               material={materials.White}
               onClick={toggle}
               {...hoverRing()}
             />
-            {TRAY.map(([w, h, d, x, y, z], i) => (
+            {TRAY.map((part) => (
               <mesh
-                key={i}
+                key={part}
+                geometry={nodes[part].geometry}
                 material={tray.inside}
-                position={[x, y, z]}
                 {...BLOCK}
-              >
-                <boxGeometry args={[w, h, d]} />
-              </mesh>
+              />
             ))}
             <mesh
               position={HANDLE_BOX.slice(3)}
@@ -189,9 +184,11 @@ export function Drawer(props) {
             </mesh>
           </group>
           <Duck
-            size={0.2}
-            position={[0, -0.185 * SCALE[1], 0.15 * SCALE[2]]}
-            rotation={[0, -Math.PI / 2 + 0.5, 0]}
+            nodes={nodes}
+            gltfMaterials={gltfMaterials}
+            position={nodes.Duck.position}
+            rotation={nodes.Duck.rotation}
+            scale={nodes.Duck.scale}
             visible={hole}
             active={open}
             night={DUCK_NIGHT}

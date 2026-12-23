@@ -5,7 +5,6 @@ import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import { Box3, MeshBasicMaterial, Vector3 } from "three";
 import { shadeByNight } from "../../lighting/lightmaps";
-import { materialColor } from "../../lighting/roomMaterials";
 import { useWaveSurfer } from "../../hooks/useWaveSurfer";
 import { useDebounced } from "../../hooks/useDebounced";
 import { useAudioBadge } from "../../hooks/useAudioBadge";
@@ -15,9 +14,8 @@ import { Placed } from "./Placed";
 import { hoverRing } from "../../cursor/cursorTarget";
 import { asset } from "../../utils/asset";
 
-// Mesh name in Player.gltf → material name. The record player is built by
-// the bake script (tools/blender/build_bake_scene.py) from the original
-// gramophone in tools/blender/sources.
+// Mesh name in Player.gltf → material name. The record player is modelled
+// in tools/blender/room-source.blend.
 const BODY = {
   PlayerCase: "Earth",
   PlayerHorn: "Gold",
@@ -61,12 +59,12 @@ export function Player(props) {
         Object.entries(CRANK).map(([name, material]) => [
           name,
           shadeByNight(
-            new MeshBasicMaterial({ color: materialColor(material, true) }),
+            new MeshBasicMaterial({ color: gltfMaterials[material].color }),
             0.45
           ),
         ])
       ),
-    []
+    [gltfMaterials]
   );
   const hit = useMemo(() => gramophoneBox(nodes), [nodes]);
   const { isPlaying, handlePlayPause } = useWaveSurfer();

@@ -31,8 +31,8 @@ const PARTS = {
 // (chapter 3 on touch screens), and from the phone it opens its apps.
 const NEXT = { room: "phone", phone: "phoneOs" };
 
-// The phone charging on the desk, built by the bake script
-// (tools/blender/build_bake_scene.py). With a mouse it is a prop. On
+// The phone charging on the desk (tools/blender/room-source.blend). With a
+// mouse it is a prop. On
 // touch screens, where the monitors are too small to use, it is chapter 3:
 // its screen is on, and tapping it opens BortaOS full screen (PhoneOS).
 export function Phone(props) {

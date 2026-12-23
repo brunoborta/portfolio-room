@@ -13,8 +13,8 @@ const PARTS = {
 };
 
 // The tall floor lamp in the back corner and the small one on the drawer.
-// Both are built by the bake script (tools/blender/build_bake_scene.py), and
-// their shades glow at night.
+// Both are modelled in tools/blender/room-source.blend, and their shades
+// glow at night.
 export function Lamp(props) {
   const { nodes, materials: gltfMaterials } = useGLTF(
     asset("/models/Lamp.gltf")

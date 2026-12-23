@@ -1,15 +1,13 @@
-import { useLayoutEffect, useMemo } from "react";
+import { useMemo } from "react";
 import { useTexture } from "@react-three/drei";
 import { SRGBColorSpace } from "three";
-import { useTheme } from "../hooks/useTheme";
 import { lightmappedMaterials } from "./lightmaps";
-import { materialColor } from "./roomMaterials";
 import { lightmapUrl } from "./season";
 
 // Replaces a model's glTF materials with unlit ones lit by its baked day and
-// night lightmaps. Returns an object keyed like useGLTF's `materials`.
+// night lightmaps, in the glTF's colors. Returns an object keyed like
+// useGLTF's `materials`.
 export function useLightmappedMaterials(model, gltfMaterials) {
-  const { isLight } = useTheme();
   const [day, night] = useTexture([
     lightmapUrl(model, "day"),
     lightmapUrl(model, "night"),
@@ -24,12 +22,6 @@ export function useLightmappedMaterials(model, gltfMaterials) {
     }
     return lightmappedMaterials(gltfMaterials, day, night);
   }, [day, night, gltfMaterials]);
-
-  useLayoutEffect(() => {
-    for (const [name, material] of Object.entries(materials)) {
-      material.color.set(materialColor(name, isLight));
-    }
-  }, [materials, isLight]);
 
   return materials;
 }

@@ -4,7 +4,6 @@ import { useGLTF } from "@react-three/drei";
 import { MeshBasicMaterial } from "three";
 import { useLightmappedMaterials } from "../../lighting/useLightmappedMaterials";
 import { shadeByNight } from "../../lighting/lightmaps";
-import { materialColor } from "../../lighting/roomMaterials";
 import { asset } from "../../utils/asset";
 import { hoverRing } from "../../cursor/cursorTarget";
 import { findEgg } from "../../eggs/eggStore";
@@ -31,10 +30,10 @@ export function Clock(props) {
   const handMaterial = useMemo(
     () =>
       shadeByNight(
-        new MeshBasicMaterial({ color: materialColor("Clock Hand", true) }),
+        new MeshBasicMaterial({ color: gltfMaterials["Clock Hand"].color }),
         0.6
       ),
-    []
+    [gltfMaterials]
   );
   useEffect(() => {
     const interval = setInterval(() => setTime(clockHands(new Date())), 60000);
@@ -75,27 +74,35 @@ export function Clock(props) {
         name="Clock"
         geometry={nodes.Clock.geometry}
         material={materials["Table Top"]}
-        position={[-5.563, 7.177, 0.288]}
-        rotation={[Math.PI / 2, 0, -Math.PI / 4]}
-        scale={0.671}
+        position={nodes.Clock.position}
+        rotation={nodes.Clock.rotation}
+        scale={nodes.Clock.scale}
       />
       <mesh
         ref={minuteRef}
         name="MinuteHand"
         geometry={nodes.MinuteHand.geometry}
         material={handMaterial}
-        position={[-5.52, 7.172, 0.337]}
-        rotation={[3.011, -0.741, time.minuteRotation]}
-        scale={[0.032, 0.181, 0.029]}
+        position={nodes.MinuteHand.position}
+        rotation={[
+          nodes.MinuteHand.rotation.x,
+          nodes.MinuteHand.rotation.y,
+          time.minuteRotation,
+        ]}
+        scale={nodes.MinuteHand.scale}
       />
       <mesh
         ref={hourRef}
         name="HourHand"
         geometry={nodes.HourHand.geometry}
         material={handMaterial}
-        position={[-5.511, 7.172, 0.341]}
-        rotation={[3.044, -0.756, time.hourRotation]}
-        scale={[0.032, 0.158, 0.032]}
+        position={nodes.HourHand.position}
+        rotation={[
+          nodes.HourHand.rotation.x,
+          nodes.HourHand.rotation.y,
+          time.hourRotation,
+        ]}
+        scale={nodes.HourHand.scale}
       />
     </group>
   );

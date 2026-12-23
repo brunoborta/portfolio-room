@@ -22,8 +22,8 @@ const PARTS = {
   TreeBulbs: "Tree Bulbs",
 };
 
-// The holiday tree in the bike's corner, built by the bake script
-// (tools/blender/build_bake_scene.py). Its bulbs glow and twinkle at night.
+// The holiday tree in the bike's corner (tools/blender/room-source.blend).
+// Its bulbs glow and twinkle at night.
 // Clicked, it shakes: its top swings side to side and settles.
 export function Tree(props) {
   const { nodes, materials: gltfMaterials } = useGLTF(

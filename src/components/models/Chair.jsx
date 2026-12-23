@@ -12,14 +12,15 @@ import { hoverRing } from "../../cursor/cursorTarget";
 import { spinTarget } from "./spin";
 import { asset } from "../../utils/asset";
 
-const REST = Math.PI / 4;
-
 export function Chair(props) {
   const chairRef = useRef();
   const { nodes, materials: gltfMaterials } = useGLTF(
     asset("/models/Chair.gltf")
   );
   const materials = useLightmappedMaterials("Chair", gltfMaterials);
+  const seat = nodes.Cube034;
+  // The seat's turn in room-source.blend: where every spin settles.
+  const rest = seat.rotation.y;
 
   // Each click spins to a whole turn from the rest pose, so however fast it
   // is clicked the chair settles straight (and out of the camera's way).
@@ -27,15 +28,15 @@ export function Chair(props) {
     const rotation = chairRef.current.rotation;
     findEgg("chair");
     gsap.to(rotation, {
-      y: spinTarget(rotation.y, REST),
+      y: spinTarget(rotation.y, rest),
       duration: 3,
       ease: "elastic.out(1,0.75)",
       overwrite: true,
       onComplete: () => {
-        rotation.y = REST;
+        rotation.y = rest;
       },
     });
-  }, [chairRef]);
+  }, [chairRef, rest]);
 
   return (
     // A playful extra: it spins.
@@ -45,9 +46,9 @@ export function Chair(props) {
           name="Chair001"
           geometry={nodes.Chair001.geometry}
           material={materials["Chair feet"]}
-          position={[-1.679, 2.399, 0.848]}
-          rotation={[0, Math.PI / 4, 0]}
-          scale={0.671}
+          position={nodes.Chair001.position}
+          rotation={nodes.Chair001.rotation}
+          scale={nodes.Chair001.scale}
         />
         <mesh
           onClick={rotateChair}
@@ -55,9 +56,9 @@ export function Chair(props) {
           name="Cube034"
           geometry={nodes.Cube034.geometry}
           material={materials.Material}
-          position={[-1.674, 1.545, 0.881]}
-          rotation={[0, REST, 0]}
-          scale={0.671}
+          position={seat.position}
+          rotation={[seat.rotation.x, rest, seat.rotation.z]}
+          scale={seat.scale}
         />
       </group>
     </group>

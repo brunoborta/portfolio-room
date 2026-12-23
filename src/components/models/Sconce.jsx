@@ -10,8 +10,8 @@ const PARTS = {
   SconceBulb: "Sconce Bulb",
 };
 
-// The wall sconce above the clock, built by the bake script
-// (tools/blender/build_bake_scene.py). At night it lights the clock.
+// The wall sconce above the clock (tools/blender/room-source.blend). At
+// night it lights the clock.
 export function Sconce(props) {
   const { nodes, materials: gltfMaterials } = useGLTF(
     asset("/models/Sconce.gltf")

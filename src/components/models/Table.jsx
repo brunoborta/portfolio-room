@@ -14,9 +14,9 @@ export function Table(props) {
     <group {...props} dispose={null}>
       <group
         name="Table"
-        position={[-2.999, 3.043, -0.605]}
-        rotation={[0, Math.PI / 4, 0]}
-        scale={0.671}
+        position={nodes.Table.position}
+        rotation={nodes.Table.rotation}
+        scale={nodes.Table.scale}
       >
         <mesh
           name="Cube002"

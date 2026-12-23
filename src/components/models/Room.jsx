@@ -12,9 +12,9 @@ export function Room(props) {
   return (
     <group {...props} dispose={null}>
       <group
-        position={[-0.345, 0.516, 1.047]}
-        rotation={[0, Math.PI / 4, 0]}
-        scale={0.671}
+        position={nodes.Room.position}
+        rotation={nodes.Room.rotation}
+        scale={nodes.Room.scale}
       >
         <mesh geometry={nodes.Cube013.geometry} material={materials.Floor} />
         <mesh geometry={nodes.Cube013_1.geometry} material={materials.Wall} />

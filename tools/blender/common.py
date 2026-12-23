@@ -8,11 +8,12 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 MODELS_DIR = os.path.join(ROOT, "public", "models")
 LIGHTMAPS_DIR = os.path.join(ROOT, "public", "lightmaps")
 OUT_DIR = os.path.join(HERE, "out")
-SOURCES_DIR = os.path.join(HERE, "sources")
 BAKE_BLEND = os.path.join(OUT_DIR, "bake.blend")
+# The room itself: every model, its colors and the light rigs. Committed
+# (Git LFS); the bake works on a copy, BAKE_BLEND.
+SOURCE_BLEND = os.path.join(HERE, "room-source.blend")
 
-# Lightmap size per model. GENERATED models are built by build_bake_scene.py
-# instead of imported.
+# Lightmap size per model; each is a collection in the source and a glTF.
 MODELS = {
     "Room": 2048,
     "Table": 1024,
@@ -28,7 +29,6 @@ MODELS = {
     "Sconce": 256,
     "Phone": 128,
 }
-GENERATED = ("Lamp", "Tree", "Sconce", "Player", "Phone")
 
 # Two lightmap sets baked from the same scene and UVs: the year-round room
 # with the bike, and the holiday room with the tree in its place
